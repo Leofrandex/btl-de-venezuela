@@ -1,0 +1,608 @@
+/* LINEA 1: TALLER
+   ------------------------------------------------------------------------------------
+   Tesis: BTL es un oficio fisico. Se imprime, se monta, se pega, se desmonta. La pagina
+   se comporta como el piso de produccion, no como el brochure del piso de produccion.
+
+   Superficie de carton kraft, tinta negra, un solo naranja de seguridad. Tipografia
+   Archivo llevada al extremo ancho para los titulares y Martian Mono para todo lo que en
+   un taller iria impreso en una etiqueta de inventario.
+
+   Nota sobre los nombres de token: --tinta es SIEMPRE la superficie base y --papel es
+   SIEMPRE el texto que va encima. Aqui la superficie es clara, asi que los dos valores
+   quedan invertidos respecto al tema por defecto. Los nombres describen el rol, no el
+   color. */
+
+.tema-taller {
+  --tinta:   #DED6C6;
+  --sup:     #D4CAB6;
+  --sup2:    #C9BDA5;
+  --linea:   rgba(22, 19, 15, 0.26);
+  --papel:   #16130F;
+  --tenue:   #6B6255;
+  --fuego:   #D64520;
+  --brasa:   #A3300F;
+
+  --fuego-tenue: rgba(214, 69, 32, 0.12);
+  --papel-tenue: rgba(22, 19, 15, 0.07);
+
+  --display: 'Archivo', 'Arial Black', sans-serif;
+  --texto:   'Archivo', system-ui, sans-serif;
+  --mono:    'Martian Mono', ui-monospace, monospace;
+
+  --display-peso: 800;
+  --display-ancho: 125%;
+  --display-alto: 0.82;
+  --display-espaciado: -0.035em;
+
+  --radio: 0px;
+
+  background-color: var(--tinta);
+  /* Textura de carton: dos tramas de puntos desfasadas. Sutil a proposito, se nota
+     sobre todo en los bordes de las cajas claras. */
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(22, 19, 15, 0.055) 1px, transparent 0),
+    radial-gradient(circle at 1px 1px, rgba(22, 19, 15, 0.035) 1px, transparent 0);
+  background-size: 7px 7px, 23px 23px;
+  background-position: 0 0, 4px 11px;
+}
+
+.tema-taller ::selection { background: var(--fuego); color: #F5F2EA; }
+
+/* Martian Mono ya es ancha de fabrica. Con el interletrado que pide una grotesca
+   normal, los rotulos se desarman. */
+.tema-taller .etiqueta,
+.tema-taller .pie__titulo,
+.tema-taller .aviso-vacio { letter-spacing: 0.08em; }
+
+.tema-taller .etiqueta, .tema-taller .pie__titulo { font-size: 0.6875rem; }
+.tema-taller .aviso-vacio { font-size: 0.75rem; letter-spacing: 0.02em; }
+
+/* ---------- Barra ---------- */
+
+.t-barra {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--tinta);
+  border-bottom: 1px solid var(--papel);
+  mix-blend-mode: normal;
+}
+
+.t-barra__fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 56px;
+}
+
+.t-barra__marca {
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 125%;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+}
+
+.t-barra__marca b { color: var(--fuego); font-weight: 800; }
+
+.t-barra__meta {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+
+/* ---------- Hero ---------- */
+
+.t-hero {
+  position: relative;
+  min-height: 88svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(3rem, 2rem + 6vw, 7rem);
+  overflow: hidden;
+  border-bottom: 1px solid var(--papel);
+}
+
+/* Contenedor del rastro de puntos, detras del titular.
+   Este lienzo SI recibe el puntero: el rastro se dibuja con los eventos de puntero que
+   le llegan, y con `pointer-events: none` no se dibujaria nada. Para que el titular no
+   se los robe, el cuerpo del hero los deja pasar y solo los recuperan sus enlaces. */
+.rastro {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.85;
+}
+
+.rastro .pixel-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Ese SVG solo lleva la definicion del filtro. Sin tamano no estorba a nada. */
+.rastro .goo-filter-container { width: 0; height: 0; }
+
+.t-hero__cuerpo { position: relative; z-index: 1; pointer-events: none; }
+
+.t-hero__cuerpo a,
+.t-hero__cuerpo button { pointer-events: auto; }
+
+/* Antetitulo apilado, al modo de NVE: tres lineas cortas antes del manifiesto. */
+.t-antetitulo {
+  display: grid;
+  gap: 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tenue);
+  margin-bottom: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+}
+
+.t-antetitulo span:nth-child(2) { color: var(--papel); font-weight: 700; }
+
+/* El titular son cuatro lineas apiladas, asi que su cuerpo tiene que depender del ALTO
+   de la ventana y no solo del ancho: en un portatil apaisado, medir solo en vw empuja el
+   resumen y los botones fuera de la pantalla. */
+.t-titular {
+  font-size: clamp(2.5rem, min(9.5vw, 13.5svh), 9rem);
+  line-height: 0.8;
+  letter-spacing: -0.045em;
+}
+
+.t-titular span { display: block; }
+.t-titular .fuego { color: var(--fuego); }
+
+/* Trazo hueco: en serigrafia es la separacion de tinta, y aqui da el segundo plano
+   tipografico sin meter otro color. */
+.t-titular .hueco {
+  color: transparent;
+  -webkit-text-stroke: clamp(1px, 0.16vw, 3px) var(--papel);
+}
+
+.t-hero__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 2rem;
+  margin-top: clamp(2rem, 1rem + 4vw, 4rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--linea);
+}
+
+.t-hero__resumen {
+  max-width: 42ch;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.t-hero__acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+.tema-taller .control {
+  border-width: 1px;
+  border-color: var(--papel);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.tema-taller .control:hover { background: var(--papel); color: var(--tinta); border-color: var(--papel); }
+
+.tema-taller .control--fuerte { background: var(--fuego); border-color: var(--fuego); color: #F7F4EC; }
+.tema-taller .control--fuerte:hover { background: var(--papel); border-color: var(--papel); color: var(--tinta); }
+
+/* ---------- Cinta de velocidad ---------- */
+
+.t-cinta {
+  border-block: 1px solid var(--papel);
+  background: var(--papel);
+  color: var(--tinta);
+  padding-block: 0.75rem;
+  overflow: hidden;
+}
+
+.cinta { display: grid; gap: 0.1rem; }
+.cinta__fila { position: relative; overflow: hidden; }
+
+.cinta__pista {
+  display: flex;
+  white-space: nowrap;
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 92%;
+  font-size: clamp(2.25rem, 1rem + 5.4vw, 6rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  filter: none;
+}
+
+.cinta__pista span { flex-shrink: 0; padding-right: 0.35em; }
+
+/* Fila hueca: la de en medio se dibuja en contorno para que las tres se distingan
+   cuando corren a velocidades distintas.
+   El trazo NO puede ir en `currentColor`: el relleno ya se puso transparente, asi que
+   `currentColor` seria transparente tambien y la fila entera desapareceria. */
+.cinta__pista--hueca span {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--tinta);
+}
+
+.cinta__pista--fuego span { color: var(--fuego); }
+
+/* ---------- Manifiesto revelado ---------- */
+
+.t-manifiesto { border-bottom: 1px solid var(--linea); }
+
+.revelado { margin: 0; }
+
+.revelado__texto {
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 108%;
+  font-size: clamp(1.75rem, 0.9rem + 3.6vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  max-width: 22ch;
+}
+
+.revelado__texto .word { display: inline-block; }
+
+/* ---------- Mesa de calcomanias ---------- */
+
+.t-mesa-marco {
+  border: 1px solid var(--papel);
+  background: var(--sup);
+  position: relative;
+}
+
+.mesa {
+  position: relative;
+  height: clamp(26rem, 21rem + 18vw, 34rem);
+  /* Reticula de corte: la misma que lleva una plancha de vinilo antes de troquelar. */
+  background-image:
+    linear-gradient(to right, var(--papel-tenue) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--papel-tenue) 1px, transparent 1px);
+  background-size: 3rem 3rem;
+  overflow: hidden;
+}
+
+.mesa__regla {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--linea);
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  color: var(--tenue);
+  pointer-events: none;
+}
+
+/* Agrupadas como estarian en un pliego recien impreso, no repartidas por la mesa. */
+.mesa__pieza--a { left: 7%;  top: 16%; }
+.mesa__pieza--b { left: 33%; top: 10%; }
+.mesa__pieza--c { left: 20%; top: 52%; }
+.mesa__pieza--d { left: 63%; top: 40%; }
+
+.t-mesa-pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--papel);
+  padding: 0.75rem 1rem;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tenue);
+  background: var(--tinta);
+}
+
+/* ---------- Linea de produccion (pin horizontal) ---------- */
+
+.t-linea { position: relative; }
+
+.t-linea__viaje { position: relative; }
+
+.t-linea__pista {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  width: max-content;
+  will-change: transform;
+}
+
+.t-paso {
+  /* Ancho generoso a proposito: el recorrido horizontal dura lo que mide la pista de
+     mas, asi que paneles anchos son los que le dan tiempo a cada paso. */
+  flex: 0 0 clamp(20rem, 42vw, 34rem);
+  border-right: 1px solid var(--papel);
+  padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: clamp(22rem, 18rem + 14vw, 30rem);
+  background: var(--tinta);
+}
+
+.t-paso:first-child { border-left: 1px solid var(--papel); }
+.t-paso:nth-child(odd) { background: var(--sup); }
+
+.t-paso__num {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--fuego);
+}
+
+.t-paso__nombre {
+  font-size: clamp(1.75rem, 1.1rem + 2.2vw, 3rem);
+  line-height: 0.9;
+}
+
+.t-paso__que { color: var(--tenue); font-size: 0.9375rem; max-width: 30ch; }
+
+.t-paso__barra {
+  height: 6px;
+  background: var(--papel-tenue);
+  position: relative;
+  overflow: hidden;
+}
+
+.t-paso__barra::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--llenado, 0%);
+  background: var(--fuego);
+}
+
+.t-linea__riel {
+  position: relative;
+  height: 1px;
+  background: var(--linea);
+  margin-top: 1.25rem;
+}
+
+.t-linea__avance {
+  position: absolute;
+  inset: -1px auto -1px 0;
+  width: 0%;
+  background: var(--fuego);
+  height: 3px;
+}
+
+/* ---------- Tres frentes ---------- */
+
+.t-frentes {
+  display: grid;
+  gap: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  border: 1px solid var(--papel);
+}
+
+.t-frente {
+  padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  border-right: 1px solid var(--papel);
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+  background: var(--tinta);
+  transition: background-color 0.5s var(--curva);
+}
+
+.t-frente:last-child { border-right: 0; }
+.t-frente:hover { background: var(--sup); }
+
+.t-frente__clave {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fuego);
+}
+
+.t-frente__nombre { font-size: clamp(1.5rem, 1rem + 1.6vw, 2.25rem); line-height: 0.92; }
+.t-frente__linea { color: var(--papel); font-size: 1.0625rem; line-height: 1.45; }
+
+.t-frente__areas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.t-frente__areas li {
+  border: 1px solid var(--linea);
+  padding: 0.3rem 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ---------- Inventario de areas ---------- */
+
+.t-areas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--papel);
+}
+
+.t-area {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid var(--linea);
+  padding-block: 0.85rem;
+  min-height: 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* El barrido naranja entra desde la izquierda al pasar el puntero: es el gesto de
+   marcar una linea del inventario con un plumon. */
+.t-area::before {
+  content: '';
+  position: absolute;
+  inset: 0 100% 0 0;
+  background: var(--fuego);
+  transition: inset 0.5s var(--curva);
+}
+
+.t-area:hover::before { inset: 0 0 0 0; }
+.t-area:hover > * { color: var(--tinta); }
+
+.t-area > * { position: relative; }
+
+.t-area__num {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--tenue);
+  transition: color 0.4s var(--curva);
+}
+
+.t-area__nombre {
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 118%;
+  font-size: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  transition: color 0.4s var(--curva);
+}
+
+.t-area__unidad {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--tenue);
+  transition: color 0.4s var(--curva);
+}
+
+/* ---------- Hoja de contactos (portafolio) ---------- */
+
+.t-hoja {
+  display: grid;
+  gap: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+}
+
+.t-hoja__pieza { position: relative; }
+
+/* Cinta de embalaje sobre la esquina. Es lo que sostiene una foto en un tablero. */
+.t-hoja__pieza::before {
+  content: '';
+  position: absolute;
+  top: -0.6rem;
+  left: 50%;
+  width: 5.5rem;
+  height: 1.5rem;
+  transform: translateX(-50%) rotate(-2.5deg);
+  background: rgba(241, 233, 213, 0.72);
+  border-left: 1px solid rgba(22, 19, 15, 0.14);
+  border-right: 1px solid rgba(22, 19, 15, 0.14);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.t-hoja__pieza:nth-child(even)::before { transform: translateX(-50%) rotate(3deg); }
+
+.tema-taller .ranura__marco { background-color: var(--sup2); }
+
+/* ---------- Oficinas ---------- */
+
+.t-oficinas {
+  display: grid;
+  gap: clamp(2rem, 1rem + 4vw, 4rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: start;
+}
+
+.tema-taller .reloj { border-top-color: var(--papel); }
+.tema-taller .reloj__hora { font-stretch: 118%; color: var(--papel); }
+.tema-taller .reloj__dos-puntos { animation-name: latir-taller; }
+
+@keyframes latir-taller {
+  0%, 49%   { color: var(--fuego); }
+  50%, 100% { color: transparent; }
+}
+
+/* ---------- Cierre ---------- */
+
+.t-cierre {
+  border-top: 1px solid var(--papel);
+  background: var(--papel);
+  color: var(--tinta);
+  padding-block: clamp(3.5rem, 2rem + 8vw, 8rem);
+}
+
+.t-cierre h2 {
+  font-size: clamp(2.5rem, 0.8rem + 8vw, 8rem);
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+}
+
+.t-cierre .fuego { color: var(--fuego); }
+
+.t-cierre__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin-top: clamp(2rem, 1rem + 3vw, 3rem);
+}
+
+.t-cierre .control {
+  border-color: var(--tinta);
+  color: var(--tinta);
+}
+
+.t-cierre .control:hover { background: var(--tinta); color: var(--papel); }
+
+.t-cierre .control--fuerte {
+  background: var(--fuego);
+  border-color: var(--fuego);
+  color: #F7F4EC;
+}
+
+.t-cierre .control--fuerte:hover { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+
+.t-cierre .aviso-vacio { border-color: rgba(222, 214, 198, 0.35); color: rgba(222, 214, 198, 0.75); }
+.t-cierre .aviso-vacio strong { color: var(--tinta); }
+
+/* El pie hereda el tema: superficie kraft, tinta negra, sin excepciones. */
+.tema-taller .pie { border-top-color: var(--papel); }
+
+@media (max-width: 60rem) {
+  .t-oficinas { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 46rem) {
+  .t-area { grid-template-columns: 3rem 1fr; }
+  .t-area__unidad { grid-column: 2; }
+  .t-hoja__pieza::before { width: 4rem; }
+  .mesa { height: 34rem; }
+}

@@ -1,0 +1,92 @@
+﻿---
+/**
+ * Marquesina de una fila. Se apilan varias en direcciones opuestas para el efecto NVE.
+ *
+ * Sin JavaScript: la duplicacion del set y una traslacion del 50% bastan para el loop.
+ * El set duplicado va aria-hidden para que un lector de pantalla lea la lista una sola vez.
+ */
+interface Props {
+  items: readonly string[];
+  /** 'izquierda' mueve el contenido hacia la izquierda. */
+  sentido?: 'izquierda' | 'derecha';
+  /** Segundos por vuelta. Mas alto es mas lento. */
+  duracion?: number;
+  /** Fila tenue: contorno en vez de relleno. Da profundidad al apilar. */
+  tenue?: boolean;
+}
+
+const { items, sentido = 'izquierda', duracion = 42, tenue = false } = Astro.props;
+---
+
+<div
+  class:list={['marquesina', { 'marquesina--tenue': tenue }]}
+  style={`--duracion: ${duracion}s; --sentido: ${sentido === 'izquierda' ? -1 : 1}`}
+>
+  <ul class="marquesina__pista">
+    {items.map((i) => <li>{i}</li>)}
+  </ul>
+  <ul class="marquesina__pista" aria-hidden="true">
+    {items.map((i) => <li>{i}</li>)}
+  </ul>
+</div>
+
+<style>
+  .marquesina {
+    display: flex;
+    width: max-content;
+    /* La animacion vive en el contenedor, asi las dos pistas van pegadas. */
+    animation: correr var(--duracion) linear infinite;
+  }
+
+  .marquesina__pista {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .marquesina__pista li {
+    font-family: var(--display);
+    font-size: clamp(2rem, 1rem + 4vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    padding-inline: 1.75rem;
+    white-space: nowrap;
+    color: var(--papel);
+  }
+
+  /* Separador tipografico, no un glifo decorativo suelto. */
+  .marquesina__pista li::after {
+    content: '';
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-left: 3.5rem;
+    background: var(--fuego);
+    vertical-align: middle;
+  }
+
+  /* El contorno usa --tenue y no --linea: sobre el fondo --sup de la cinta, un trazo
+     #2E2E33 queda practicamente invisible y la fila desaparece. */
+  .marquesina--tenue .marquesina__pista li {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--tenue);
+  }
+
+  .marquesina--tenue .marquesina__pista li::after { background: var(--tenue); }
+
+  @keyframes correr {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(calc(50% * var(--sentido)), 0, 0); }
+  }
+
+  /* Sin movimiento continuo cuando el sistema lo pide: se muestra una sola pista fija. */
+  @media (prefers-reduced-motion: reduce) {
+    .marquesina { animation: none; flex-wrap: wrap; width: 100%; }
+    .marquesina__pista[aria-hidden='true'] { display: none; }
+    .marquesina__pista { flex-wrap: wrap; }
+  }
+</style>
+

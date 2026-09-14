@@ -1,0 +1,790 @@
+/* Corriente. Recorrido por dentro, Inmersión en los dos momentos firma, brief del
+   cliente en todo el contenido.
+
+   Comparte paleta y tipografía con Directriz a propósito: es el mismo brief y el mismo
+   naranja de marca. Lo que se elige entre una y otra no es el color, es el comportamiento.
+   Directriz se lee, Corriente se recorre.
+
+   Diferencia tipográfica con Directriz: allí el ancho variable de Anybody es la jerarquía
+   y se usa quieto. Aquí el ancho lo mueve el puntero en el titular del hero, así que el
+   resto de la página se sostiene más estrecha, para que el hero sea el único sitio donde
+   la letra se estira. */
+
+.tema-corriente {
+  --tinta: #000000;
+  --sup: #0A0A0B;
+  --sup2: #141416;
+  --linea: #242428;
+  --papel: #F2F0EC;
+  --tenue: #8B8B87;
+
+  --fuego: #ED7620;
+  --brasa: #A8500F;
+
+  --fuego-tenue: rgba(237, 118, 32, 0.14);
+  --papel-tenue: rgba(242, 240, 236, 0.06);
+
+  --display: 'Anybody', 'Arial Black', sans-serif;
+  --texto: 'Schibsted Grotesk', system-ui, sans-serif;
+  --mono: 'Martian Mono', ui-monospace, monospace;
+
+  --display-peso: 800;
+  --display-ancho: 96%;
+  --display-alto: 0.88;
+  --display-espaciado: -0.02em;
+  --display-caja: uppercase;
+
+  --radio: 0px;
+
+  background: var(--tinta);
+}
+
+.tema-corriente h2 { font-stretch: 100%; }
+.tema-corriente h3 { font-stretch: 92%; }
+
+.tema-corriente .etiqueta { color: var(--fuego); font-weight: 600; }
+
+.tema-corriente .etiqueta::after {
+  background: linear-gradient(90deg, var(--linea) 0%, var(--fuego) 100%);
+  height: 2px;
+}
+
+/* Botones, con las dos formas que pide el brief. */
+.c-boton-linea {
+  border: 2px solid var(--fuego);
+  background: #000;
+  color: var(--papel);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+
+.c-boton-linea:hover { background: var(--fuego); color: #000; border-color: var(--fuego); }
+
+.c-boton-solido {
+  border: 2px solid var(--fuego);
+  background: var(--fuego);
+  color: #000;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.c-boton-solido:hover { background: #000; color: var(--fuego); }
+
+/* Navegación de reserva: solo se ve si el menú no pudo montarse. */
+.c-sin-js { display: flex; flex-wrap: wrap; gap: 1rem; padding-top: 1.25rem; }
+
+.c-sin-js a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tenue);
+  text-decoration: none;
+}
+
+.c-sin-js a:hover { color: var(--fuego); }
+body:has(.menu-recorrido) .c-sin-js { display: none; }
+
+/* ------------------------------------------------------------------- menú */
+
+.menu-recorrido .staggered-menu-header { padding: 1.25rem clamp(1rem, 3vw, 2rem); }
+.menu-recorrido .sm-logo-img { height: 32px; }
+
+.menu-recorrido .sm-toggle {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  min-height: 48px; /* literal: el verificador no resuelve var() */
+  min-width: 48px;
+  padding-inline: 0.5rem;
+}
+
+.menu-recorrido .staggered-menu-panel {
+  background: #F2F0EC;
+  padding: 7rem clamp(1.5rem, 4vw, 3.5rem) 2.5rem;
+  width: clamp(280px, 46vw, 560px);
+}
+
+.menu-recorrido .sm-prelayers { width: clamp(280px, 46vw, 560px); }
+
+/* Por debajo de 1024px StaggeredMenu pone el panel a ancho completo con `left: 0`. El
+   ancho de arriba, al ser mas especifico, ganaba a esa regla pero no al `left`, asi que
+   quedaba un panel de 280px anclado a la izquierda: GSAP lo apartaba solo su propio ancho
+   y en un movil de 390px se veian 110px del menu cerrado encima del hero. Devolverle el
+   ancho completo arregla las dos cosas, y en un telefono un menu a pantalla entera es
+   ademas lo que corresponde. */
+@media (max-width: 64rem) {
+  .menu-recorrido .staggered-menu-panel,
+  .menu-recorrido .sm-prelayers { width: 100%; }
+}
+
+
+.menu-recorrido .sm-panel-item {
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 92%;
+  font-size: clamp(1.6rem, 0.9rem + 2.2vw, 3rem);
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+  color: #0A0A0A;
+  /* Con line-height 0.9 la caja del enlace medía 23px en movil y 43px en escritorio, por
+     debajo del minimo tactil de 44. El flex centra el texto sin mover el numero, que va
+     posicionado en absoluto. */
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  width: 100%;
+}
+
+.menu-recorrido .sm-panel-list { gap: 0.15rem; }
+
+/* Las seis primeras entradas son secciones de esta página; de la séptima en adelante son
+   las otras líneas. Una hairline separa las dos cosas. */
+.menu-recorrido .sm-panel-list > li:nth-child(7) {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(10, 10, 10, 0.22);
+}
+
+.menu-recorrido .sm-panel-list[data-numbering] .sm-panel-item::after {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--brasa);
+  top: 0.7em;
+  right: 0;
+}
+
+.menu-recorrido .sm-panel-title,
+.menu-recorrido .sm-socials-title {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--brasa);
+}
+
+.menu-recorrido .sm-socials-link {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0A0A0A;
+  min-height: 48px; /* literal: el verificador no resuelve var() */
+  display: inline-flex;
+  align-items: center;
+}
+
+/* --------------------------------------------------------------- apertura */
+
+.c-apertura {
+  position: relative;
+  min-height: min(94svh, 56rem);
+  display: grid;
+  align-content: center;
+  overflow: hidden;
+  isolation: isolate;
+  padding-block: clamp(6rem, 4rem + 8vw, 9rem) clamp(3rem, 2rem + 4vw, 5rem);
+}
+
+.c-apertura__media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-color: var(--tinta);
+  background-size: cover;
+  background-position: center;
+}
+
+.c-apertura__velo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.4) 40%, #000 100%),
+    rgba(0, 0, 0, 0.48);
+}
+
+.c-rotulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.1rem;
+  font-family: var(--mono);
+  font-size: clamp(0.625rem, 0.55rem + 0.3vw, 0.75rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tenue);
+  margin-bottom: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+}
+
+.c-rotulo b { color: var(--fuego); font-weight: 700; }
+
+/* El titular sensible al puntero. `.presion` es la caja que ocupa TextPressure. */
+/* La caja se ajusta al titular. TextPressure centra el texto en el alto que reciba, asi
+   que una caja mas alta de la cuenta abre un hueco muerto debajo del titular. */
+.presion {
+  display: block;
+  width: 100%;
+  height: clamp(3.5rem, 1rem + 10vw, 9rem);
+}
+
+.presion__caja { width: 100%; height: 100%; }
+
+.presion .text-pressure-title {
+  font-family: 'Anybody', 'Arial Black', sans-serif !important;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+/* Sin puntero fino no hay deformación posible: mismo titular, sin JavaScript. */
+.presion--fija {
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 118%;
+  font-size: clamp(2.6rem, 0.8rem + 9vw, 8rem);
+  line-height: 0.84;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  height: auto;
+  margin: 0;
+}
+
+.c-apertura__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+  margin-top: clamp(1.75rem, 1.5rem + 2vw, 3rem);
+}
+
+.c-bajada {
+  max-width: 42ch;
+  font-size: clamp(1rem, 0.95rem + 0.4vw, 1.1875rem);
+}
+
+.c-acciones { display: flex; flex-wrap: wrap; gap: 0.875rem; }
+
+.c-desliza {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+
+/* ------------------------------------------------------------------ cinta */
+
+.c-cinta {
+  border-block: 1px solid var(--linea);
+  padding-block: clamp(0.5rem, 1.5vw, 1rem);
+  overflow: hidden;
+  background: var(--tinta);
+}
+
+.tema-corriente .cinta { display: grid; gap: 0; }
+.tema-corriente .cinta__fila { position: relative; overflow: hidden; }
+
+.tema-corriente .cinta__pista {
+  display: flex;
+  white-space: nowrap;
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 104%;
+  font-size: clamp(2.25rem, 1rem + 6vw, 6.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--papel);
+}
+
+.tema-corriente .cinta__pista--hueca {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--tenue);
+}
+
+.tema-corriente .cinta__pista--fuego { color: var(--fuego); }
+
+/* -------------------------------------------------------------- capítulos */
+
+.c-capitulo {
+  position: relative;
+  padding-block: clamp(4rem, 2.5rem + 8vw, 8rem);
+  border-bottom: 1px solid var(--linea);
+  overflow: hidden;
+}
+
+/* El número vive detrás del contenido y se mueve a media velocidad del scroll. */
+.c-capitulo__numero {
+  position: absolute;
+  top: 0;
+  right: clamp(-1rem, -2vw, 0rem);
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 130%;
+  font-size: clamp(8rem, 4rem + 22vw, 22rem);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--linea);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.c-capitulo__cuerpo { position: relative; z-index: 1; }
+
+/* ----------------------------------------------------------------- cifras */
+
+.c-cifras {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--linea);
+  border: 1px solid var(--linea);
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+
+.c-cifra { background: #000; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); }
+
+.c-cifra .cifra__valor {
+  display: block;
+  font-family: var(--display);
+  font-stretch: 128%;
+  font-weight: 900;
+  font-size: clamp(2.25rem, 1rem + 4.6vw, 4.5rem);
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  color: var(--papel);
+}
+
+.c-cifra .cifra__signo {
+  color: var(--fuego);
+  font-stretch: 90%;
+  font-weight: 700;
+  font-size: 0.52em;
+  vertical-align: 0.34em;
+  margin-right: 0.06em;
+}
+
+.c-cifra .cifra__sufijo {
+  font-stretch: 100%;
+  font-size: 0.34em;
+  letter-spacing: 0.04em;
+  margin-left: 0.15em;
+  vertical-align: 0.55em;
+  color: var(--tenue);
+}
+
+.c-cifra__que {
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--tenue);
+  max-width: 30ch;
+}
+
+/* ------------------------------------------------------------- manifiesto */
+
+.c-manifiesto {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 1rem + 4vw, 4rem);
+  align-items: start;
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+
+.c-manifiesto__texto p { font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem); line-height: 1.65; }
+.c-manifiesto__texto p + p { margin-top: 1.25rem; }
+
+.c-manifiesto__fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.c-manifiesto__fotos img:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+
+.c-manifiesto__fotos img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border: 1px solid var(--linea);
+  background: var(--sup2);
+}
+
+/* ------------------------------------------------------------ intermedio */
+
+.c-intermedio {
+  padding-block: clamp(5rem, 3rem + 12vw, 12rem);
+  border-bottom: 1px solid var(--linea);
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.c-intermedio__texto {
+  width: var(--ancho);
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 106%;
+  font-size: clamp(1.5rem, 0.8rem + 3.2vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--fuego);
+  max-width: 22ch;
+  transform-origin: center;
+}
+
+/* ------------------------------------------------------------------- obra */
+
+.c-obra { padding-block: clamp(4rem, 2.5rem + 8vw, 8rem); border-bottom: 1px solid var(--linea); }
+.c-obra h2 { margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem); }
+.c-obra .aviso-vacio { margin-top: clamp(1.5rem, 1.25rem + 1.5vw, 2.25rem); }
+
+.galeria {
+  position: relative;
+  height: clamp(22rem, 16rem + 26vw, 38rem);
+  border-block: 1px solid var(--linea);
+}
+
+.galeria .circular-gallery { width: 100%; height: 100%; }
+
+.galeria__pista {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--tenue);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------- hito */
+
+.c-hito {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: clamp(1.5rem, 1rem + 3vw, 3rem);
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+  align-items: start;
+}
+
+.c-hito__arte {
+  position: relative;
+  min-height: 26rem;
+  background-color: var(--sup2);
+  /* El archivo de Karina no es una foto, es el afiche de la gira: trae la tipografia del
+     espectaculo y la fecha. Con `cover` se recortaba la ciudad. `contain` lo muestra
+     entero, que es como se mira un afiche. */
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  border: 1px solid var(--linea);
+}
+
+.c-hito__categoria {
+  position: absolute;
+  left: 0;
+  bottom: 1rem;
+  background: var(--fuego);
+  color: #000;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.5rem 0.9rem;
+}
+
+.c-hito__texto h3 { font-stretch: 108%; font-size: clamp(1.5rem, 1rem + 2.4vw, 2.75rem); }
+
+.c-hito__texto p {
+  margin-top: 1rem;
+  color: var(--tenue);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  max-width: 52ch;
+}
+
+.c-forma { margin-top: clamp(1.5rem, 1.25rem + 1.5vw, 2.25rem); }
+.c-forma__rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 0.875rem; }
+.c-forma__pie { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.25rem; }
+
+/* ------------------------------------------------------------------ áreas */
+
+.c-areas { padding-block: clamp(4rem, 2.5rem + 8vw, 8rem); background: var(--sup); }
+.c-areas > .contenedor:first-child { margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+
+.c-area { border-top: 1px solid var(--linea); }
+
+.c-area__cuerpo {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 1rem + 2vw, 2.5rem);
+  padding-block: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
+  align-items: start;
+}
+
+.c-area__clave {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  color: var(--fuego);
+  padding-top: 0.35em;
+}
+
+.c-area__titulo { font-stretch: 84%; font-size: clamp(1.375rem, 1rem + 1.8vw, 2.125rem); }
+
+.c-area__puntos { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+
+.c-area__puntos li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.c-area__puntos li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 0.45rem;
+  height: 1px;
+  background: var(--fuego);
+}
+
+.c-area__pregunta { margin-top: 1.25rem; color: var(--tenue); font-size: 0.9375rem; }
+.c-area__boton { margin-top: 0.875rem; }
+
+.c-area__media { display: grid; gap: 0.6rem; }
+
+.c-area__media img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border: 1px solid var(--linea);
+  background: var(--sup2);
+  filter: grayscale(1);
+  transition: filter 0.5s var(--curva);
+}
+
+.c-area__media img:hover { filter: none; }
+
+.c-ranura {
+  border: 1px dashed var(--linea);
+  padding: 1.5rem 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--tenue);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-height: 9rem;
+}
+
+.c-ranura code { font-family: var(--mono); color: var(--papel); }
+.c-ranura--alta { min-height: 16rem; }
+
+/* ----------------------------------------------------------------- marcas */
+
+.c-marcas {
+  padding-block: clamp(4rem, 2.5rem + 8vw, 8rem);
+  border-top: 1px solid var(--linea);
+  overflow: hidden;
+}
+
+.c-marcas h2 { margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem); }
+.c-marcas__cinta { contain: content; }
+.c-marcas .aviso-vacio { margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); }
+
+.tema-corriente .c-marcas__cinta .marquesina__pista li {
+  font-stretch: 86%;
+  font-size: clamp(1.125rem, 0.9rem + 1.3vw, 2rem);
+  color: var(--tenue);
+  padding-inline: 1.1rem;
+  transition: color 0.3s var(--curva);
+}
+
+.tema-corriente .c-marcas__cinta .marquesina__pista li:hover { color: var(--fuego); }
+
+.tema-corriente .c-marcas__cinta .marquesina__pista li::after {
+  width: 0.28rem;
+  height: 0.28rem;
+  margin-left: 2rem;
+  background: var(--linea);
+}
+
+/* ------------------------------------------------------------------ bases */
+
+.c-bases {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--linea);
+  border: 1px solid var(--linea);
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+
+.c-base { background: #000; padding: clamp(1.5rem, 1rem + 2.5vw, 2.75rem); display: grid; }
+
+.c-base__nombre {
+  font-family: var(--display);
+  font-stretch: 120%;
+  font-weight: 800;
+  font-size: clamp(1.125rem, 1rem + 1.2vw, 1.75rem);
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--fuego);
+  margin-bottom: 1rem;
+}
+
+.c-base a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  text-decoration: none;
+  transition: color 0.3s var(--curva);
+}
+
+.c-base a:hover { color: var(--fuego); }
+.c-base__lugar { color: var(--tenue); font-size: 0.9375rem; margin-top: 0.5rem; }
+
+/* ----------------------------------------------------------------- cierre */
+
+.c-cierre {
+  padding-block: clamp(4rem, 2.5rem + 8vw, 8rem);
+  border-top: 1px solid var(--linea);
+  background:
+    radial-gradient(120% 90% at 50% 120%, rgba(237, 118, 32, 0.16) 0%, transparent 62%),
+    #000;
+  text-align: center;
+}
+
+.c-cierre h2 { max-width: 18ch; margin-inline: auto; font-size: clamp(1.75rem, 1rem + 3.8vw, 3.5rem); }
+.c-cierre .etiqueta { justify-content: center; }
+.c-cierre .etiqueta::after { display: none; }
+.c-cierre .c-acciones { justify-content: center; margin-top: clamp(1.75rem, 1.5rem + 2vw, 2.5rem); }
+.c-cierre .aviso-vacio { margin-inline: auto; }
+
+/* -------------------------------------------------------------------- pie */
+
+.c-pie { border-top: 1px solid var(--linea); padding-block: clamp(2.5rem, 2rem + 3vw, 4rem); }
+
+.c-pie__lema {
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 112%;
+  font-size: clamp(1.5rem, 1rem + 2.4vw, 2.75rem);
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--fuego);
+}
+
+.c-pie__nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 1.5rem; }
+
+.c-pie__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-size: 0.875rem;
+  text-decoration: none;
+  color: var(--tenue);
+  transition: color 0.3s var(--curva);
+}
+
+.c-pie__nav a:hover { color: var(--fuego); }
+
+.c-pie__redes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+
+.c-red-inerte {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 0.9rem;
+  border: 1px dashed var(--linea);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+
+.c-pie__legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--linea);
+  color: var(--tenue);
+  font-size: 0.8125rem;
+}
+
+/* -------------------------------------------------------------- adaptación */
+
+@media (max-width: 64rem) {
+  .c-cifras { grid-template-columns: repeat(2, 1fr); }
+  .c-manifiesto,
+  .c-hito { grid-template-columns: 1fr; }
+  .c-hito__arte { min-height: 18rem; }
+  .c-area__cuerpo { grid-template-columns: 5rem minmax(0, 1fr); }
+  .c-area__media { grid-column: 2 / -1; grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 46rem) {
+  .c-cifras { grid-template-columns: 1fr; }
+  .c-bases { grid-template-columns: 1fr; }
+  .c-forma__rejilla { grid-template-columns: 1fr; }
+  .c-area__cuerpo { grid-template-columns: 1fr; }
+  .c-area__media { grid-column: auto; }
+  .c-capitulo__numero { font-size: 7rem; }
+  .c-apertura__pie { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 34rem) {
+  .c-manifiesto__fotos { grid-template-columns: 1fr; }
+  .c-manifiesto__fotos img:first-child { grid-column: auto; }
+  .c-area__media { grid-template-columns: 1fr; }
+  .c-acciones .control { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-area__media img,
+  .tema-corriente .c-marcas__cinta .marquesina__pista li { transition: none; }
+  .c-intermedio__texto { transform: none; opacity: 1; }
+}
+
+/* Proyectos y Novedades: el brief los nombra en el pie pero el alcance de una sola
+   página todavía no les da sección. Se muestran apagados, no enlazados, hasta que el
+   cliente diga a dónde llevan. */
+.nav-inerte {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--tenue);
+  opacity: 0.45;
+  cursor: default;
+}

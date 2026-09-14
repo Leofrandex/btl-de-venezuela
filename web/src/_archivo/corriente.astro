@@ -1,0 +1,550 @@
+---
+/**
+ * LINEA 6: CORRIENTE
+ *
+ * La mezcla que pidió Sebastián: la mecánica de Recorrido con los dos momentos de
+ * Inmersión que le gustaron, sobre el brief que BTL envió el 2026-08-26.
+ *
+ * De Recorrido:
+ *   - El menú a pantalla completa en lugar de barra de navegación.
+ *   - Las secciones contadas como capítulos, con el número en paralaje.
+ *   - La cinta reactiva al scroll, que se separa en filas al bajar.
+ *   - El intermedio que crece mientras cruza la pantalla.
+ *
+ * De Inmersión:
+ *   - El titular del hero que se deforma bajo el puntero (TextPressure).
+ *   - La galería curva y arrastrable del portafolio (CircularGallery).
+ *
+ * La diferencia con las dos: aquí la galería lleva fotos reales, no ranuras dibujadas,
+ * porque el cliente ya entregó material. Ver data/brief.ts.
+ *
+ * El contenido y la paleta salen de Directriz: es el mismo brief y el mismo naranja de
+ * marca. Lo que cambia es el comportamiento, que es lo que está en juego al elegir.
+ */
+import Base from '../layouts/Base.astro';
+import Entradas from '../components/Entradas.astro';
+import Marquesina from '../components/Marquesina.astro';
+import MenuEscalonado from '../components/islas/MenuEscalonado.tsx';
+import CintaVelocidad from '../components/islas/CintaVelocidad.tsx';
+import TitularPresion from '../components/islas/TitularPresion.tsx';
+import GaleriaCircular from '../components/islas/GaleriaCircular.tsx';
+import CifraDirectriz from '../components/islas/CifraDirectriz.tsx';
+import { variantes } from '../data/contenido';
+import {
+  marca,
+  navegacion,
+  navegacionPie,
+  cifras,
+  manifiesto,
+  hito,
+  camposPatrocinio,
+  areas,
+  obra,
+  marcasAliadas,
+  bases,
+  cierre,
+  redes,
+  correoContacto,
+  claveFormulario,
+  whatsapp,
+} from '../data/brief';
+import { hayMedia, soloPresentes } from '../utils/media';
+import '../styles/corriente.css';
+import '../styles/islas.css';
+
+/* Solo entra a la galeria la obra cuyo archivo ya esta en public/obra/. En cuanto
+   Sebastian suba el resto, el siguiente build las incorpora sin tocar nada. */
+const obraPresente = soloPresentes(obra);
+
+/* Respaldo de la galeria mientras no esten los archivos: una ranura dibujada por cada
+   pieza que BTL nombro, con su rotulo. Se declara el hueco sin apagar el componente. */
+const ranurasObra = obra.map((o) => ({ tipo: o.texto, formato: 'Panoramico' }));
+
+const fotosManifiesto = soloPresentes([
+  {
+    src: '/obra/manifiesto-01.jpg',
+    alt: 'Equipo de BTL de Venezuela en producción.',
+  },
+  {
+    src: '/obra/manifiesto-02.jpg',
+    alt: 'Montaje de una experiencia de marca de BTL de Venezuela.',
+  },
+  {
+    src: '/obra/manifiesto-03.jpg',
+    alt: 'Registro de una activación de BTL de Venezuela.',
+  },
+]);
+
+const correo = (asunto: string) =>
+  `mailto:${correoContacto}?subject=${encodeURIComponent(asunto)}`;
+
+/* El menú hace de navegación de la página Y de conmutador entre líneas, igual que en
+   Recorrido: en una landing única no hay a dónde más ir. */
+const enlacesMenu = [
+  ...navegacion.map((n) => ({
+    label: n.nombre,
+    ariaLabel: `Ir a ${n.nombre.toLowerCase()}`,
+    link: n.ancla,
+  })),
+  ...variantes
+    .filter((v) => v.ruta !== '/corriente/')
+    .map((v) => ({ label: v.nombre, ariaLabel: `Ver la linea ${v.nombre}`, link: v.ruta })),
+];
+
+/* El menú solo muestra las redes que traen URL. Desde el 2026-08-27 las traen las cinco;
+   el filtro se queda para que una red nueva sin enlace no pinte un destino muerto. */
+const socialesMenu = redes
+  .filter((r): r is { nombre: string; url: string } => Boolean(r.url))
+  .map((r) => ({ label: r.nombre, link: r.url }));
+
+/* Filas de la cinta. Texto del propio brief, nada inventado. */
+const filasCinta = [
+  { texto: 'Haciendo que las cosas pasen  /  ', velocidad: 58 },
+  { texto: '20 años de impacto y conexión de marca  /  ', velocidad: -42, clase: 'cinta__pista--hueca' },
+  { texto: 'Caracas  /  Miami  /  ', velocidad: 34, clase: 'cinta__pista--fuego' },
+];
+
+const formasParticipacion = [
+  'Activaciones BTL',
+  'Zonas VIP',
+  'Branding en escenario',
+  'Amplificación digital',
+  'Otro',
+];
+---
+
+<Base
+  titulo={`${marca.nombre} | Corriente`}
+  descripcion={marca.bajada}
+  activa="/corriente/"
+  tema="tema-corriente"
+  colorBarra="#000000"
+>
+  <MenuEscalonado
+    client:load
+    enlaces={enlacesMenu}
+    sociales={socialesMenu}
+    colores={['#141414', '#ED7620']}
+    acento="#ED7620"
+    logo="/marca/btl-isotipo-512.png"
+  />
+
+  <main id="principal">
+    <!-- Navegación de reserva. Solo se ve si el menú no pudo montarse. -->
+    <nav class="contenedor c-sin-js" aria-label="Navegación">
+      {navegacion.map((n) => <a href={n.ancla}>{n.nombre}</a>)}
+    </nav>
+
+    <!-- 01 APERTURA ------------------------------------------------------------- -->
+    <section class="c-apertura">
+      <div
+        class="c-apertura__media"
+        style="background-image:url('/obra/hero-portada.jpg')"
+      ></div>
+      <div class="c-apertura__velo"></div>
+
+      <div class="contenedor c-apertura__cuerpo">
+        <p class="c-rotulo">
+          <span>{marca.desde}</span>
+          <b>{marca.nombre}</b>
+          <span>Caracas / Miami</span>
+        </p>
+
+        <!-- El titular se deforma bajo el puntero. Anybody mueve peso Y ancho, así que
+             la deformación es real y no un transform. -->
+        <TitularPresion
+          client:load
+          texto={marca.titular}
+          color="#F2F0EC"
+          familia="Anybody"
+          hoja="/fuentes/anybody.css"
+          minimo={52}
+        />
+
+        <div class="c-apertura__pie">
+          <p class="c-bajada">{marca.bajada}</p>
+
+          <div class="c-acciones">
+            <a class="control c-boton-linea" href="#obra">Explorar proyectos</a>
+            <a class="control c-boton-solido" href={correo('Brief B2B para BTL de Venezuela')}>
+              Iniciar brief B2B
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <p class="c-desliza" aria-hidden="true">Desliza</p>
+    </section>
+
+    <!-- 02 CINTA ---------------------------------------------------------------- -->
+    <div class="c-cinta">
+      <CintaVelocidad client:visible filas={filasCinta} />
+    </div>
+
+    <!-- 03 TRAYECTORIA ---------------------------------------------------------- -->
+    <section class="c-capitulo" id="trayectoria" aria-labelledby="c-t-tray">
+      <span class="c-capitulo__numero" aria-hidden="true" data-paralaje>01</span>
+
+      <div class="contenedor c-capitulo__cuerpo">
+        <p class="etiqueta"><span>Nuestra trayectoria</span></p>
+        <h2 id="c-t-tray">Cifras que respaldan nuestra historia</h2>
+
+        <div class="c-cifras">
+          {cifras.map((c, i) => (
+            <div class="c-cifra sube" data-retraso={i * 90}>
+              <CifraDirectriz
+                client:visible
+                valor={c.valor}
+                prefijo={c.prefijo}
+                sufijo={c.sufijo}
+                retraso={i * 90}
+              />
+              <p class="c-cifra__que">{c.que}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 MANIFIESTO ----------------------------------------------------------- -->
+    <section class="c-capitulo" id="manifiesto" aria-labelledby="c-t-mani">
+      <span class="c-capitulo__numero" aria-hidden="true" data-paralaje>02</span>
+
+      <div class="contenedor c-capitulo__cuerpo">
+        <p class="etiqueta"><span>{manifiesto.kicker}</span></p>
+        <h2 id="c-t-mani">{manifiesto.titular}</h2>
+
+        <div class="c-manifiesto">
+          <div class="c-manifiesto__texto sube">
+            {manifiesto.parrafos.slice(0, 2).map((p) => <p>{p}</p>)}
+          </div>
+
+          <div class="c-manifiesto__fotos sube" data-retraso="120">
+            {fotosManifiesto.length > 0 ? (
+              fotosManifiesto.map((f) => (
+                <img src={f.src} alt={f.alt} loading="lazy" decoding="async" />
+              ))
+            ) : (
+              <p class="c-ranura">
+                Tres ranuras de fotografía vacías. Las imágenes del manifiesto todavía no
+                están en el proyecto.
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 INTERMEDIO ----------------------------------------------------------- -->
+    <section class="c-intermedio" aria-label="Cierre del manifiesto">
+      <p class="c-intermedio__texto" data-intermedio>
+        {manifiesto.parrafos[2]}
+      </p>
+    </section>
+
+    <!-- 06 OBRA. Galería curva y arrastrable, con fotos reales. ------------------ -->
+    <section class="c-obra" id="obra" aria-labelledby="c-t-obra">
+      <div class="contenedor">
+        <p class="etiqueta"><span>Obra</span></p>
+        <h2 id="c-t-obra">Trabajo montado, no renderizado.</h2>
+      </div>
+
+      <!-- Con las fotos puestas, la galería muestra obra. Sin ellas muestra las mismas
+           ranuras dibujadas que Inmersión: el hueco se declara, pero la galería sigue
+           siendo arrastrable, que es lo que hay que poder evaluar. -->
+      <GaleriaCircular
+        client:visible
+        piezas={obraPresente}
+        ranuras={ranurasObra}
+        acento="#ED7620"
+      />
+
+      <div class="contenedor">
+        <p class="aviso-vacio">
+          {obraPresente.length > 0 ? (
+            <Fragment>
+              <strong>El archivo tiene {obraPresente.length} piezas y crece solo.</strong>
+              Solo entran las fotos cuyo asunto BTL nombró al enviarlas. Cada activación
+              nueva que llegue con el nombre del cliente y una línea de qué se hizo entra
+              aquí sin tocar código.
+            </Fragment>
+          ) : (
+            <Fragment>
+              <strong>La galería está mostrando ranuras dibujadas, no obra.</strong>
+              BTL nombró cinco piezas en el brief, pero los archivos todavía no están en
+              <code>public/obra/</code>. El componente se puede arrastrar igual, para poder
+              juzgarlo. En cuanto se suban las fotos, el siguiente build las pone solo.
+            </Fragment>
+          )}
+        </p>
+      </div>
+    </section>
+
+    <!-- 07 PRÓXIMOS HITOS -------------------------------------------------------- -->
+    <section class="c-capitulo" id="hitos" aria-labelledby="c-t-hito">
+      <span class="c-capitulo__numero" aria-hidden="true" data-paralaje>03</span>
+
+      <div class="contenedor c-capitulo__cuerpo">
+        <p class="etiqueta"><span>{hito.kicker}</span></p>
+        <h2 id="c-t-hito">{hito.titularSeccion}</h2>
+
+        <div class="c-hito">
+          <div class="c-hito__arte" style="background-image:url('/obra/karina-hito.jpg')">
+            <p class="c-hito__categoria">{hito.categoria}</p>
+          </div>
+
+          <div class="c-hito__texto">
+            <h3>{hito.titular}</h3>
+            {hito.parrafos.map((p) => <p>{p}</p>)}
+
+            <form
+              class="c-forma"
+              action="https://api.web3forms.com/submit"
+              method="POST"
+              aria-label="Formulario de patrocinio"
+            >
+              <input type="hidden" name="access_key" value={claveFormulario} />
+              <input
+                type="hidden"
+                name="subject"
+                value="Patrocinio: Karina, La Voz de Nuestras Vidas"
+              />
+              <input type="checkbox" name="botcheck" class="oculto-visual" tabindex="-1" autocomplete="off" />
+
+              <div class="c-forma__rejilla">
+                {camposPatrocinio.map((c) => (
+                  <p class="campo">
+                    <label for={`c-${c.id}`}>{c.etiqueta}</label>
+                    <input
+                      id={`c-${c.id}`}
+                      name={c.etiqueta}
+                      type={c.tipo}
+                      autocomplete={c.autocomplete}
+                      required
+                    />
+                  </p>
+                ))}
+
+                <p class="campo campo--ancho">
+                  <label for="c-forma">¿Cómo quieres participar?</label>
+                  <select id="c-forma" name="Como quiere participar" required>
+                    <option value="">Elige una opción</option>
+                    {formasParticipacion.map((f) => <option value={f}>{f}</option>)}
+                  </select>
+                </p>
+
+                <p class="campo campo--ancho">
+                  <label for="c-marca">Cuéntanos sobre tu marca</label>
+                  <textarea id="c-marca" name="Sobre la marca" required></textarea>
+                </p>
+              </div>
+
+              <div class="c-forma__pie">
+                <button class="control c-boton-solido" type="submit" disabled={!claveFormulario}>
+                  {hito.cta}
+                </button>
+
+                {!claveFormulario && (
+                  <p class="aviso-vacio">
+                    <strong>El formulario todavía no envía.</strong> Falta la clave de
+                    Web3Forms en <code>claveFormulario</code> de
+                    <code>src/data/brief.ts</code>.
+                  </p>
+                )}
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 ÁREAS COMO CAPÍTULOS -------------------------------------------------- -->
+    <section class="c-areas" id="areas" aria-labelledby="c-t-areas">
+      <div class="contenedor">
+        <p class="etiqueta"><span>Áreas de trabajo</span></p>
+        <h2 id="c-t-areas">Ocho áreas de trabajo</h2>
+      </div>
+
+      {areas.map((a, i) => (
+        <article class="c-area" id={`area-${a.id}`} aria-labelledby={`c-a-${a.id}`}>
+          <div class="contenedor c-area__cuerpo">
+            <p class="c-area__clave cifras" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')} / 08
+            </p>
+
+            <h3 class="c-area__titulo" id={`c-a-${a.id}`}>{a.titulo}</h3>
+
+            <div class="c-area__ficha">
+              <ul class="c-area__puntos">
+                {a.puntos.map((p) => <li>{p}</li>)}
+              </ul>
+
+              <p class="c-area__pregunta">{a.pregunta}</p>
+
+              <a class="control c-area__boton" href={correo(a.asunto)}>{a.boton}</a>
+            </div>
+
+            <div class="c-area__media">
+              {soloPresentes(a.galeria).length > 0 ? (
+                soloPresentes(a.galeria).map((g) => (
+                  <img src={g.src} alt={g.alt} loading="lazy" decoding="async" />
+                ))
+              ) : (
+                <p class="c-ranura">
+                  {a.galeria.length > 0
+                    ? 'BTL envió foto de esta área, pero el archivo todavía no está en el proyecto.'
+                    : 'Ranura de fotografía vacía. BTL todavía no envió imagen de esta área.'}
+                </p>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <!-- 09 MARCAS ALIADAS -------------------------------------------------------- -->
+    <section class="c-marcas" id="marcas" aria-labelledby="c-t-marcas">
+      <div class="contenedor">
+        <p class="etiqueta"><span>Marcas y aliados</span></p>
+        <h2 id="c-t-marcas">Marcas líderes que han confiado en nuestro criterio.</h2>
+      </div>
+
+      <div class="c-marcas__cinta">
+        <Marquesina items={marcasAliadas} sentido="izquierda" duracion={70} />
+      </div>
+
+      <div class="contenedor">
+        <p class="aviso-vacio">
+          <strong>Ranura de logos vacía.</strong> Son los nombres que BTL confirmó,
+          escritos en tipografía. Cuando lleguen los archivos en PNG con fondo
+          transparente o en SVG, la cinta pasa de nombres a logos.
+        </p>
+      </div>
+    </section>
+
+    <!-- 10 CONTACTO -------------------------------------------------------------- -->
+    <section class="c-capitulo" id="contacto" aria-labelledby="c-t-bases">
+      <span class="c-capitulo__numero" aria-hidden="true" data-paralaje>04</span>
+
+      <div class="contenedor c-capitulo__cuerpo">
+        <p class="etiqueta"><span>Contacto | Operaciones y presencia</span></p>
+        <h2 id="c-t-bases">Hablemos de ejecución. La logística empieza aquí.</h2>
+
+        <div class="c-bases">
+          {bases.map((b) => (
+            <div class="c-base sube">
+              <p class="c-base__nombre">{b.nombre}</p>
+              <a class="cifras" href={`tel:${b.telefono.replace(/\s/g, '')}`}>{b.telefono}</a>
+              <a href={`mailto:${b.correo}`}>{b.correo}</a>
+              <p class="c-base__lugar">{b.lugar}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 CIERRE ---------------------------------------------------------------- -->
+    <section class="c-cierre">
+      <div class="contenedor">
+        <p class="etiqueta"><span>{cierre.kicker}</span></p>
+        <h2>{cierre.titular}</h2>
+
+        <div class="c-acciones">
+          <a class="control" href={whatsapp.enlace}>Agendar reunión directa</a>
+          <a class="control c-boton-solido" href={correo('Brief para BTL de Venezuela')}>
+            Enviar brief por correo
+          </a>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- 12 PIE DE LA MARCA. Debajo va el descargo obligatorio, que pone Base. -->
+  <section class="c-pie" aria-label="Cierre de página">
+    <div class="contenedor">
+      <p class="c-pie__lema">{marca.pie}</p>
+
+      <nav class="c-pie__nav" aria-label="Navegación del pie">
+        {navegacionPie.map((n) =>
+          n.ancla ? (
+            <a href={n.ancla}>{n.nombre}</a>
+          ) : (
+            <span class="nav-inerte">{n.nombre}</span>
+          ),
+        )}
+      </nav>
+
+      <ul class="c-pie__redes">
+        {redes.map((r) =>
+          r.url ? (
+            <li><a class="control" href={r.url}>{r.nombre}</a></li>
+          ) : (
+            <li><span class="c-red-inerte">{r.nombre}</span></li>
+          ),
+        )}
+      </ul>
+
+      <div class="c-pie__legal">
+        <p>&copy; 2026 {marca.nombre}. Todos los derechos reservados.</p>
+        <p>Política de Privacidad &middot; Términos y Condiciones</p>
+      </div>
+    </div>
+  </section>
+
+  <Entradas />
+</Base>
+
+<script>
+  /**
+   * Guion de scroll de Corriente. Es el de Recorrido, reducido a las dos piezas que
+   * siguen teniendo sentido aquí: los números de capítulo en paralaje y el intermedio
+   * que crece al cruzar. No anima nada que no sea `transform` u `opacity`.
+   *
+   * Con `prefers-reduced-motion` no se registra nada: el CSS ya deja todo en su sitio y
+   * montar ScrollTrigger para no usarlo sería trabajo tirado.
+   */
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    gsap.utils.toArray<HTMLElement>('[data-paralaje]').forEach((num) => {
+      gsap.fromTo(
+        num,
+        { yPercent: -14 },
+        {
+          yPercent: 24,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: num.parentElement,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.8,
+          },
+        },
+      );
+    });
+
+    const intermedio = document.querySelector<HTMLElement>('[data-intermedio]');
+
+    if (intermedio) {
+      gsap.fromTo(
+        intermedio,
+        { scale: 0.93, opacity: 0.35 },
+        {
+          scale: 1,
+          opacity: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: intermedio.closest('section'),
+            start: 'top bottom',
+            end: 'center center',
+            scrub: 0.6,
+          },
+        },
+      );
+    }
+  }
+</script>

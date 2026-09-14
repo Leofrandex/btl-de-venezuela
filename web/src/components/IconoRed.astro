@@ -1,0 +1,50 @@
+---
+/**
+ * Icono de red social.
+ *
+ * El equipo pidió el 2026-09-01 que las redes se vieran solo como iconos, sin el nombre al
+ * lado y sin la palabra "Redes" encima. Los dibujos viven en data/iconosRedes.ts, que es
+ * el mismo mapa que consume el menú lateral en React.
+ *
+ * No lleva `aria-label`: quien lo use tiene que ponerle el nombre accesible al enlace que
+ * lo envuelve, porque el icono solo no dice nada a un lector de pantalla.
+ */
+import { trazosRedes } from '../data/iconosRedes';
+
+interface Props {
+  /** Clave de `redes[].icono` en data/brief.ts. */
+  nombre: string;
+  /** Lado del cuadrado, en píxeles. */
+  tamano?: number;
+}
+
+const { nombre, tamano = 20 } = Astro.props;
+const d = trazosRedes[nombre];
+---
+
+{
+  d && (
+    <svg
+      class="icono-red"
+      viewBox="0 0 24 24"
+      width={tamano}
+      height={tamano}
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {/*
+        `evenodd` NO ES OPCIONAL. Instagram, YouTube y WhatsApp son formas con agujeros:
+        el objetivo de la cámara, el triángulo de reproducción y el auricular son
+        subtrazados que tienen que calarse, no rellenarse. Con la regla por defecto
+        (`nonzero`) los subtrazados dibujados en el mismo sentido suman en vez de restar y
+        el icono sale como una mancha maciza. Instagram salía negro entero por esto.
+      */}
+      <path d={d} fill-rule="evenodd" clip-rule="evenodd" />
+    </svg>
+  )
+}
+
+<style>
+  .icono-red { display: block; flex: none; }
+</style>

@@ -1,0 +1,467 @@
+/* LINEA 3: INMERSION
+   ------------------------------------------------------------------------------------
+   Tesis: una activacion se siente antes de entenderse. La pagina hace lo mismo: primero
+   pasa algo, y despues se explica.
+
+   Negro completo, papel calido y el naranja heredado de BTL empujado por un fluido en
+   WebGL. Titulares en Bricolage Grotesque, una grotesca variable en peso y en ancho, en
+   caja baja: ni la mayuscula gorda de Taller ni la romana de Sistema.
+
+   Aqui --tinta vuelve a ser oscuro, asi que los nombres de token coinciden con el tema
+   por defecto. */
+
+.tema-inmersion {
+  --tinta:   #08080A;
+  --sup:     #101014;
+  --sup2:    #17161C;
+  --linea:   rgba(242, 240, 236, 0.16);
+  --papel:   #F2F0EC;
+  --tenue:   #8D8B95;
+  --fuego:   #E27B34;
+  --brasa:   #B45F22;
+
+  --fuego-tenue: rgba(226, 123, 52, 0.14);
+  --papel-tenue: rgba(242, 240, 236, 0.07);
+
+  --display: 'Bricolage Grotesque', 'Arial Black', sans-serif;
+  --texto:   'Manrope', system-ui, sans-serif;
+  --mono:    'Manrope', system-ui, sans-serif;
+
+  --display-peso: 700;
+  --display-ancho: 88%;
+  --display-alto: 0.88;
+  --display-espaciado: -0.035em;
+  --display-caja: none;
+
+  --radio: 0px;
+
+  background: var(--tinta);
+}
+
+.tema-inmersion .etiqueta,
+.tema-inmersion .pie__titulo {
+  font-weight: 600;
+  font-size: 0.6875rem;
+  letter-spacing: 0.24em;
+}
+
+.tema-inmersion .control {
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  border-radius: 999px;
+}
+
+/* ---------- Barra ---------- */
+
+.i-barra {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+.i-barra__fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 64px;
+}
+
+.i-barra a { pointer-events: auto; }
+
+.i-barra__marca {
+  font-family: var(--display);
+  font-weight: 700;
+  font-stretch: 82%;
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+}
+
+.i-barra__codigo {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Hero ---------- */
+
+.i-hero {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.eter { position: absolute; inset: 0; z-index: 0; }
+.eter__lienzo { width: 100%; height: 100%; }
+
+/* Vineta: el fluido es brillante en el centro y el texto necesita un piso de contraste
+   en los bordes, que es justo donde van el HUD y el pie del hero. */
+.i-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 45%, transparent 40%, rgba(8, 8, 10, 0.72) 100%),
+    linear-gradient(to bottom, rgba(8, 8, 10, 0.55), transparent 28%, transparent 68%, rgba(8, 8, 10, 0.8));
+}
+
+.i-hero__cuerpo { position: relative; z-index: 2; }
+
+.presion {
+  display: block;
+  width: 100%;
+  height: clamp(6rem, 3rem + 15vw, 15rem);
+}
+
+.presion__caja { width: 100%; height: 100%; }
+
+.presion .text-pressure-title {
+  font-family: 'Bricolage Grotesque', 'Arial Black', sans-serif !important;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.presion--fija {
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 76%;
+  font-size: clamp(3rem, 1rem + 13vw, 12rem);
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  height: auto;
+  margin: 0;
+}
+
+.i-hero__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 2rem;
+  margin-top: clamp(2rem, 1rem + 4vw, 4rem);
+}
+
+.i-hero__frase {
+  max-width: 38ch;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  line-height: 1.5;
+  color: rgba(242, 240, 236, 0.86);
+}
+
+.i-hero__acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+/* HUD: la esquina de un monitor de produccion. Reloj corriendo y estado del hero. */
+.i-hud {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  border-top: 1px solid var(--linea);
+  background: rgba(8, 8, 10, 0.5);
+  backdrop-filter: blur(8px);
+}
+
+.i-hud__fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding-block: 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--tenue);
+  font-variant-numeric: tabular-nums;
+}
+
+.i-hud b { color: var(--papel); font-weight: 600; }
+
+/* Punto en vivo. Es el unico rojo de la pagina y significa una sola cosa. */
+.i-vivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--papel);
+}
+
+.i-vivo::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fuego);
+  animation: pulso 2.4s ease-in-out infinite;
+}
+
+@keyframes pulso {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.35; transform: scale(0.72); }
+}
+
+/* ---------- Marquesina de areas ---------- */
+
+.i-cinta {
+  border-block: 1px solid var(--linea);
+  padding-block: clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
+  overflow: hidden;
+}
+
+.tema-inmersion .marquesina__pista li {
+  font-family: var(--display);
+  font-weight: 700;
+  font-stretch: 82%;
+  text-transform: none;
+  letter-spacing: -0.035em;
+}
+
+/* ---------- Momentos (linea de tiempo arrastrable) ---------- */
+
+.i-momento {
+  border-top: 1px solid var(--linea);
+  padding-top: 1.25rem;
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  min-height: 14rem;
+  transition: border-color 0.5s var(--curva);
+}
+
+.i-momento:hover { border-top-color: var(--fuego); }
+
+.i-momento__hora {
+  font-family: var(--display);
+  font-weight: 700;
+  font-stretch: 82%;
+  font-size: clamp(2.5rem, 1.5rem + 3.6vw, 4.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--fuego);
+}
+
+.i-momento__que { color: var(--papel); font-size: 1.0625rem; line-height: 1.45; }
+
+.tema-inmersion .carrusel__pista > *:not(astro-slot),
+.tema-inmersion .carrusel__pista > astro-slot > * { flex-basis: clamp(16rem, 30vw, 24rem); }
+
+/* ---------- Galeria circular ---------- */
+
+.i-galeria-marco { position: relative; }
+
+.galeria {
+  position: relative;
+  height: clamp(24rem, 18rem + 26vw, 40rem);
+  border-block: 1px solid var(--linea);
+}
+
+.galeria .circular-gallery { width: 100%; height: 100%; }
+
+.galeria__pista {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--tenue);
+  pointer-events: none;
+}
+
+/* ---------- Unidades a sangre ---------- */
+
+.i-unidad {
+  position: relative;
+  border-bottom: 1px solid var(--linea);
+  padding-block: clamp(2.5rem, 1.5rem + 5vw, 5rem);
+  overflow: hidden;
+}
+
+/* Halo que se enciende bajo el titular al pasar el puntero. Es el unico hover
+   luminoso de la pagina y esta reservado a estos tres bloques. */
+.i-unidad::before {
+  content: '';
+  position: absolute;
+  inset: -40% -10% auto 10%;
+  height: 140%;
+  background: radial-gradient(50% 50% at 30% 50%, var(--fuego-tenue), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.7s var(--curva);
+  pointer-events: none;
+}
+
+.i-unidad:hover::before { opacity: 1; }
+
+.i-unidad__rejilla {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 1rem + 3vw, 3.5rem);
+  align-items: start;
+}
+
+.i-unidad__clave {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: var(--tenue);
+  font-variant-numeric: tabular-nums;
+  padding-top: 0.75rem;
+}
+
+.i-unidad__nombre {
+  font-size: clamp(2rem, 1.2rem + 3.4vw, 4.5rem);
+  line-height: 0.88;
+}
+
+.i-unidad__linea {
+  font-size: clamp(1.0625rem, 1rem + 0.5vw, 1.375rem);
+  line-height: 1.45;
+  color: rgba(242, 240, 236, 0.78);
+}
+
+.i-unidad__areas {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.i-unidad__areas li {
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--tenue);
+}
+
+/* ---------- Areas con medidor ---------- */
+
+.i-areas { list-style: none; margin: 0; padding: 0; }
+
+.i-area {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) minmax(0, 10rem);
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid var(--linea);
+  padding-block: 1rem;
+  min-height: 48px;
+}
+
+.i-area__num {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--tenue);
+  font-variant-numeric: tabular-nums;
+}
+
+.i-area__nombre {
+  font-family: var(--display);
+  font-weight: 700;
+  font-stretch: 86%;
+  font-size: clamp(1.25rem, 0.9rem + 1.7vw, 2.25rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  transition: color 0.4s var(--curva);
+}
+
+.i-area:hover .i-area__nombre { color: var(--fuego); }
+
+/* Medidor de barras, como el vumetro de una consola. Las barras no representan un dato
+   de negocio: marcan la posicion del area en la lista, y por eso no dicen ninguna cifra. */
+.i-area__medidor { display: flex; gap: 3px; justify-content: flex-end; }
+
+.i-area__medidor span {
+  width: 4px;
+  height: 1.25rem;
+  background: var(--papel-tenue);
+  transition: background-color 0.35s var(--curva);
+}
+
+.i-area__medidor span.on { background: var(--fuego); }
+
+/* ---------- Relojes ---------- */
+
+.i-relojes { border-top: 1px solid var(--linea); padding-top: clamp(2rem, 1rem + 3vw, 3rem); }
+
+.tema-inmersion .reloj { border-top-color: var(--linea); }
+.tema-inmersion .reloj__ciudad { font-family: var(--display); font-stretch: 84%; text-transform: none; }
+
+.tema-inmersion .reloj__hora {
+  font-family: var(--display);
+  font-weight: 700;
+  font-stretch: 80%;
+  font-size: clamp(3rem, 1.6rem + 5vw, 6rem);
+  color: var(--papel);
+}
+
+.tema-inmersion .reloj__segundo { color: var(--fuego); }
+
+/* ---------- Cierre ---------- */
+
+.i-cierre {
+  position: relative;
+  padding-block: clamp(4rem, 2rem + 9vw, 10rem);
+  border-top: 1px solid var(--linea);
+  overflow: hidden;
+}
+
+.i-cierre::before {
+  content: '';
+  position: absolute;
+  inset: auto -20% -60% -20%;
+  height: 120%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(226, 123, 52, 0.16), transparent 70%);
+  pointer-events: none;
+}
+
+.i-cierre__cuerpo { position: relative; }
+
+.i-cierre h2 {
+  font-size: clamp(2.5rem, 1rem + 7.4vw, 7.5rem);
+  line-height: 0.86;
+}
+
+.i-cierre .fuego { color: var(--fuego); }
+
+.i-cierre__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: clamp(2rem, 1rem + 3vw, 3rem);
+}
+
+@media (max-width: 62rem) {
+  .i-unidad__rejilla { grid-template-columns: 3rem minmax(0, 1fr); }
+  .i-unidad__linea { grid-column: 2; }
+}
+
+@media (max-width: 46rem) {
+  .i-area { grid-template-columns: 2.5rem minmax(0, 1fr); }
+  .i-area__medidor { display: none; }
+  .i-hud__fila { font-size: 0.625rem; letter-spacing: 0.16em; }
+}

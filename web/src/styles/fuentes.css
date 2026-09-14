@@ -1,0 +1,300 @@
+/* Fuentes alojadas en el proyecto. Generado por scratchpad/fuentes.ps1.
+   Solo los subconjuntos latin y latin-ext: el sitio es en espanol. */
+
+/* Anybody. Agregada a mano el 2026-08-27 para la linea Directriz.
+   Variable en dos ejes: peso 100-900 y ancho 50-150%. El eje de ancho es la razon de
+   ser de esta eleccion, no un extra: la linea usa el ancho como jerarquia.
+   OJO: el subconjunto latin NO trae U+2192 (flecha derecha). Las flechas de esta
+   linea van en SVG, nunca como caracter. */
+@font-face {
+  font-display: swap;
+
+  font-family: 'Anybody';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  src: url(/fuentes/anybody-latin-ext-1.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Anybody';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  src: url(/fuentes/anybody-latin-2.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url(/fuentes/archivo-latin-ext-1.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url(/fuentes/archivo-latin-2.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
+  src: url(/fuentes/martian-latin-ext-1.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
+  src: url(/fuentes/martian-latin-2.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  src: url(/fuentes/instrument-latin-ext-1.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  src: url(/fuentes/instrument-latin-2.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  src: url(/fuentes/instrument-latin-ext-3.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  src: url(/fuentes/instrument-latin-4.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Schibsted Grotesk';
+  font-style: normal;
+  font-weight: 400 900;
+  src: url(/fuentes/schibsted-latin-ext-1.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Schibsted Grotesk';
+  font-style: normal;
+  font-weight: 400 900;
+  src: url(/fuentes/schibsted-latin-2.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  src: url(/fuentes/bricolage-latin-ext-1.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  src: url(/fuentes/bricolage-latin-2.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 200 800;
+  src: url(/fuentes/manrope-latin-ext-1.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 200 800;
+  src: url(/fuentes/manrope-latin-2.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Big Shoulders Display';
+  font-style: normal;
+  font-weight: 100 900;
+  src: url(/fuentes/bigshoulders-latin-ext-1.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Big Shoulders Display';
+  font-style: normal;
+  font-weight: 100 900;
+  src: url(/fuentes/bigshoulders-latin-2.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Chivo Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  src: url(/fuentes/chivomono-latin-ext-1.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Chivo Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  src: url(/fuentes/chivomono-latin-2.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* -------------------------------------------------------------- tipografía de BTL
+
+   Las dos familias que BTL entregó en su Drive el 2026-08-30 y que Sebastián confirmó
+   como institucionales. Sustituyen a Anybody en la línea Directriz.
+
+   OJO CON LA LICENCIA. Los archivos que llegaron son versiones de evaluación:
+   "Black Cluster DEMO.otf" (Hanoded, David Kerkhoff) y "HeadingNowTrial-*" (Heading Now
+   de Rene Bieder). Sirven para maquetar y para enseñarle la página al cliente, pero no
+   están licenciadas para servirse en producción. Antes de publicar hay que pedirle a BTL
+   la licencia web o comprarla. Está anotado en DESIGN.md.
+
+   HeadingNow NO es variable y las dos cortes que llegaron (54 y 56) tienen la misma
+   anchura: usWidthClass 5 en las dos, la H mide 0.523 y 0.517 em. Es decir, no hay eje de
+   ancho. La jerarquía de Directriz, que estaba montada sobre el font-stretch de Anybody,
+   pasa a peso + tamaño + interletraje. Ver directriz.css.
+
+   Black Cluster no trae ¿ ni ¡ (134 glifos). Solo se usa para "PASEN" en el hero, así que
+   no hace falta, pero conviene saberlo antes de meterla en otro sitio.
+
+   LOS DÍGITOS NO SALEN DE HEADINGNOW, Y NO ES UNA DECISIÓN DE DISEÑO. En la versión de
+   evaluación de Zetafonts los diez dígitos están sustituidos por un mismo glifo con la
+   leyenda "TRIAL ONLY / FULL VERSION / ZETAFONTS.COM": los diez pesan 489 puntos y miden
+   1.335 em, en vez de los 0.5 em de una cifra. Se vio en la cinta del hero, donde el "3"
+   de "Renders 3D" salía como el cartel. Por eso el corte woff2 excluye U+0030-0039 y los
+   dígitos caen a Anybody, declarada abajo bajo el mismo nombre de familia y acotada a ese
+   rango. Cuando llegue la licencia, se rehace el corte con los dígitos y se borra esa
+   segunda declaración. */
+@font-face {
+  font-display: swap;
+
+  font-family: 'HeadingNow';
+  font-style: normal;
+  font-weight: 400;
+  src: url(/fuentes/headingnow-400.woff2) format('woff2');
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'HeadingNow';
+  font-style: italic;
+  font-weight: 400;
+  src: url(/fuentes/headingnow-400i.woff2) format('woff2');
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'HeadingNow';
+  font-style: normal;
+  font-weight: 700;
+  src: url(/fuentes/headingnow-700.woff2) format('woff2');
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'HeadingNow';
+  font-style: italic;
+  font-weight: 700;
+  src: url(/fuentes/headingnow-700i.woff2) format('woff2');
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'Black Cluster';
+  font-style: normal;
+  font-weight: 400;
+  src: url(/fuentes/blackcluster.woff2) format('woff2');
+}
+
+/* Los dígitos de la familia, prestados de Big Shoulders Display. Ver la nota de arriba:
+   no es una mezcla buscada, es que la trial de HeadingNow no trae cifras utilizables.
+   Big Shoulders es condensada de fábrica, así que empareja con HeadingNow sin pedirle
+   nada al font-stretch, y es la misma cara que dibuja los números gigantes de los
+   capítulos: los números de esta página son todos suyos.
+
+   NINGUNA DE ESTAS DOS DECLARACIONES LLEVA font-stretch, Y ES LO QUE LAS HACE FUNCIONAR.
+   La primera versión de este apaño servía los dígitos desde Anybody con
+   `font-stretch: 50% 150%`. Como la página declaraba `font-stretch: 78%`, esa cara ganaba
+   el emparejamiento de ancho a las cuatro de HeadingNow, que no declaran ninguno; su
+   unicode-range dejaba fuera las letras, y el resultado fue que HeadingNow no se descargó
+   NUNCA y toda la página se dibujó en la tipografía anterior. Se vio en el despliegue del
+   2026-08-31: los cuatro woff2 de HeadingNow no aparecían en las peticiones de red.
+
+   La prueba, si alguien vuelve a tocar esto: cargar la página y comprobar que
+   `headingnow-700.woff2` está entre los recursos pedidos. Si no está, la página no está
+   usando la tipografía de BTL por mucho que lo diga el font-family calculado. */
+@font-face {
+  font-display: swap;
+
+  font-family: 'HeadingNow';
+  font-style: normal;
+  font-weight: 100 900;
+  src: url(/fuentes/bigshoulders-latin-2.woff2) format('woff2');
+  unicode-range: U+0030-0039;
+}
+@font-face {
+  font-display: swap;
+
+  font-family: 'HeadingNow';
+  font-style: italic;
+  font-weight: 100 900;
+  src: url(/fuentes/bigshoulders-latin-2.woff2) format('woff2');
+  unicode-range: U+0030-0039;
+}

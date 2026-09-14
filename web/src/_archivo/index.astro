@@ -1,0 +1,242 @@
+---
+/**
+ * Indice de las tres lineas.
+ *
+ * No es una de las propuestas: es la mesa donde estan puestas. Por eso usa los tokens
+ * por defecto de base.css y no ninguno de los tres temas, para no competir con ellos ni
+ * insinuar que uno de los tres ya gano.
+ *
+ * Existe para una sola conversacion: Sebastian elige una linea, y esa es la que ve BTL.
+ */
+import Base from '../layouts/Base.astro';
+import Entradas from '../components/Entradas.astro';
+import { agencia, variantes } from '../data/contenido';
+
+/** Muestras de color por linea, para que la eleccion se pueda hacer de un vistazo. */
+const muestras: Record<string, string[]> = {
+  '/directriz/': ['#000000', '#F2F0EC', '#ED7620'],
+  '/corriente/': ['#000000', '#ED7620', '#F2F0EC'],
+  '/taller/': ['#DED6C6', '#16130F', '#D64520'],
+  '/sistema/': ['#F3F2EE', '#101014', '#1B26D6'],
+  '/inmersion/': ['#08080A', '#F2F0EC', '#E27B34'],
+  '/recorrido/': ['#000000', '#EDEDE8', '#D8FF3C'],
+};
+---
+
+<Base
+  titulo="BTL de Venezuela | Seis lineas de diseno"
+  descripcion="Seis landings completas para elegir una direccion visual."
+  activa="/"
+>
+  <main id="principal">
+    <section class="x-portada">
+      <div class="contenedor">
+        <p class="etiqueta"><span>oito</span> Propuesta de rediseno</p>
+
+        <h1 class="x-titulo">Seis lineas.<br />Una decision.</h1>
+
+        <p class="parrafo x-entrada">
+          Seis landings completas para {agencia.nombre}, cada una terminada y con su
+          propia paleta, tipografia y comportamiento de scroll.
+        </p>
+
+        <p class="parrafo x-entrada">
+          Las cuatro ultimas cubren el mismo contenido a proposito, porque se construyeron
+          antes de que BTL entregara material: ahi lo que esta en juego no es que se dice,
+          sino como se ve dicho. <strong>Directriz y Corriente son de otra naturaleza</strong>:
+          siguen el brief que BTL envio el 2026-08-26, con su copy, sus once secciones y el
+          naranja extraido de su propio logo.
+        </p>
+
+        <p class="parrafo x-entrada">
+          Entre esas dos la eleccion ya no es de contenido ni de color, porque comparten los
+          dos. Es de comportamiento: <strong>Directriz se lee</strong>, ordenada y quieta;
+          <strong>Corriente se recorre</strong>, con el titular vivo bajo el puntero y la
+          obra en una galeria que se arrastra.
+        </p>
+      </div>
+    </section>
+
+    <section class="seccion--corta">
+      <div class="contenedor">
+        <ul class="x-lista">
+          {variantes.map((v, i) => (
+            <li class="x-fila sube" data-retraso={i * 120}>
+              <a class="x-enlace" href={v.ruta}>
+                <span class="x-fila__clave">{String(i + 1).padStart(2, '0')}</span>
+
+                <span class="x-fila__cuerpo">
+                  <span class="x-fila__nombre">{v.nombre}</span>
+                  <span class="x-fila__logica">{v.logica}</span>
+                </span>
+
+                <span class="x-fila__ficha">
+                  <span class="x-dato"><b>Paleta</b> {v.paleta}</span>
+                  <span class="x-dato"><b>Voz</b> {v.voz}</span>
+                  <span class="x-dato"><b>Firma</b> {v.firma}</span>
+                  <span class="x-dato"><b>Referencia</b> {v.referencia}</span>
+                </span>
+
+                <span class="x-muestras" aria-hidden="true">
+                  {muestras[v.ruta].map((c) => (
+                    <span class="x-muestra" style={`background: ${c}`}></span>
+                  ))}
+                </span>
+
+                <span class="x-flecha" aria-hidden="true">Ver</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <div class="contenedor x-notas">
+        <div>
+          <p class="etiqueta"><span>01</span> Lo que falta</p>
+          <p class="parrafo" style="color: var(--tenue);">
+            Las cuatro llevan el portafolio con ranuras vacias y lo declaran en la propia
+            pagina. No hay ni una marca, ni una foto, ni una cifra de resultado: hasta que
+            BTL entregue material, inventarlo esta prohibido y ademas se nota.
+          </p>
+          <p class="parrafo" style="color: var(--tenue); margin-top: 1rem;">
+            <b>Recorrido es la mas sensible a esto.</b> Es la unica donde la imagen manda,
+            asi que sin fotografia se juzga peor de lo que es. Conviene decirlo al
+            mostrarla.
+          </p>
+          <p class="parrafo" style="color: var(--tenue); margin-top: 1rem;">
+            El pedido mas util que se les puede hacer no son los logos: son de ocho a doce
+            fotos de activaciones con el nombre del cliente y una linea de que se hizo.
+          </p>
+        </div>
+
+        <div>
+          <p class="etiqueta"><span>02</span> Estado</p>
+          <ul class="x-estado">
+            <li><b>Tipografia</b> Alojada en el proyecto, una familia distinta por linea.</li>
+            <li><b>Proteccion</b> Las tres capas activas: noindex, descargo y robots.</li>
+            <li><b>Portafolio</b> Ranuras vacias en las cuatro, siempre declaradas.</li>
+            <li><b>Marcas</b> Sin muro de clientes: falta la lista y su autorizacion.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Entradas />
+</Base>
+
+<style>
+  .x-portada { padding-block: clamp(4rem, 2rem + 9vw, 9rem); }
+
+  .x-titulo { font-size: clamp(2.75rem, 1rem + 8vw, 7rem); }
+
+  .x-entrada { margin-top: clamp(1.75rem, 1rem + 2.5vw, 2.5rem); color: var(--tenue); }
+
+  .x-lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); }
+
+  .x-fila { border-bottom: 1px solid var(--linea); }
+
+  .x-enlace {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) minmax(0, 1fr) auto auto;
+    gap: 1.5rem;
+    align-items: center;
+    padding-block: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    min-height: 48px;
+    text-decoration: none;
+    transition: padding-inline 0.5s var(--curva);
+  }
+
+  .x-enlace:hover { padding-inline: 1rem; background: var(--sup); }
+
+  .x-fila__clave {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    color: var(--tenue);
+  }
+
+  .x-fila__cuerpo { display: grid; gap: 0.5rem; }
+
+  .x-fila__nombre {
+    font-family: var(--display);
+    font-weight: 800;
+    font-stretch: 118%;
+    font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+
+  .x-fila__logica { color: var(--tenue); font-size: 0.9375rem; max-width: 34ch; }
+
+  .x-fila__ficha { display: grid; gap: 0.4rem; font-size: 0.8125rem; color: var(--tenue); }
+
+  .x-dato b {
+    display: inline-block;
+    min-width: 6.5rem;
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--papel);
+  }
+
+  .x-muestras { display: flex; }
+
+  .x-muestra {
+    width: 1.5rem;
+    height: 3rem;
+    border: 1px solid var(--linea);
+    margin-left: -1px;
+  }
+
+  .x-flecha {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--fuego);
+  }
+
+  .x-notas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+    gap: clamp(2rem, 1rem + 4vw, 4rem);
+  }
+
+  .x-estado { list-style: none; margin: 0; padding: 0; display: grid; }
+
+  .x-estado li {
+    border-top: 1px solid var(--linea);
+    padding-block: 0.9rem;
+    font-size: 0.9375rem;
+    color: var(--tenue);
+  }
+
+  .x-estado b {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--papel);
+    margin-bottom: 0.2rem;
+  }
+
+  @media (max-width: 62rem) {
+    .x-enlace { grid-template-columns: 3rem minmax(0, 1fr) auto; }
+    .x-fila__ficha { grid-column: 2; }
+    .x-muestras { grid-column: 2; }
+  }
+
+  @media (max-width: 46rem) {
+    .x-enlace { grid-template-columns: 1fr; gap: 1rem; }
+    .x-fila__ficha, .x-muestras, .x-fila__cuerpo { grid-column: 1; }
+  }
+</style>

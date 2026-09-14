@@ -1,0 +1,12 @@
+# Abierto el 2026-09-14. Antes decia `Disallow: /`: era la capa 3 de proteccion del
+# CLAUDE.md, puesta cuando esto era una demo no oficial en demos.oitove.com. Al pasar a
+# btldevenezuela.com como sitio de BTL tiene que indexarse, o el cambio de WordPress a
+# este sitio habria borrado el dominio de Google.
+User-agent: *
+Allow: /
+
+# El WordPress viejo se mueve aqui al desplegar. Queda para poder recuperarlo, no para
+# que nadie lo visite ni lo indexe.
+Disallow: /wp-viejo/
+
+Sitemap: https://btldevenezuela.com/sitemap.xml

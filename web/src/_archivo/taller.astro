@@ -1,0 +1,340 @@
+---
+/**
+ * LINEA 1: TALLER
+ *
+ * Una agencia BTL no vende ideas: vende ideas montadas. El argumento de esta linea es
+ * que la pagina se parezca al piso de produccion, no al brochure del piso de produccion.
+ *
+ * Momentos firma, y son solo dos, a proposito (ver BRIEF.md: audaz si, disperso no):
+ *   1. El pliego de calcomanias, que se despegan y se arrastran. El material POP es
+ *      literalmente el negocio de BTL.
+ *   2. La linea de produccion: los cinco pasos recorridos en horizontal con la pagina
+ *      fijada, con un riel de avance que marca en que paso va el visitante.
+ *
+ * Todo lo demas se mantiene quieto para que esos dos se noten.
+ */
+import Base from '../layouts/Base.astro';
+import Entradas from '../components/Entradas.astro';
+import Ranura from '../components/Ranura.astro';
+import Relojes from '../components/Relojes.tsx';
+import CintaVelocidad from '../components/islas/CintaVelocidad.tsx';
+import TextoRevelado from '../components/islas/TextoRevelado.tsx';
+import RastroPixeles from '../components/islas/RastroPixeles.tsx';
+import PliegoPegatinas from '../components/islas/PliegoPegatinas.tsx';
+import {
+  agencia,
+  areas,
+  contacto,
+  pasos,
+  ranurasPortafolio,
+  unidades,
+} from '../data/contenido';
+import '../styles/taller.css';
+import '../styles/islas.css';
+
+/** A que unidad pertenece cada area. Sale de `unidades`, no de una lista paralela. */
+const unidadDe = (area: string) =>
+  unidades.find((u) => (u.areas as readonly string[]).includes(area))?.nombre ?? '';
+
+/* Tres filas a distinta velocidad y en sentidos opuestos: al bajar se abren en abanico.
+   Es el gesto de NVE, cargado con el contenido real de las areas y las unidades. */
+const filasCinta = [
+  { texto: areas.slice(0, 5).join('  /  '), velocidad: 46 },
+  { texto: areas.slice(5).join('  /  '), velocidad: -62, clase: 'cinta__pista--hueca' },
+  {
+    texto: unidades.map((u) => u.nombre).join('  /  '),
+    velocidad: 34,
+    clase: 'cinta__pista--fuego',
+  },
+];
+---
+
+<Base
+  titulo="BTL de Venezuela | Taller"
+  descripcion="Linea de diseno Taller: el piso de produccion de una agencia BTL."
+  activa="/taller/"
+  tema="tema-taller"
+  colorBarra="#DED6C6"
+>
+  <header class="t-barra">
+    <div class="contenedor t-barra__fila">
+      <a class="t-barra__marca" href="/taller/">BTL<b>.</b> de Venezuela</a>
+      <p class="t-barra__meta">Linea 01 / Taller</p>
+      <a class="control" href={contacto.whatsapp}>Escribir</a>
+    </div>
+  </header>
+
+  <main id="principal">
+    <!-- 01 HERO ---------------------------------------------------------------- -->
+    <section class="t-hero">
+      <RastroPixeles client:idle color="#D64520" rejilla={54} />
+
+      <div class="contenedor t-hero__cuerpo">
+        <p class="t-antetitulo">
+          <span>Caracas / Miami</span>
+          <span>{agencia.nombre}</span>
+          <span>{agencia.tesis}</span>
+        </p>
+
+        <h1 class="t-titular">
+          <span>Sabemos</span>
+          <span class="hueco">vender</span>
+          <span>lo que</span>
+          <span class="fuego">creamos.</span>
+        </h1>
+
+        <div class="t-hero__pie">
+          <p class="t-hero__resumen">
+            Concepto, permisos, produccion y montaje. Una idea no es un proyecto hasta
+            que alguien la levanta en un espacio real, a una hora real, con un equipo que
+            la desarma esa misma noche.
+          </p>
+          <div class="t-hero__acciones">
+            <a class="control control--fuerte" href="#trabajo">Ver el trabajo</a>
+            <a class="control" href="#proceso">Como se monta</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 CINTA --------------------------------------------------------------- -->
+    <div class="t-cinta">
+      <CintaVelocidad client:visible filas={filasCinta} />
+    </div>
+
+    <!-- 03 MANIFIESTO ---------------------------------------------------------- -->
+    <section class="seccion t-manifiesto">
+      <div class="contenedor">
+        <p class="etiqueta"><span>01</span> Que hacemos</p>
+        <TextoRevelado
+          client:visible
+          texto="Comunicacion 360. Trabajando siempre al servicio de nuestros clientes, desde el concepto hasta el desmontaje."
+        />
+      </div>
+    </section>
+
+    <!-- 04 MESA DE CALCOMANIAS: momento firma ---------------------------------- -->
+    <section class="seccion seccion--corta">
+      <div class="contenedor">
+        <p class="etiqueta"><span>02</span> Material POP</p>
+
+        <div class="t-mesa-marco">
+          <PliegoPegatinas client:visible />
+          <div class="t-mesa-pie">
+            <span>Pliego de muestra / arrastralas</span>
+            <span>Impresion propia</span>
+          </div>
+        </div>
+
+        <p class="aviso-vacio sube" style="margin-top: 1.5rem;">
+          <strong>Piezas de demostracion.</strong> Estan hechas con el nombre y los
+          servicios de BTL, informacion publica. Cuando el cliente entregue su manual de
+          marca, este pliego se rehace con el logo real.
+        </p>
+      </div>
+    </section>
+
+    <!-- 05 LINEA DE PRODUCCION: momento firma ---------------------------------- -->
+    <section class="seccion t-linea" id="proceso">
+      <div class="contenedor">
+        <p class="etiqueta"><span>03</span> De la idea al resultado</p>
+      </div>
+
+      <div class="t-linea__viaje">
+        <div class="t-linea__pista">
+          {pasos.map((paso, i) => (
+            <article class="t-paso">
+              <p class="t-paso__num">Paso {String(i + 1).padStart(2, '0')} de 05</p>
+              <div>
+                <h3 class="t-paso__nombre">{paso.nombre}</h3>
+                <p class="t-paso__que" style="margin-top: 0.75rem;">{paso.que}</p>
+              </div>
+              <div class="t-paso__barra"></div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div class="contenedor">
+        <div class="t-linea__riel"><div class="t-linea__avance"></div></div>
+      </div>
+    </section>
+
+    <!-- 06 TRES FRENTES -------------------------------------------------------- -->
+    <section class="seccion">
+      <div class="contenedor">
+        <p class="etiqueta"><span>04</span> Tres frentes, una sola agencia</p>
+
+        <div class="t-frentes">
+          {unidades.map((u, i) => (
+            <article class="t-frente sube" data-retraso={i * 110}>
+              <p class="t-frente__clave">Unidad {String(i + 1).padStart(2, '0')}</p>
+              <h3 class="t-frente__nombre">{u.nombre}</h3>
+              <p class="t-frente__linea">{u.linea}</p>
+              <ul class="t-frente__areas">
+                {u.areas.map((a) => <li>{a}</li>)}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 INVENTARIO DE AREAS ------------------------------------------------- -->
+    <section class="seccion">
+      <div class="contenedor">
+        <p class="etiqueta"><span>05</span> Diez areas de trabajo</p>
+
+        <ul class="t-areas">
+          {areas.map((area, i) => (
+            <li class="t-area sube" data-retraso={i * 45}>
+              <span class="t-area__num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="t-area__nombre">{area}</span>
+              <span class="t-area__unidad">{unidadDe(area)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 08 PORTAFOLIO ---------------------------------------------------------- -->
+    <section class="seccion" id="trabajo">
+      <div class="contenedor">
+        <p class="etiqueta"><span>06</span> Hoja de contactos</p>
+
+        <p class="aviso-vacio sube" style="margin-bottom: 2.5rem;">
+          <strong>Seis ranuras vacias, y estan vacias a proposito.</strong> Aqui van seis
+          activaciones reales con foto, cliente y una linea de que se hizo. No se pone
+          nada hasta que BTL lo entregue: inventar una marca en esta pagina no es una
+          opcion.
+        </p>
+
+        <div class="t-hoja">
+          {ranurasPortafolio.map((r, i) => (
+            <div class="t-hoja__pieza sube" data-retraso={i * 90}>
+              <Ranura tipo={r.tipo} formato={r.formato} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 OFICINAS ------------------------------------------------------------ -->
+    <section class="seccion">
+      <div class="contenedor t-oficinas">
+        <div>
+          <p class="etiqueta"><span>07</span> Dos oficinas</p>
+          <h2>Un mismo equipo</h2>
+          <p class="parrafo" style="margin-top: 1.25rem; color: var(--tenue);">
+            Caracas y Miami comparten huso casi todo el ano, y por eso el desfase va
+            escrito bajo cada reloj: la hora igual es el dato, no un error.
+          </p>
+        </div>
+        <Relojes client:visible />
+      </div>
+    </section>
+
+    <!-- 10 CIERRE -------------------------------------------------------------- -->
+    <section class="t-cierre">
+      <div class="contenedor">
+        <h2>
+          Tienes una idea<span class="fuego">?</span><br />Montemosla.
+        </h2>
+
+        <div class="t-cierre__pie">
+          <a class="control control--fuerte" href={contacto.whatsapp}>WhatsApp</a>
+          <a class="control" href={`tel:${contacto.telefono.replace(/\s/g, '')}`}>
+            {contacto.telefono}
+          </a>
+        </div>
+
+        <p class="aviso-vacio" style="margin-top: 2.5rem;">
+          <strong>Sin muro de marcas todavia.</strong> El showcase de clientes que pidio
+          BTL en la reunion necesita autorizacion de cada marca. La ranura esta reservada
+          y se llena cuando llegue esa lista.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <Entradas />
+</Base>
+
+<script>
+  /**
+   * Linea de produccion horizontal.
+   *
+   * La pagina se fija y los cinco pasos pasan de largo. El recorrido dura exactamente lo
+   * que mide la pista de mas: asi no sobra scroll muerto al final, que es el error mas
+   * comun de este patron.
+   *
+   * En pantallas angostas no se fija nada: la pista se desplaza con el dedo, que es el
+   * gesto que ya espera cualquiera en un movil.
+   */
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const viaje = document.querySelector<HTMLElement>('.t-linea__viaje');
+  const pista = document.querySelector<HTMLElement>('.t-linea__pista');
+  const avance = document.querySelector<HTMLElement>('.t-linea__avance');
+  const barras = gsap.utils.toArray<HTMLElement>('.t-paso__barra');
+
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const angosto = window.matchMedia('(max-width: 60rem)');
+
+  function pintarAvance(progreso: number) {
+    if (avance) avance.style.width = `${Math.round(progreso * 100)}%`;
+
+    /* Cada paso llena su barra dentro de su propio tramo del recorrido. */
+    barras.forEach((barra, i) => {
+      const tramo = 1 / barras.length;
+      const local = (progreso - i * tramo) / tramo;
+      const llenado = Math.min(1, Math.max(0, local));
+      barra.style.setProperty('--llenado', `${Math.round(llenado * 100)}%`);
+    });
+  }
+
+  function montar() {
+    ScrollTrigger.getAll()
+      .filter((t) => t.vars.id === 'linea-produccion')
+      .forEach((t) => t.kill());
+
+    if (!viaje || !pista) return;
+
+    if (angosto.matches || quieto.matches) {
+      /* Sin fijado: la pista vuelve a ser un carrusel que se arrastra. */
+      viaje.style.overflowX = 'auto';
+      viaje.style.removeProperty('height');
+      pista.style.transform = 'none';
+      pintarAvance(1);
+      return;
+    }
+
+    viaje.style.overflowX = 'hidden';
+    const recorrido = () => Math.max(0, pista.scrollWidth - window.innerWidth);
+
+    gsap.to(pista, {
+      x: () => -recorrido(),
+      ease: 'none',
+      scrollTrigger: {
+        id: 'linea-produccion',
+        trigger: viaje,
+        start: 'center center',
+        end: () => `+=${recorrido()}`,
+        pin: true,
+        scrub: 0.6,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => pintarAvance(self.progress),
+      },
+    });
+  }
+
+  montar();
+  angosto.addEventListener('change', () => {
+    montar();
+    ScrollTrigger.refresh();
+  });
+</script>

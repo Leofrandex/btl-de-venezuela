@@ -1,0 +1,560 @@
+---
+/**
+ * Las ocho áreas de trabajo: rejilla en la portada y ficha que gira sobre ella.
+ *
+ * Nació el 2026-09-01 como rejilla de ocho tarjetas que llevaban a ocho páginas internas.
+ * El 2026-09-08 BTL recortó el contenido de cada área a una foto, la lista de servicios y
+ * el botón, y Sebastián retiró las páginas internas: para eso no hace falta salir de la
+ * portada. Ahora la tarjeta gira y la ficha se abre encima, sobre la misma página.
+ *
+ * ESTE COMPONENTE ESCRIBE LAS FICHAS DOS VECES SOLO EN APARIENCIA. Las ocho fichas van en
+ * el documento como una sección normal, `#areas-detalle`, debajo de la rejilla. Con
+ * JavaScript el guion se las lleva dentro de un <dialog> y la rejilla pasa a abrirlas;
+ * sin JavaScript la sección se queda donde está y los enlaces de la rejilla son anclas que
+ * funcionan. Es la misma mecánica de `montarModal` en la portada, y por el mismo motivo:
+ * el contenido del cliente no puede depender de que un guion cargue.
+ *
+ * Un área sin fotografía no rompe nada: la tarjeta se queda con el fondo del tema y lo
+ * declara. Rellenarla con una foto de otra área sería inventar, que es justo lo que
+ * prohíbe el CLAUDE.md de la raíz.
+ */
+interface Tarjeta {
+  id: string;
+  titulo: string;
+  indice: string;
+  icono: string;
+  fondo: string | null;
+  fondoAlt: string;
+  puntos: string[];
+  pregunta: string;
+  boton: string;
+  correo: string;
+}
+
+interface Props {
+  tarjetas: Tarjeta[];
+}
+
+const { tarjetas } = Astro.props;
+---
+
+<ul class="areas-rejilla">
+  {tarjetas.map((t, i) => (
+    <li class="area-tarjeta sube" data-retraso={i * 70}>
+      <!-- `data-area` es solo un asidero para el CSS: la rejilla no lleva id -el id vive en
+           la ficha- y algunas fotos necesitan su propio encuadre. -->
+      <a
+        class="area-tarjeta__enlace"
+        href={`#area-${t.id}`}
+        data-abre-area={String(i)}
+        data-area={t.id}
+      >
+        {t.fondo ? (
+          <img
+            class="area-tarjeta__foto"
+            src={t.fondo}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <span class="area-tarjeta__sinfoto" aria-hidden="true"></span>
+        )}
+
+        <span class="area-tarjeta__velo" aria-hidden="true"></span>
+
+        <span class="area-tarjeta__cuerpo">
+          <span class="area-tarjeta__alto">
+            <svg class="area-tarjeta__icono" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d={t.icono}
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span class="area-tarjeta__clave">{t.indice}</span>
+          </span>
+
+          <span class="area-tarjeta__titulo">{t.titulo}</span>
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<!-- Las ocho fichas. Aquí en el flujo hasta que el guion se las lleve al panel. -->
+<div class="areas-detalle" id="areas-detalle">
+  {tarjetas.map((t, i) => (
+    <article class="hoja" id={`area-${t.id}`} data-hoja={String(i)} aria-labelledby={`t-${t.id}`}>
+      <div class="hoja__foto">
+        {t.fondo ? (
+          <img src={t.fondo} alt={t.fondoAlt} loading="lazy" decoding="async" />
+        ) : (
+          <span class="hoja__sinfoto" aria-hidden="true"></span>
+        )}
+        <!-- El degradado a negro es lo que sostiene el título sobre cualquier foto, y por
+             eso la imagen llega hasta el borde en vez de quedarse en una franja. -->
+        <span class="hoja__velo" aria-hidden="true"></span>
+
+        <div class="hoja__rotulo">
+          <span class="hoja__clave">{t.indice} / 08</span>
+          <h3 class="hoja__titulo" id={`t-${t.id}`}>{t.titulo}</h3>
+        </div>
+
+        <svg class="hoja__icono" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d={t.icono}
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+
+      <div class="hoja__cuerpo">
+        <!-- La tira que despliega el texto en escritorio. Es un boton de verdad, no un
+             adorno: se pulsa con el raton y tambien con el teclado, y `aria-expanded` dice
+             en que estado esta. En movil, sin raton y en la ficha del flujo (sin
+             JavaScript) el CSS lo esconde, porque alli la lista ya se ve entera. -->
+        <button type="button" class="hoja__saber" aria-expanded="false">
+          <svg class="hoja__saber-flecha" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m5 15 7-7 7 7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="hoja__saber-abrir">Saber más</span>
+          <span class="hoja__saber-cerrar">Ocultar</span>
+        </button>
+
+        <ul class="hoja__puntos">
+          {t.puntos.map((punto) => <li>{punto}</li>)}
+        </ul>
+
+        <div class="hoja__pie">
+          <p class="hoja__pregunta">{t.pregunta}</p>
+          <a class="control boton-solido hoja__boton" href={t.correo}>{t.boton}</a>
+        </div>
+      </div>
+
+      {!t.fondo && (
+        <p class="aviso-vacio hoja__ranura">
+          <strong>Ranura de fotografía vacía.</strong> BTL todavía no envió la imagen de
+          esta área.
+        </p>
+      )}
+    </article>
+  ))}
+</div>
+
+<script>
+  /**
+   * El panel que gira.
+   *
+   * Al pulsar una tarjeta, la ficha del área se abre encima de la rejilla con un giro:
+   * la tarjeta crece desde su casilla hasta el centro mientras da media vuelta, y lo que
+   * queda mirando al frente es el reverso, con la lista de servicios y el botón. Las ocho
+   * se recorren dentro del propio panel, con las flechas o con el teclado, sin salir de la
+   * portada.
+   *
+   * CÓMO SE SOSTIENE EL GIRO. La carta tiene dos caras, A y B, montadas una sobre otra con
+   * `backface-visibility: hidden`. A mira al frente a 0 grados y B a 180. Cada paso suma o
+   * resta media vuelta y antes de girar se rellena la cara que NO se está viendo, así que
+   * el giro siempre es continuo y nunca hay que deshacerlo: abrir es 0 a 180, la siguiente
+   * es 180 a 360, la anterior 180 a 0, y cerrar deshace el último medio giro devolviendo la
+   * tarjeta a su casilla.
+   *
+   * <dialog> nativo, como el resto de la página: trae la trampa de foco, el cierre con
+   * Escape y el ::backdrop sin escribir una línea.
+   *
+   * Con `prefers-reduced-motion` no gira nada: el panel aparece y desaparece, y el cambio
+   * de área es un corte. Lo que sobra es la vuelta, no la ficha.
+   */
+  const rejilla = document.querySelector<HTMLElement>('.areas-rejilla');
+  const deposito = document.querySelector<HTMLElement>('#areas-detalle');
+  const abridores = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('[data-abre-area]'),
+  );
+
+  if (rejilla && deposito && abridores.length && typeof HTMLDialogElement === 'function') {
+    const hojas = Array.from(deposito.querySelectorAll<HTMLElement>('[data-hoja]'));
+    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    /* ---------------------------------------------------------------- armazón */
+
+    const dialogo = document.createElement('dialog');
+    dialogo.className = 'panel-areas';
+    dialogo.setAttribute('aria-label', 'Ficha del área de trabajo');
+
+    dialogo.innerHTML = `
+      <div class="panel-areas__escena">
+        <div class="panel-areas__carta">
+          <div class="panel-areas__cara panel-areas__cara--a"></div>
+          <div class="panel-areas__cara panel-areas__cara--b"></div>
+        </div>
+
+        <div class="panel-areas__mandos">
+          <button type="button" class="panel-areas__paso" data-paso="-1" aria-label="Área anterior">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M15 5 8 12l7 7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <p class="panel-areas__cuenta" aria-live="polite"></p>
+          <button type="button" class="panel-areas__paso" data-paso="1" aria-label="Área siguiente">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="panel-areas__cerrar" aria-label="Cerrar la ficha">Cerrar</button>
+      </div>
+    `;
+
+    document.body.append(dialogo);
+    /* El depósito sale del flujo pero no del documento: de él salen y a él vuelven las
+       fichas. Se le quita el id para que `#area-x` no apunte a algo invisible. */
+    deposito.removeAttribute('id');
+    deposito.hidden = true;
+
+    const carta = dialogo.querySelector<HTMLElement>('.panel-areas__carta')!;
+    const caraA = dialogo.querySelector<HTMLElement>('.panel-areas__cara--a')!;
+    const caraB = dialogo.querySelector<HTMLElement>('.panel-areas__cara--b')!;
+    const cuenta = dialogo.querySelector<HTMLElement>('.panel-areas__cuenta')!;
+    const cerrar = dialogo.querySelector<HTMLButtonElement>('.panel-areas__cerrar')!;
+
+    const CURVA = 'cubic-bezier(0.22, 0.61, 0.24, 1)';
+    const GIRO = 720;
+
+    let vuelta = 0;
+    let actual = 0;
+    let origen: HTMLElement | null = null;
+    let animacion: Animation | null = null;
+
+    const cara = (v: number) => (Math.abs(v / 180) % 2 === 0 ? caraA : caraB);
+    const oculta = (v: number) => (cara(v) === caraA ? caraB : caraA);
+
+    /* --------------------------------------------------------------- contenido */
+
+    /** La cara del frente es la tarjeta de la rejilla, copiada tal cual: así lo que crece
+        es exactamente lo que se pulsó y el giro no da un salto de imagen. */
+    function pintarFrente(destino: HTMLElement, i: number) {
+      const enlace = abridores[i];
+      destino.innerHTML = `<span class="panel-areas__frente">${enlace.innerHTML}</span>`;
+    }
+
+    /**
+     * LA FICHA ENTRA EN REPOSO SIN ANIMAR, y el atributo es justo eso: un corte de
+     * transiciones que dura un fotograma.
+     *
+     * En el depósito la ficha no está dentro de `.panel-areas`, así que el bloque de texto
+     * no lleva el desplazamiento del reposo; al meterla en la carta lo gana de golpe y el
+     * navegador lo lee como un cambio que hay que transicionar: el texto entraba arriba y
+     * se dejaba caer solo, cada vez que se abría el panel y cada vez que se pasaba de área.
+     *
+     * Y con la pestaña en segundo plano es peor, por la trampa que ya está anotada en
+     * CLAUDE.md: el reloj de animaciones se congela, la transición se queda `running` con
+     * el tiempo a cero y el bloque no baja NUNCA. Quien volviera a la pestaña se encontraba
+     * la ficha con el texto arriba y la foto tapada.
+     */
+    function pintarHoja(destino: HTMLElement, i: number) {
+      destino.replaceChildren(hojas[i]);
+      hojas[i].dataset.quieta = '';
+      /* Leer una medida obliga al navegador a calcular el estilo aquí mismo, con las
+         transiciones cortadas. Sin esta línea las dos siguientes se juntan en un solo
+         cambio y el corte no llega a existir. */
+      void hojas[i].offsetWidth;
+      delete hojas[i].dataset.quieta;
+      cuenta.textContent = `${String(i + 1).padStart(2, '0')} / 08`;
+    }
+
+    /**
+     * Geometría de la casilla de la rejilla respecto de la carta ya centrada.
+     *
+     * DEVUELVE `null` SI LA CASILLA NO SE VE, y eso no es un caso raro: es el móvil. En
+     * escritorio las ocho tarjetas caben de una vez y la carta siempre vuelve a un sitio
+     * visible, pero apiladas en una columna ocupan cerca de mil setecientos píxeles y solo
+     * entran dos o tres en pantalla. Si se abre la segunda y se avanza con las flechas
+     * hasta la séptima, al cerrar la ficha salía disparada hacia una casilla mil píxeles
+     * más abajo: se veía desaparecer por el borde inferior. Sin casilla a la vista el
+     * cierre es solo el medio giro, en el sitio.
+     */
+    function desdeCasilla(i: number) {
+      const a = abridores[i].getBoundingClientRect();
+      const alto = window.innerHeight || document.documentElement.clientHeight;
+      const ancho = window.innerWidth || document.documentElement.clientWidth;
+      /* Basta con que asome: un borde a medias sigue siendo un destino honesto. */
+      if (a.bottom <= 0 || a.top >= alto || a.right <= 0 || a.left >= ancho) return undefined;
+
+      const c = carta.getBoundingClientRect();
+      return {
+        dx: a.left + a.width / 2 - (c.left + c.width / 2),
+        dy: a.top + a.height / 2 - (c.top + c.height / 2),
+        sx: a.width / c.width,
+        sy: a.height / c.height,
+      };
+    }
+
+    const marco = (v: number, g?: { dx: number; dy: number; sx: number; sy: number }) =>
+      g
+        ? `translate(${g.dx}px, ${g.dy}px) scale(${g.sx}, ${g.sy}) rotateY(${v}deg)`
+        : `rotateY(${v}deg)`;
+
+    /**
+     * El estado lo lleva el `transform` en línea, que se pone ANTES de animar; la animación
+     * solo dibuja el camino. Así, si se interrumpe a mitad, la carta ya está donde tenía
+     * que quedar y nada se descuadra.
+     *
+     * LA PROMESA NO CUELGA DE `finished` SOLA, y no es cinturón de más: con la pestaña en
+     * segundo plano el reloj de animaciones del documento se congela, la animación se queda
+     * en `running` con el tiempo a cero y `finished` no resuelve NUNCA. Cerrar el panel
+     * dependía de eso y se quedaba abierto para siempre. El temporizador es la red.
+     */
+    function animar(desde: string, hasta: string, ms: number) {
+      animacion?.cancel();
+      carta.style.transform = hasta;
+      if (quieto.matches) return Promise.resolve();
+
+      return new Promise<void>((listo) => {
+        const a = carta.animate(
+          [{ transform: desde }, { transform: hasta }],
+          { duration: ms, easing: CURVA, fill: 'backwards' },
+        );
+        animacion = a;
+
+        const red = window.setTimeout(acabar, ms + 120);
+        function acabar() {
+          window.clearTimeout(red);
+          /* Cancelar y no solo dar por buena la promesa: una animación congelada sigue
+             PINTANDO su primer fotograma, así que la carta se quedaba encogida en la
+             casilla o en blanco hasta que se volviera a tocar. Al cancelar manda el
+             `transform` en línea, que ya está en su destino. */
+          if (a.playState !== 'finished') a.cancel();
+          listo();
+        }
+        a.finished.then(acabar, acabar);
+      });
+    }
+
+    /* ------------------------------------------------------------------ abrir */
+
+    function abrir(i: number, disparador: HTMLElement) {
+      origen = disparador;
+      actual = i;
+      vuelta = 0;
+
+      pintarFrente(caraA, i);
+      pintarHoja(caraB, i);
+      carta.style.transform = marco(0);
+
+      /* La ficha abre siempre con el texto guardado: lo primero que se ve es la foto. */
+      dialogo.removeAttribute('data-texto');
+      hojas.forEach((h) => {
+        h.querySelector('.hoja__saber')?.setAttribute('aria-expanded', 'false');
+      });
+
+      dialogo.showModal();
+      ajustarCuerpo();
+
+      const g = desdeCasilla(i);
+      vuelta = 180;
+      animar(marco(0, g), marco(180), GIRO);
+      cerrar.focus();
+    }
+
+    /**
+     * Recoge lo prestado: las fichas vuelven al depósito y el foco a la tarjeta que abrió.
+     *
+     * SE LLAMA A MANO Y NO SOLO DESDE EL EVENTO `close`. El evento existe y está enganchado
+     * por si el <dialog> se cierra por un camino que no pasa por aquí, pero no se puede
+     * depender de él: se comprobó que no llega en todos los casos y las ocho fichas se
+     * quedaban dentro del panel, fuera del documento, para siempre.
+     */
+    function recoger() {
+      /* CON EL PANEL ABIERTO NO SE RECOGE NADA. El evento `close` del <dialog> llega tarde
+         y a veces ni llega; si se cerraba y se volvía a abrir rápido, ese evento rezagado
+         se llevaba la ficha del panel recién abierto y la carta se quedaba en blanco. */
+      if (dialogo.open) return;
+      hojas.forEach((h) => deposito.append(h));
+      /* El foco va a la tarjeta del área QUE SE ESTABA VIENDO, no a la que se pulsó para
+         entrar. Si se abrió la segunda y se salió en la séptima, devolver el foco a la
+         segunda arrastra la página de vuelta arriba y en un teléfono ese salto deja al
+         lector sin saber dónde estaba. */
+      (abridores[actual] ?? origen)?.focus();
+    }
+
+    function cerrarPanel() {
+      if (!dialogo.open) return;
+
+      /* Se deshace el último medio giro: la ficha vuelve a ser la tarjeta y la tarjeta
+         vuelve a su casilla. La cara oculta recibe el frente para que al girar aparezca. */
+      const destino = vuelta - 180;
+      pintarFrente(oculta(vuelta), actual);
+      const g = desdeCasilla(actual);
+
+      animar(marco(vuelta), marco(destino, g), GIRO).then(() => {
+        if (dialogo.open) dialogo.close();
+        /* Solo si de verdad se cerró: recoger las fichas con el panel todavía abierto
+           dejaría la carta en blanco, que es peor que no recogerlas. */
+        if (!dialogo.open) recoger();
+      });
+    }
+
+    /* Sin candado mientras gira: pulsar dos veces seguidas cancela la vuelta en curso y
+       empieza la siguiente desde donde estaba. Bloquear se sentía como un botón muerto. */
+    function pasar(sentido: number) {
+      const i = (actual + sentido + hojas.length) % hojas.length;
+      const destino = vuelta + 180 * sentido;
+
+      pintarHoja(oculta(vuelta), i);
+      actual = i;
+      ajustarCuerpo();
+
+      animar(marco(vuelta), marco(destino), GIRO);
+      vuelta = destino;
+    }
+
+    /* ------------------------------------------------------------------ mandos */
+
+    abridores.forEach((enlace, i) => {
+      enlace.addEventListener('click', (e) => {
+        e.preventDefault();
+        abrir(i, enlace);
+      });
+    });
+
+    /* ------------------------------------------------- el texto que se despliega */
+
+    /**
+     * El texto de la ficha empieza abajo, fuera de la carta, para que la foto se vea entera.
+     * La tira del pie lo despliega y lo vuelve a ocultar.
+     *
+     * SE RESUELVE POR COORDENADAS Y NO POR EL ELEMENTO QUE RECIBE EL CLIC. Dentro de la
+     * carta hay un contexto 3D -`preserve-3d` y dos vueltas de `rotateY`- y ahi Chrome
+     * resuelve el raton contra las cajas SIN desplazar: se comprobo apuntando a media
+     * carta, sobre la foto, y el navegador daba por bueno el bloque de texto, que estaba
+     * cientos de pixeles mas abajo. Con eso, ni `:hover` ni `e.target` son de fiar. El
+     * rectangulo de la carta si lo es, asi que la tira se calcula a mano: arranca donde
+     * empieza el bloque de texto -abajo del todo si esta guardado, al pie de la foto si ya
+     * esta desplegado- y mide lo que mide el boton.
+     */
+    function enLaTira(x: number, y: number) {
+      const c = carta.getBoundingClientRect();
+      if (x < c.left || x > c.right || y < c.top || y > c.bottom) return false;
+
+      const hoja = hojas[actual];
+      const boton = hoja.querySelector<HTMLElement>('.hoja__saber');
+      if (!boton || !boton.offsetHeight) return false;
+
+      /* En pixeles ya resueltos; `--franja` llegaria como el `clamp()` sin calcular. */
+      const franja = parseFloat(getComputedStyle(hoja).gridTemplateRows) || 0;
+      const alto = boton.offsetHeight;
+      const borde = dialogo.hasAttribute('data-texto') ? c.top + franja : c.bottom - alto;
+
+      return y >= borde && y <= borde + alto;
+    }
+
+    /**
+     * EL BLOQUE DE TEXTO MIDE LO QUE MIDE SU CONTENIDO, y de ahi sale todo lo demas.
+     *
+     * Antes la fila del texto era el sobrante de la carta, una altura fija que no sabia
+     * nada de cuantos servicios tiene el area: las de ocho no cabian, salia una barra de
+     * desplazamiento y, con la lista desplazada, la tira tapaba las primeras lineas. Lo
+     * reporto Sebastian el 2026-09-10 con una captura de Estrategia.
+     *
+     * Ahora se mide el alto natural de la lista y se le da esa altura exacta, asi que
+     * desplegado se ve entero y sin desplazar. La foto se queda con el resto, que es lo
+     * correcto: manda el contenido del cliente, no un porcentaje elegido a ojo. El tope del
+     * 62% es la red por si un area crece mucho; pasado eso vuelve a haber desplazamiento,
+     * pero la foto no desaparece.
+     */
+    function ajustarCuerpo() {
+      if (!dialogo.open) return;
+      const hoja = hojas[actual];
+      const cuerpo = hoja?.querySelector<HTMLElement>('.hoja__cuerpo');
+      if (!cuerpo) return;
+
+      /* Sin el valor anterior puesto, o se mediria contra si mismo. */
+      hoja.style.removeProperty('--alto-cuerpo');
+      const natural = Math.ceil(cuerpo.scrollHeight);
+      const tope = Math.round(carta.getBoundingClientRect().height * 0.62);
+      hoja.style.setProperty('--alto-cuerpo', `${Math.min(natural, tope)}px`);
+    }
+
+    function alternarTexto() {
+      const abierto = dialogo.toggleAttribute('data-texto');
+      hojas.forEach((h) => {
+        h.querySelector('.hoja__saber')?.setAttribute('aria-expanded', String(abierto));
+      });
+    }
+
+    dialogo.addEventListener('click', (e) => {
+      if (enLaTira(e.clientX, e.clientY)) alternarTexto();
+    });
+
+    /* El teclado no tiene coordenadas: aqui manda el boton de verdad. */
+    dialogo.addEventListener('keydown', (e) => {
+      const t = e.target as HTMLElement;
+      if (!t.closest('.hoja__saber')) return;
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      alternarTexto();
+    });
+
+    cerrar.addEventListener('click', cerrarPanel);
+
+    dialogo.querySelectorAll<HTMLButtonElement>('[data-paso]').forEach((b) => {
+      b.addEventListener('click', () => pasar(Number(b.dataset.paso)));
+    });
+
+    /* Clic en el fondo. El <dialog> ocupa la ventana entera, así que cualquier clic que no
+       caiga en la carta ni en los mandos es un clic fuera.
+       POR COORDENADAS Y NO POR `e.target`, por lo mismo que explica `enLaTira`: dentro de
+       la carta el objetivo del clic no es de fiar, y un clic en la tira del pie llegaba a
+       leerse como un clic fuera, es decir, cerraba la ficha en vez de desplegar el texto. */
+    dialogo.addEventListener('click', (e) => {
+      const dentro = (el: Element | null) => {
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      };
+
+      if (!dentro(carta) && !dentro(dialogo.querySelector('.panel-areas__mandos')) && !dentro(cerrar)) {
+        cerrarPanel();
+      }
+    });
+
+    dialogo.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); pasar(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); pasar(-1); }
+    });
+
+    /* Escape lo cierra el propio <dialog>, sin animación: se cancela y se anima a mano. */
+    dialogo.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      cerrarPanel();
+    });
+
+    dialogo.addEventListener('close', recoger);
+
+    /* Si la ventana cambia de tamaño con el panel abierto, la casilla de origen ya no está
+       donde estaba. Cerrar sin animación es más honesto que animar hacia un sitio falso.
+
+       SOLO CUENTA EL ANCHO. En un teléfono `resize` no significa lo que significa en un
+       escritorio: la barra de direcciones que se retrae o se despliega cambia el alto de la
+       ventana y dispara el evento, igual que el teclado al aparecer. Cerrando ante
+       cualquier `resize`, la ficha se cerraba sola mientras se leía. Un cambio de ancho sí
+       es lo que se quería atrapar: girar el aparato o redimensionar la ventana. */
+    let anchoPrevio = window.innerWidth;
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === anchoPrevio) return;
+      anchoPrevio = window.innerWidth;
+      if (!dialogo.open) return;
+      animacion?.cancel();
+      dialogo.close();
+      if (!dialogo.open) recoger();
+    });
+  }
+</script>

@@ -1,0 +1,305 @@
+---
+/**
+ * LINEA 2: SISTEMA
+ *
+ * El argumento no es el volumen de trabajo sino el metodo. BTL tiene tres frentes, diez
+ * areas y cinco pasos con un orden que no se puede alterar: saber que Legal va antes que
+ * Produccion es justo lo que la separa de una agencia que solo conceptualiza.
+ *
+ * Momentos firma, otra vez dos:
+ *   1. La pila de portafolio, que se apila al bajar hasta dejar un cuerpo de trabajo.
+ *   2. La taxonomia desplegable, que muestra la estructura entera de la agencia sin
+ *      obligar a leerla entera.
+ *
+ * Todo lo demas son hairlines quietas y aire. Esa quietud es el efecto.
+ */
+import Base from '../layouts/Base.astro';
+import Entradas from '../components/Entradas.astro';
+import Relojes from '../components/Relojes.tsx';
+import Taxonomia from '../components/islas/Taxonomia.tsx';
+import PilaPortafolio from '../components/islas/PilaPortafolio.tsx';
+import Cifra from '../components/islas/Cifra.tsx';
+import CampoMagnetico from '../components/islas/CampoMagnetico.tsx';
+import BordeElectrico from '../components/islas/BordeElectrico.tsx';
+import {
+  agencia,
+  areas,
+  contacto,
+  pasos,
+  ranurasPortafolio,
+  unidades,
+} from '../data/contenido';
+import '../styles/sistema.css';
+import '../styles/islas.css';
+
+const unidadDe = (area: string) =>
+  unidades.find((u) => (u.areas as readonly string[]).includes(area))?.nombre ?? '';
+
+/* Las cuatro cifras salen de la estructura real de la agencia. Ninguna es un resultado
+   comercial: BTL no ha entregado ninguno y CLAUDE.md prohibe inventarlos. */
+const cifras = [
+  { hasta: unidades.length, rotulo: 'Frentes', nota: 'Negocios, Creativa, Social.' },
+  { hasta: areas.length, rotulo: 'Areas', nota: 'Del POP al endomarketing.' },
+  { hasta: pasos.length, rotulo: 'Pasos', nota: 'Del concepto al desmontaje.' },
+  { hasta: 2, rotulo: 'Oficinas', nota: 'Caracas y Miami.' },
+];
+
+const secciones = [
+  { id: 'capacidades', nombre: 'Capacidades' },
+  { id: 'trabajo', nombre: 'Trabajo' },
+  { id: 'metodo', nombre: 'Metodo' },
+  { id: 'areas', nombre: 'Areas' },
+  { id: 'oficinas', nombre: 'Oficinas' },
+];
+---
+
+<Base
+  titulo="BTL de Venezuela | Sistema"
+  descripcion="Linea de diseno Sistema: la estructura y el metodo de una agencia BTL."
+  activa="/sistema/"
+  tema="tema-sistema"
+  colorBarra="#F3F2EE"
+>
+  <header class="s-barra">
+    <div class="contenedor s-barra__fila">
+      <a class="s-barra__marca" href="/sistema/">BTL de Venezuela</a>
+      <p class="s-barra__seccion" data-seccion-actual>Portada</p>
+      <a class="control" href={contacto.whatsapp}>Contactar</a>
+    </div>
+    <div class="s-avance" data-avance></div>
+  </header>
+
+  <main id="principal">
+    <!-- 01 HERO ---------------------------------------------------------------- -->
+    <section class="s-hero">
+      <div class="contenedor">
+        <p class="s-hero__eyebrow">
+          <span>Desde Caracas</span>
+          <b>{agencia.nombre}</b>
+          <span>Agencia BTL y comunicacion 360</span>
+        </p>
+
+        <div class="s-hero__rejilla">
+          <div>
+            <h1 class="s-titular" data-titular>
+              <span class="s-linea"><span>Comunicacion 360.</span></span>
+              <span class="s-linea"><span><i>Alto impacto.</i></span></span>
+            </h1>
+
+            <p class="s-resumen">
+              {agencia.promesa} Tres unidades que se reparten diez areas de trabajo y un
+              metodo de cinco pasos que empieza en el concepto y no termina hasta que el
+              espacio queda como estaba.
+            </p>
+
+            <div class="s-hero__acciones">
+              <a class="control control--fuerte" href="#capacidades">Ver capacidades</a>
+              <a class="control" href="#trabajo">Ver trabajo</a>
+            </div>
+          </div>
+
+          <CampoMagnetico client:visible filas={11} columnas={11} color="#1B26D6" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 CIFRAS -------------------------------------------------------------- -->
+    <section class="seccion--corta">
+      <div class="contenedor">
+        <div class="s-cifras">
+          {cifras.map((c, i) => (
+            <Cifra client:visible hasta={c.hasta} rotulo={c.rotulo} nota={c.nota} retraso={i * 0.12} />
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 TAXONOMIA: momento firma -------------------------------------------- -->
+    <section class="seccion" id="capacidades">
+      <div class="contenedor">
+        <p class="etiqueta"><span>01</span> Capacidades</p>
+        <Taxonomia client:visible unidades={unidades} />
+      </div>
+    </section>
+
+    <!-- 04 PILA DE PORTAFOLIO: momento firma ----------------------------------- -->
+    <section class="seccion s-pila" id="trabajo">
+      <div class="contenedor">
+        <p class="etiqueta"><span>02</span> Trabajo seleccionado</p>
+
+        <p class="aviso-vacio sube" style="margin-bottom: 2rem;">
+          <strong>Seis ranuras reservadas, ninguna llena.</strong> Cada ficha espera una
+          foto de activacion, el nombre del cliente y una linea de que se hizo. Nada se
+          rellena con marcas que BTL no haya autorizado.
+        </p>
+
+        <PilaPortafolio client:visible ranuras={ranurasPortafolio} />
+      </div>
+    </section>
+
+    <!-- 05 METODO -------------------------------------------------------------- -->
+    <section class="seccion" id="metodo">
+      <div class="contenedor">
+        <p class="etiqueta"><span>03</span> De la idea al resultado</p>
+
+        <div class="s-metodo">
+          {pasos.map((paso, i) => (
+            <article class="s-paso sube" data-retraso={i * 80}>
+              <p class="s-paso__num cifras">{String(i + 1).padStart(2, '0')}</p>
+              <h3 class="s-paso__nombre">{paso.nombre}</h3>
+              <p class="s-paso__que">{paso.que}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 AREAS --------------------------------------------------------------- -->
+    <section class="seccion" id="areas">
+      <div class="contenedor">
+        <p class="etiqueta"><span>04</span> Diez areas de trabajo</p>
+
+        <table class="s-tabla">
+          <caption>Cada area pertenece a una de las tres unidades.</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="s-tabla__num">Ref</th>
+              <th scope="col">Area</th>
+              <th scope="col" class="s-tabla__unidad">Unidad</th>
+            </tr>
+          </thead>
+          <tbody>
+            {areas.map((area, i) => (
+              <tr>
+                <td class="s-tabla__num cifras">{String(i + 1).padStart(2, '0')}</td>
+                <td class="s-tabla__nombre">{area}</td>
+                <td class="s-tabla__unidad">{unidadDe(area)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 07 OFICINAS ------------------------------------------------------------ -->
+    <section class="seccion" id="oficinas">
+      <div class="contenedor s-oficinas">
+        <div>
+          <p class="etiqueta"><span>05</span> Dos oficinas</p>
+          <h2>Un mismo equipo</h2>
+          <p class="parrafo" style="margin-top: 1.25rem; color: var(--tenue);">
+            Caracas y Miami comparten huso casi todo el ano. El desfase va escrito bajo
+            cada reloj para que la hora repetida se lea como el dato que es.
+          </p>
+        </div>
+        <Relojes client:visible />
+      </div>
+    </section>
+
+    <!-- 08 CIERRE -------------------------------------------------------------- -->
+    <section class="seccion s-cierre">
+      <div class="contenedor">
+        <BordeElectrico client:visible color="#1B26D6">
+          <div class="s-cierre__caja">
+            <h2>
+              Tienes una idea?<br /><i>Hablemos del montaje.</i>
+            </h2>
+            <div class="s-cierre__acciones">
+              <a class="control control--fuerte" href={contacto.whatsapp}>WhatsApp</a>
+              <a class="control" href={`tel:${contacto.telefono.replace(/\s/g, '')}`}>
+                {contacto.telefono}
+              </a>
+            </div>
+          </div>
+        </BordeElectrico>
+
+        <p class="aviso-vacio" style="margin-top: 2rem;">
+          <strong>Falta el muro de marcas.</strong> El showcase de clientes que pidio BTL
+          necesita la lista y la autorizacion de cada marca. La seccion esta prevista y
+          entra sin tocar el resto de la pagina.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <Entradas />
+</Base>
+
+<script>
+  /**
+   * Tres piezas de comportamiento propias de esta linea:
+   *   1. El titular entra por lineas, cada una detras de su mascara.
+   *   2. La barra dice en que seccion va el visitante.
+   *   3. Una regla de avance de lectura, del ancho de la pagina leida.
+   *
+   * Nada de esto necesita GSAP: son transiciones de CSS disparadas desde aqui. La libreria
+   * ya la carga la pila de portafolio, y no hace falta pagarla dos veces.
+   */
+
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 1. Titular por lineas. */
+  const lineas = document.querySelectorAll<HTMLElement>('[data-titular] .s-linea > span');
+
+  lineas.forEach((linea, i) => {
+    if (quieto) {
+      linea.style.transform = 'none';
+      return;
+    }
+    linea.style.transition = 'transform 1.05s cubic-bezier(0.16, 1, 0.3, 1)';
+    linea.style.transitionDelay = `${120 + i * 130}ms`;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        linea.style.transform = 'translate3d(0, 0, 0)';
+      });
+    });
+  });
+
+  /* 2. Seccion actual. */
+  const rotulo = document.querySelector<HTMLElement>('[data-seccion-actual]');
+  const nombres: Record<string, string> = {
+    capacidades: 'Capacidades',
+    trabajo: 'Trabajo',
+    metodo: 'Metodo',
+    areas: 'Areas',
+    oficinas: 'Oficinas',
+  };
+
+  const marcadas = document.querySelectorAll<HTMLElement>('main section[id]');
+
+  if (rotulo && marcadas.length) {
+    const vigia = new IntersectionObserver(
+      (entradas) => {
+        /* Gana la seccion mas cercana al borde superior que siga visible. */
+        const visible = entradas
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (visible) rotulo.textContent = nombres[visible.target.id] ?? 'Portada';
+      },
+      { rootMargin: '-30% 0px -60% 0px' },
+    );
+    marcadas.forEach((s) => vigia.observe(s));
+  }
+
+  /* 3. Avance de lectura. */
+  const avance = document.querySelector<HTMLElement>('[data-avance]');
+
+  if (avance) {
+    let pedido = 0;
+    const pintar = () => {
+      pedido = 0;
+      const alto = document.documentElement.scrollHeight - window.innerHeight;
+      const razon = alto > 0 ? window.scrollY / alto : 0;
+      avance.style.width = `${Math.min(100, Math.max(0, razon * 100))}%`;
+    };
+    /* Un solo repintado por cuadro: el evento de scroll dispara muchas mas veces. */
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!pedido) pedido = requestAnimationFrame(pintar);
+      },
+      { passive: true },
+    );
+    pintar();
+  }
+</script>

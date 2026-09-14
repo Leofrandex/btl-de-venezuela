@@ -1,0 +1,342 @@
+---
+/**
+ * LINEA 4: RECORRIDO
+ *
+ * La unica de las cuatro donde el texto no manda. Aqui manda la media, y la pagina esta
+ * construida como un recorrido: seis capitulos que van del concepto al desmontaje, con
+ * la rejilla a la vista y titulares que se salen del contenedor.
+ *
+ * Momentos firma:
+ *   1. El menu a pantalla completa, que reemplaza a la barra de navegacion.
+ *   2. Los seis capitulos narrados al bajar, con la media descubriendose por recorte.
+ *
+ * LO QUE HAY QUE DECIR AL MOSTRARLA: esta linea depende de fotografia mas que las otras
+ * tres, y BTL no ha entregado ninguna. Todas las ranuras estan vacias y lo declaran. Con
+ * ocho a doce fotos de activaciones reales esta linea cambia por completo; sin ellas se
+ * juzga peor de lo que es. Ver REFERENCIAS.md.
+ */
+import Base from '../layouts/Base.astro';
+import Entradas from '../components/Entradas.astro';
+import Marco from '../components/Marco.astro';
+import CarruselArrastre from '../components/CarruselArrastre.tsx';
+import CintaVelocidad from '../components/islas/CintaVelocidad.tsx';
+import MenuEscalonado from '../components/islas/MenuEscalonado.tsx';
+import {
+  agencia,
+  archivo,
+  areas,
+  capitulos,
+  contacto,
+  unidades,
+  variantes,
+} from '../data/contenido';
+import '../styles/recorrido.css';
+import '../styles/islas.css';
+
+/* El menu hace de navegacion de la pagina Y de conmutador entre las cuatro lineas: en
+   una landing unica no hay a donde mas ir, y esconder las otras propuestas no ayuda a
+   Sebastian a elegir. */
+const enlacesMenu = [
+  { label: 'Recorrido', ariaLabel: 'Ir al recorrido', link: '#recorrido' },
+  { label: 'Archivo', ariaLabel: 'Ir al archivo', link: '#archivo' },
+  { label: 'Agencia', ariaLabel: 'Ir a la ficha de la agencia', link: '#agencia' },
+  { label: 'Contacto', ariaLabel: 'Ir a contacto', link: '#contacto' },
+  ...variantes
+    .filter((v) => v.ruta !== '/recorrido/')
+    .map((v) => ({
+      label: v.nombre,
+      ariaLabel: `Ver la linea ${v.nombre}`,
+      link: v.ruta,
+    })),
+];
+
+const socialesMenu = contacto.redes.map((r) => ({ label: r.nombre, link: r.url }));
+
+const filasCinta = [
+  { texto: 'Activaciones  /  Eventos  /  Montaje  /  POP', velocidad: 64 },
+  {
+    texto: 'Caracas  /  Miami  /  Comunicacion 360',
+    velocidad: -46,
+    clase: 'cinta__pista--hueca',
+  },
+  { texto: areas.slice(0, 5).join('  /  '), velocidad: 38, clase: 'cinta__pista--acido' },
+];
+
+const ficha = [
+  { valor: unidades.length, rotulo: 'Frentes', nota: 'Negocios, Creativa, Social.' },
+  { valor: areas.length, rotulo: 'Areas', nota: 'Del POP al endomarketing.' },
+  { valor: capitulos.length, rotulo: 'Capitulos', nota: 'Del concepto al desmontaje.' },
+  { valor: 2, rotulo: 'Oficinas', nota: 'Caracas y Miami.' },
+];
+---
+
+<Base
+  titulo="BTL de Venezuela | Recorrido"
+  descripcion="Linea de diseno Recorrido: el viaje de un montaje contado en imagenes."
+  activa="/recorrido/"
+  tema="tema-recorrido"
+  colorBarra="#000000"
+>
+  <MenuEscalonado client:load enlaces={enlacesMenu} sociales={socialesMenu} />
+
+  <main id="principal">
+    <!-- Navegacion de reserva. Solo se ve si el menu no pudo montarse. -->
+    <nav class="contenedor r-sin-js" aria-label="Navegacion">
+      <a href="#recorrido">Recorrido</a>
+      <a href="#archivo">Archivo</a>
+      <a href="#agencia">Agencia</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+
+    <!-- 01 APERTURA ------------------------------------------------------------ -->
+    <section class="r-apertura">
+      <div class="r-apertura__media">
+        <Marco
+          tipo="Portada: activacion en marcha"
+          formato="Panoramico"
+          desde="abajo"
+          clase="r-portada"
+        />
+      </div>
+
+      <div class="contenedor r-apertura__cuerpo">
+        <p class="r-rotulo">
+          <span>{agencia.nombre}</span>
+          <b>Caracas / Miami</b>
+          <span>Agencia BTL</span>
+        </p>
+
+        <h1 class="r-titular" data-titular>
+          <span class="r-linea"><span>Montamos</span></span>
+          <span class="r-linea desplaza"><span class="contorno">lo que</span></span>
+          <span class="r-linea"><span class="acido">no se repite.</span></span>
+          <span class="r-linea encoge"><span>Una noche, una vez, en un sitio real.</span></span>
+        </h1>
+      </div>
+
+      <div class="contenedor r-apertura__pie">
+        <p class="r-frase">
+          Seis capitulos, de la primera idea al desmontaje. Cada uno con lo que se ve y
+          nada de lo que no hace falta contar.
+        </p>
+        <p class="r-desliza">Desliza</p>
+      </div>
+    </section>
+
+    <!-- 02 CINTA --------------------------------------------------------------- -->
+    <div class="r-cinta">
+      <CintaVelocidad client:visible filas={filasCinta} />
+    </div>
+
+    <!-- 03 AVISO DE MATERIAL ---------------------------------------------------- -->
+    <section class="seccion--corta">
+      <div class="contenedor">
+        <p class="aviso-vacio sube">
+          <strong>Toda la media de esta pagina esta vacia, y es lo que hay que mirar.</strong>
+          Esta linea se apoya en fotografia mas que las otras tres: cada marco espera una
+          foto real de activacion con el cliente y una linea de que se hizo. Nada se
+          rellena con bancos de imagenes ni con marcas que BTL no haya autorizado.
+        </p>
+      </div>
+    </section>
+
+    <!-- 04 CAPITULOS ------------------------------------------------------------ -->
+    <div class="r-capitulos" id="recorrido">
+      {capitulos.map((cap, i) => (
+        <section class="r-capitulo" aria-labelledby={`cap-${cap.clave}`}>
+          <span class="r-capitulo__numero" aria-hidden="true" data-paralaje>
+            {String(i + 1).padStart(2, '0')}
+          </span>
+
+          <div class="contenedor r-capitulo__cuerpo">
+            <div class="r-rejilla">
+              <h2 class="r-capitulo__titulo" id={`cap-${cap.clave}`}>{cap.titulo}</h2>
+
+              <div class="r-capitulo__ficha">
+                <p class="r-capitulo__clave">
+                  Capitulo {String(i + 1).padStart(2, '0')} de {String(capitulos.length).padStart(2, '0')}
+                </p>
+                <p class="r-capitulo__epigrafe">{cap.epigrafe}</p>
+                <p class="r-capitulo__linea">{cap.linea}</p>
+              </div>
+
+              <div class="r-capitulo__media">
+                {cap.ranuras.map((r, j) => (
+                  <Marco
+                    tipo={r.tipo}
+                    formato={r.formato}
+                    indice={`${String(i + 1).padStart(2, '0')}.${j + 1}`}
+                    desde={j % 2 === 0 ? 'abajo' : 'izquierda'}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <!-- 05 INTERMEDIO ----------------------------------------------------------- -->
+    <section class="r-intermedio">
+      <p class="r-intermedio__texto" data-intermedio>
+        {agencia.promesa.replace('.', '')} <em>y despues lo montamos.</em>
+      </p>
+    </section>
+
+    <!-- 06 ARCHIVO -------------------------------------------------------------- -->
+    <section class="seccion r-archivo" id="archivo">
+      <div class="contenedor">
+        <p class="etiqueta"><span>Archivo</span> Ocho ranuras, arrastra</p>
+
+        <CarruselArrastre client:visible etiqueta="Archivo de trabajos">
+          {archivo.map((r, i) => (
+            <Marco
+              tipo={r.tipo}
+              formato={r.formato}
+              indice={String(i + 1).padStart(2, '0')}
+              desde="abajo"
+            />
+          ))}
+        </CarruselArrastre>
+      </div>
+    </section>
+
+    <!-- 07 FICHA ---------------------------------------------------------------- -->
+    <section class="seccion" id="agencia">
+      <div class="contenedor">
+        <p class="etiqueta"><span>Agencia</span> Ficha tecnica</p>
+
+        <div class="r-ficha">
+          {ficha.map((d, i) => (
+            <div class="r-ficha__dato sube" data-retraso={i * 60}>
+              <p class="r-ficha__valor cifras">{d.valor}</p>
+              <p class="r-ficha__rotulo">{d.rotulo}</p>
+              <p class="r-ficha__nota">{d.nota}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 CIERRE --------------------------------------------------------------- -->
+    <section class="r-cierre" id="contacto">
+      <div class="contenedor">
+        <h2>
+          Tienes<br /><span class="acido">una idea?</span>
+        </h2>
+
+        <div class="r-cierre__acciones">
+          <a class="control control--fuerte" href={contacto.whatsapp}>WhatsApp</a>
+          <a class="control" href={`tel:${contacto.telefono.replace(/\s/g, '')}`}>
+            {contacto.telefono}
+          </a>
+        </div>
+
+        <p class="aviso-vacio" style="margin-top: 2.5rem;">
+          <strong>Sin muro de marcas.</strong> El showcase de clientes que pidio BTL
+          necesita la lista y la autorizacion de cada marca. La ranura esta reservada y
+          entra sin mover nada de lo demas.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <Entradas />
+</Base>
+
+<script>
+  /**
+   * Guion de scroll de la linea Recorrido.
+   *
+   * Tres piezas, y ninguna anima nada que no sea `transform`, `opacity` o `clip-path`:
+   *   1. El titular de apertura entra por lineas, cada una detras de su mascara.
+   *   2. Cada marco se descubre por recorte cuando llega. Una sola vez: es una entrada,
+   *      no un efecto de ida y vuelta.
+   *   3. Los numeros de capitulo y el texto del intermedio se mueven con el scroll.
+   *
+   * Con `prefers-reduced-motion` no se registra nada: el CSS ya deja todo en su estado
+   * final y montar ScrollTrigger solo para no usarlo seria trabajo tirado.
+   */
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 1. Apertura por lineas. */
+  const lineas = document.querySelectorAll<HTMLElement>('[data-titular] .r-linea > span');
+
+  lineas.forEach((linea, i) => {
+    if (quieto) return;
+    linea.style.transform = 'translate3d(0, 105%, 0)';
+    linea.style.transition = 'transform 1s cubic-bezier(0.23, 1, 0.32, 1)';
+    /* 70ms de escalon: lo justo para que se lea como cascada y no como retraso. */
+    linea.style.transitionDelay = `${140 + i * 70}ms`;
+  });
+
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      lineas.forEach((linea) => {
+        linea.style.transform = 'translate3d(0, 0, 0)';
+      });
+    }),
+  );
+
+  if (!quieto) {
+    /* 2. Descubrimiento de la media. */
+    ScrollTrigger.batch('[data-marco]', {
+      start: 'top 88%',
+      once: true,
+      /* Escalonado corto entre piezas del mismo capitulo. */
+      onEnter: (lote) =>
+        lote.forEach((el, i) =>
+          window.setTimeout(() => el.classList.add('revelado'), i * 90),
+        ),
+    });
+
+    /* 3a. Numeros de capitulo, a media velocidad del scroll. */
+    gsap.utils.toArray<HTMLElement>('[data-paralaje]').forEach((num) => {
+      gsap.fromTo(
+        num,
+        { yPercent: -12 },
+        {
+          yPercent: 22,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: num.parentElement,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.8,
+          },
+        },
+      );
+    });
+
+    /* 3b. Intermedio: crece un poco mientras cruza la pantalla. */
+    const intermedio = document.querySelector<HTMLElement>('[data-intermedio]');
+
+    if (intermedio) {
+      gsap.fromTo(
+        intermedio,
+        { scale: 0.92, opacity: 0.35 },
+        {
+          scale: 1,
+          opacity: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: intermedio.closest('section'),
+            start: 'top bottom',
+            end: 'center center',
+            scrub: 0.6,
+          },
+        },
+      );
+    }
+  } else {
+    /* Sin movimiento: la media se muestra completa y sin recorte. */
+    document
+      .querySelectorAll<HTMLElement>('[data-marco]')
+      .forEach((el) => el.classList.add('revelado'));
+  }
+</script>

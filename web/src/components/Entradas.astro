@@ -1,0 +1,34 @@
+---
+/**
+ * Entradas por scroll, compartidas por las tres lineas.
+ *
+ * Un solo IntersectionObserver para todos los `.sube` de la pagina. Desconecta cada
+ * elemento en cuanto entra: la animacion es de llegada, no de ida y vuelta, y observar
+ * de por vida cuesta trabajo del hilo principal sin dar nada.
+ *
+ * `--retraso` en el elemento escalona a los hermanos sin necesidad de JavaScript extra.
+ */
+---
+
+<script>
+  const items = document.querySelectorAll<HTMLElement>('.sube');
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    items.forEach((el) => el.classList.add('visible'));
+  } else {
+    const vigia = new IntersectionObserver(
+      (entradas) => {
+        entradas.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const el = e.target as HTMLElement;
+          const retraso = Number(el.dataset.retraso ?? 0);
+          window.setTimeout(() => el.classList.add('visible'), retraso);
+          vigia.unobserve(el);
+        });
+      },
+      { rootMargin: '0px 0px -12% 0px', threshold: 0.1 },
+    );
+
+    items.forEach((el) => vigia.observe(el));
+  }
+</script>

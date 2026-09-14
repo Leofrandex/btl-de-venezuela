@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Calcomania: alto impacto">
+  <path d="M120 6 149 44 195 33 196 80 240 96 214 135 240 174 196 190 195 237 149 226 120 264 91 226 45 237 44 190 0 174 26 135 0 96 44 80 45 33 91 44 z" fill="#F5F2EA" transform="scale(1,0.9) translate(0,6)"/>
+  <path d="M120 6 149 44 195 33 196 80 240 96 214 135 240 174 196 190 195 237 149 226 120 264 91 226 45 237 44 190 0 174 26 135 0 96 44 80 45 33 91 44 z" fill="none" stroke="#16130F" stroke-width="6" transform="scale(1,0.9) translate(0,6)"/>
+  <text x="120" y="110" text-anchor="middle" font-family="'Archivo', 'Arial Black', sans-serif" font-size="36" font-weight="800" fill="#16130F" letter-spacing="-1">ALTO</text>
+  <text x="120" y="150" text-anchor="middle" font-family="'Archivo', 'Arial Black', sans-serif" font-size="34" font-weight="800" fill="#D64520" letter-spacing="-1">IMPACTO</text>
+  <text x="120" y="176" text-anchor="middle" font-family="ui-monospace, 'Courier New', monospace" font-size="10" font-weight="700" fill="#16130F" letter-spacing="3">SIN EXCUSAS</text>
+</svg>

@@ -1,0 +1,33 @@
+# .gitignore de la raiz. `web/` tiene el suyo, que cubre lo de Astro; este cubre lo que
+# vive fuera de web/ y lo que no debe viajar a GitHub.
+
+# Dependencias. La raiz tiene su propio package.json (las skills de diseño).
+node_modules/
+
+# Paquete de despliegue de Bluehost: 36 MB de ZIP que se regenera desde el build.
+# El .htaccess y el LEEME si valen la pena guardarlos, por eso no se ignora la carpeta
+# entera.
+despliegue/btl-sitio.zip
+despliegue/index.html
+
+# Fuentes de evaluacion sin licencia. NO subir a un repo publico: son los archivos
+# originales de Zetafonts y Hanoded tal y como los entrego el cliente. Los .woff2
+# derivados que la pagina necesita si van, en web/public/fuentes/.
+heading_now/
+black_cluster/
+
+# Material de referencia y descargas de trabajo
+referencias/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.idea/
+.vscode/
+
+# Logs
+*.log
+npm-debug.log*

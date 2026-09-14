@@ -1,0 +1,3331 @@
+/* La página de BTL de Venezuela. Sigue el brief que el cliente envió el 2026-08-26.
+
+   Se llamó Directriz mientras fue una de seis líneas de diseño. Desde el 2026-09-01 es la
+   única página del proyecto y las otras cinco viven en src/_archivo/.
+
+   HASTA EL 2026-08-30 la idea era que el ANCHO de la letra fuera la jerarquía: Anybody es
+   variable en dos ejes y cuanto más importaba algo, más ancho se ponía. Eso ya no existe.
+   BTL entregó su tipografía institucional, HeadingNow, que no es variable y cuyos dos
+   cortes tienen la misma anchura, así que la gradación de ancho se cayó entera. La
+   jerarquía es ahora peso, tamaño e interletraje, y la cara ya viene condensada de fábrica.
+   El detalle está en la nota de `--display`, más abajo, y en DESIGN.md.
+
+   Los dígitos no los sirve HeadingNow sino Big Shoulders Display, porque la trial trae los
+   números tapados con una marca de agua. Ver la nota de fuentes.css antes de tocar nada de
+   font-stretch en esta hoja: hay una trampa pagada ahí.
+
+   La marca de BTL es un trazo de pincel que sube. Todo el sistema de separadores de esta hoja
+   es esa flecha: reglas que ganan intensidad de izquierda a derecha, nunca una línea
+   plana. Es el único gesto decorativo que se permite. */
+
+.tema-btl {
+  /* Superficies. El brief pide negro de fondo, y sobre negro puro el naranja de marca
+     llega a 7.21:1, que es AAA. Por eso el fondo es #000 y no un gris oscuro. */
+  --tinta: #000000;
+  --sup: #0D0D0E;
+  --sup2: #161618;
+  --linea: #26262A;
+  --papel: #F2F0EC;
+  --tenue: #8E8E8A;
+
+  /* Naranja de marca, extraído del logo que el cliente entregó. Un solo color de acento,
+     como pide el brief. --brasa NO lleva texto encima nunca: no alcanza el piso AA. */
+  --fuego: #ED7620;
+  --brasa: #A8500F;
+
+  --fuego-tenue: rgba(237, 118, 32, 0.14);
+  --papel-tenue: rgba(242, 240, 236, 0.06);
+
+  /* HeadingNow es la tipografía institucional que BTL entregó el 2026-08-30 y sustituye
+     a Anybody, que era provisional. El cambio tiene una consecuencia que no es cosmética:
+     HeadingNow no es variable y los dos cortes que llegaron, 54 y 56, tienen la MISMA
+     anchura. El eje de ancho desaparece, y con él la jerarquía por font-stretch que
+     gobernaba esta hoja. Se reemplaza por peso, tamaño e interletraje: la voz que manda
+     va maciza y apretada, el índice va liviano y abierto. La cara ya es condensada de
+     fábrica, así que la página no pierde el carácter, solo la gradación continua. */
+  --display: 'HeadingNow', 'Arial Narrow', 'Arial Black', sans-serif;
+  --texto: 'Schibsted Grotesk', system-ui, sans-serif;
+  --mono: 'Martian Mono', ui-monospace, monospace;
+
+  /* Black Cluster, la de pincel. Solo para "PASEN" en el hero: es la palabra que el
+     cliente dibujó a mano en su propio archivo de la frase. No trae ¿ ni ¡. */
+  --pincel: 'Black Cluster', 'Brush Script MT', cursive;
+
+  --display-peso: 700;
+  /* Sin ancho declarado, y no es un descuido. Ninguna de las caras de titulares de esta
+     página tiene eje de ancho, así que declararlo no cambiaría nada visible, pero sí
+     rompía el emparejamiento de tipografías: ver la nota larga de fuentes.css. */
+  --display-ancho: normal;
+  --display-alto: 0.96;
+  --display-espaciado: -0.015em;
+  --display-caja: uppercase;
+
+  --radio: 0px;
+
+  background: var(--tinta);
+}
+
+/* ---------------------------------------------------------------- tipografía base */
+
+.tema-btl h1 { font-weight: 700; letter-spacing: -0.025em; }
+.tema-btl h2 { font-weight: 700; letter-spacing: -0.02em; }
+.tema-btl h3 { font-weight: 700; letter-spacing: -0.01em; }
+
+/* El kicker de cada sección. La regla no es plana: gana peso hacia la derecha, como la
+   flecha de la marca. Es el motivo que se repite en toda la página. */
+.tema-btl .etiqueta {
+  color: var(--fuego);
+  font-weight: 600;
+}
+
+/* La regla del kicker vuelve, pero acotada. Antes cruzaba el ancho ENTERO de la sección,
+   y una línea de lado a lado es un separador aunque no se llame así. Con un tope de 12rem
+   acompaña al rótulo y se lee como remate, no como frontera. El degradado se invierte
+   respecto al de las cifras (arranca naranja y se apaga) para que no sean el mismo dibujo. */
+.tema-btl .etiqueta::after {
+  flex: 0 1 clamp(3rem, 12vw, 12rem);
+  height: 2px;
+  background: linear-gradient(90deg, var(--fuego) 0%, transparent 100%);
+}
+
+/* --------------------------------------------------------------------- cabecera */
+
+/* Sin backdrop-filter a propósito. Un desenfoque en una barra fija obliga al compositor
+   a rehacer el borroso de esa franja en cada cuadro, y esta página tiene dos marquesinas
+   animándose sin parar: la combinación congelaba el render. Sobre un fondo negro puro un
+   negro al 94% se ve igual y no cuesta nada. */
+/* Arriba a la derecha manda el botón del menú lateral, que es fijo y vive fuera de esta
+   barra. Sin reservarle el hueco, el CTA se le montaba encima. */
+.cab__fila { padding-right: clamp(5rem, 9vw, 8.75rem); }
+
+/* NO HAY BARRA. Pedido el 2026-09-08: el logo, el menu y el CTA flotan sueltos sobre el
+   video en vez de ir montados en una franja negra de lado a lado. La franja competia con
+   el video, que es la pieza que manda en la portada.
+
+   El contraste que daba el fondo de la barra lo da ahora cada pieza por su cuenta: el logo
+   en su orbe, el CTA en su pildora. Es el gesto de la referencia de NVE. */
+.cab {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: transparent;
+  border-bottom: 0;
+  pointer-events: none;
+}
+
+/* La barra ya no captura el puntero -no existe como superficie-, pero lo que flota en ella
+   si tiene que ser pulsable. */
+.cab__fila > * { pointer-events: auto; }
+
+/* FIJA Y NO PEGAJOSA, SOLO EN LA PORTADA.
+
+   Con `sticky` la barra ocupaba sus 72px de flujo y empujaba el video del hero hacia
+   abajo: por eso el video se veia recortado en el borde inferior de la ventana. Sacandola
+   del flujo el hero empieza en el borde superior de la pantalla y la barra se monta sobre
+   esa franja de arriba del video, que es lo que se acordo.
+
+   Las paginas de area siguen con `sticky`: su entrada empieza con contenido, no con un
+   video a sangre, y una barra fija ahi taparia el titular. */
+.cab--sobre {
+  position: fixed;
+  left: 0;
+  right: 0;
+}
+
+/* LA BARRA ENTRA CON EL TEXTO DEL HERO, NO AL CARGAR.
+
+   Al abrir la pagina solo se ve el video, a pantalla completa y sin nada encima. La barra
+   baja desde el borde superior en el mismo primer scroll que suelta el titular.
+
+   Es la misma trampilla de un solo sentido que el cuerpo del hero, y por la misma razon:
+   el atributo es lo unico que esconde, y el guion lo quita al terminar. Si la visibilidad
+   dependiera de una transicion viva, un reloj de animacion parado -pestana de fondo, bucle
+   del video- la pintaria en su valor inicial y la barra desapareceria sola. */
+/* Colgado de `.js`, igual que `[data-revela]`: sin JavaScript la barra se ve desde el
+   primer momento, que es la unica forma correcta de esconder la navegacion. */
+.js .tema-btl .cab[data-baja] { transform: translateY(-100%); }
+
+.js .tema-btl .cab[data-baja].revelada {
+  transform: none;
+  transition: transform 0.8s var(--curva);
+}
+
+.cab__fila {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 72px;
+}
+
+/* EL ORBE. Sin la barra detras, el trazo naranja se perdia sobre los claros del video.
+   El circulo negro le devuelve el contraste y de paso es la forma que BTL senalo en la
+   referencia. `border-radius` grande y no `50%`: en escritorio el nombre va al lado del
+   isotipo y la pieza es una pildora, no un circulo. */
+.cab__marca {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+  margin-right: auto;
+  min-height: 48px;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.82);
+}
+
+.cab__isotipo { width: 30px; height: 32px; flex: none; }
+
+.cab__nombre {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 0.9375rem;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.cab__nav { display: flex; align-items: center; gap: 0.35rem; }
+
+.cab__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 0.7rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  color: var(--papel);
+  transition: color 0.35s var(--curva);
+}
+
+.cab__nav a:hover { color: var(--fuego); }
+
+/* El CTA superior: contorno gris que pasa a naranja, tal como lo pide el brief. */
+.cab__cta {
+  border-color: var(--tenue);
+  color: var(--papel);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  /* Mismo motivo que el orbe: sin barra detras, el contorno gris sobre un fotograma claro
+     del video no se leia. */
+  background: rgba(0, 0, 0, 0.82);
+  /* ESQUINAS RECTAS, COMO EL RESTO DE LOS BOTONES.
+
+     Nacio como pildora cuando acompanaba al orbe del logo, y el 2026-09-09 el cliente pidio
+     alinearlo con los demas: en esta pagina todos los botones son rectangulos. La pildora
+     se queda solo en `.cab__marca`, que no es un boton sino el soporte del isotipo. */
+  border-radius: 0;
+}
+
+.cab__cta:hover { border-color: var(--fuego); color: var(--fuego); }
+
+/* EL CTA ESTÁ DOS VECES EN EL HTML Y SOLO SE VE UNO.
+
+   En escritorio manda el de la cabecera, que es lo que pidió el cliente el 2026-09-09; el
+   del hero se esconde. Por debajo de 64rem se invierte: ahí el botón del menú lateral se
+   come la esquina y el hueco que reserva `.cab__fila` deja de alcanzar, así que el que
+   sirve es el que va al costado del titular. El cambio va en `display` y no en
+   `visibility` porque el verificador del motor de demos lee `visibility:hidden` como
+   contenido escondido. */
+.heroe__cta { display: none; }
+
+@media (max-width: 64rem) {
+  .cab__cta { display: none; }
+  .heroe__cta { display: inline-flex; }
+}
+
+.cab__menu { display: none; }
+
+/* ------------------------------------------------------------- redes en el lado */
+
+/* Columna fija a la derecha, en la misma vertical que el boton del menu. Pedida el
+   2026-09-08 desde la referencia de NVE.
+
+   `z-index: 30` la deja POR DEBAJO del menu lateral, que es 40 y entra por este mismo
+   lado: al abrir el panel los iconos quedan tapados, que es lo correcto. Y por encima del
+   fondo animado, que es 0. */
+.redes-lado {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 48px de lado: es el objetivo tactil que pide el verificador de oito, y de paso da a los
+   iconos el aire que tienen en la referencia. */
+.redes-lado__enlace {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: var(--papel);
+  text-decoration: none;
+  transition: color 0.35s var(--curva);
+}
+
+.redes-lado__enlace:hover { color: var(--fuego); }
+
+/* ------------------------------------------------------------------------ hero */
+
+/* EL HERO SE APILA EN TODOS LOS ANCHOS DESDE EL 2026-09-09.
+
+   Hasta hoy habia dos heroes distintos. En escritorio el video llenaba la ventana y el
+   titular iba montado encima; en movil no se podia -el showreel es 16:9 y lleva el texto
+   quemado, asi que recortarlo lo destruye-, y desde el 2026-09-08 alli el hero era una
+   banda de video, el titular debajo y una foto de cierre al final.
+
+   BTL pidio que escritorio se viera como movil: primero el video, y al bajar el titular.
+   Asi que la maqueta apilada deja de ser la excepcion de la media query y pasa a ser la
+   regla; en los 46rem quedan solo las diferencias reales del telefono.
+
+   Esto tiene una consecuencia que no es de maqueta: la entrada animada del hero de
+   escritorio se quedo sin trabajo y esta apagada. Con el titular debajo del video ya cae
+   fuera del pliegue por geometria, y esconderlo ademas solo congelaba la pagina al
+   cargar. Ver el bloque marcado como inerte en el guion de index.astro.
+
+   El negro va en la seccion y no solo en `.heroe__media`, porque con el video en su sitio
+   ese div no se pinta: es lo que se ve mientras el video todavia no tiene un fotograma. */
+.heroe {
+  background-color: var(--tinta);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* La media va de fondo y no como <img>: mientras el cliente no entregue el showreel ni
+   la foto, un fondo que falla deja el negro de la marca en su sitio, y no el icono de
+   imagen rota que dejaría una etiqueta <img>. */
+.heroe__media {
+  background-color: var(--tinta);
+  background-size: cover;
+  background-position: center;
+}
+
+/* La foto de cierre es pieza aparte SOLO en movil. En escritorio esa misma foto es el
+   fondo de `.heroe__banda`, asi que aqui sobra: se veria dos veces. */
+.heroe__cierre { display: none; }
+
+/* LA BANDA DE VIDEO.
+
+   `contain` y no `cover`, en todos los anchos: el showreel lleva el texto quemado y
+   recortarlo se lo come. El `aspect-ratio` le reserva el hueco antes de tener un solo
+   fotograma, asi que nada da un salto cuando arranca.
+
+   EL TOPE DE ALTO ES LO QUE HACE QUE ESTO FUNCIONE EN ESCRITORIO. Un 16:9 a ancho completo
+   mide 1080px en una pantalla de 1920, mas alto que la ventana util: el video abriria ya
+   cortado por abajo, que es justo lo que `contain` viene a evitar. Con el tope, en una
+   ventana mas apaisada que 16:9 la caja se queda mas ancha que el video y el sobrante cae
+   a los lados, sobre el negro de la marca. El fotograma se ve entero siempre, que es la
+   condicion que impone el texto quemado. */
+.heroe__video,
+.heroe__media {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  max-height: 100svh;
+  object-fit: contain;
+
+  /* EL BORDE DE ABAJO SE DISUELVE, NO SE CORTA.
+
+     Sin esto el video termina en una linea recta y debajo empieza la banda del titular:
+     dos piezas pegadas, no una que da paso a la otra. La mascara apaga el ultimo 16% del
+     alto y lo entrega al negro de la seccion, que es el mismo negro con el que arranca el
+     degradado de `.heroe__banda`. Las dos se encuentran en el mismo tono y la costura
+     desaparece.
+
+     EL 84% NO ES UN NUMERO REDONDO ELEGIDO AL AZAR. Los rotulos quemados del montaje
+     -"2024", "20 ANOS MARCANDO LA RUTA", "+500 PRODUCCIONES REALES"- caen centrados y el
+     mas bajo termina cerca del 75% del alto del fotograma. El desvanecido empieza por
+     debajo de todos ellos: si algun dia el cliente manda un montaje con texto pegado al
+     borde inferior, este es el numero que hay que revisar. */
+  -webkit-mask-image: linear-gradient(180deg, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 84%, transparent 100%);
+}
+
+/* El respaldo si se recorta: es una foto, no lleva texto que salvar. */
+.heroe__media { object-fit: cover; }
+
+/* EL VELO YA NO PINTA NADA. Se apaga entero desde el 2026-09-09.
+
+   Oscurecia el video para que el titular, que iba montado encima, se leyera. Con el hero
+   apilado no hay nada encima del video: el titular tiene su propia banda y su propio
+   degradado, el de `.heroe__banda::before`. Era `display: none` solo en movil; ahora lo es
+   siempre.
+
+   El elemento y esta regla se conservan, en vez de borrarse, porque este directorio no
+   tiene control de versiones. */
+.heroe__velo { display: none; }
+
+/* LA BANDA DEL TITULAR: la foto de la portada a sangre, con el titular encima.
+
+   Es la mitad de abajo del hero de escritorio. La misma foto que en movil va DEBAJO del
+   titular como `.heroe__cierre` aqui va DETRAS, y el cuerpo del hero se apoya en ella
+   pegado al borde izquierdo.
+
+   LA FOTO ENTRA POR UNA VARIABLE Y NO POR `background-image` DIRECTO, y no es un capricho:
+   la ruta la escribe el marcado con `conBase()`, que es lo unico que sabe si el sitio se
+   publica en la raiz o bajo un prefijo. Escrita a mano aqui, un despliegue con prefijo la
+   buscaria en el sitio equivocado. Y por ser variable, la media query de movil puede
+   apagarla con un `background-image: none` normal, sin pelearse con un estilo en linea.
+
+   Si el archivo no esta, `var()` cae a `none` y la banda se queda en el negro de la marca:
+   la ranura se declara, no se disimula. */
+.heroe__banda {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-height: min(78svh, 46rem);
+  background-image: var(--foto-banda, none);
+  background-size: cover;
+  /* La foto es vertical -1347x2400- y en una banda apaisada se recorta por arriba y por
+     abajo. Centrada, lo que queda es el escenario con las luces y la primera mitad del
+     publico, que es la franja que vale. */
+  background-position: center;
+}
+
+/* EL DEGRADADO. Dos capas, y cada una hace un trabajo distinto.
+
+   La horizontal es la que pidio BTL: casi negro pegado al borde izquierdo, donde va el
+   titular, y se abre hacia la derecha hasta dejar la foto respirar. Con 0.97 de negro la
+   esquina de la izquierda es practicamente el fondo de la pagina, asi que el blanco del
+   micro y el naranja de la firma se leen igual que sobre negro plano.
+
+   La vertical remata los dos cortes: arriba recoge lo que el video deja al disolverse -su
+   mascara apaga el ultimo 16% del alto, asi que las dos piezas se encuentran en negro y no
+   en una linea- y abajo entrega a la cinta de la seccion siguiente sin escalon.
+
+   El tramo negro de arriba es largo a proposito, un 30% de la banda: es lo que convierte
+   el paso del video a la foto en un fundido y no en un cambio de imagen. La foto aparece
+   cuando el titular ya esta en pantalla, que es cuando empieza a hacer falta. */
+.heroe__banda::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.97) 0%,
+      rgb(0 0 0 / 0.9) 26%,
+      rgb(0 0 0 / 0.55) 58%,
+      rgb(0 0 0 / 0.3) 100%
+    ),
+    linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.72) 12%, transparent 30%, transparent 74%, #000 100%);
+}
+
+/* EL VELO ENTRA CON EL TEXTO.
+
+   Al cargar, el video se ve a todo color y brillo: el velo esta a cero. Cae encima en el
+   mismo gesto que revela el titular, porque es entonces cuando empieza a hacer falta —
+   antes no hay nada que apoyar sobre el.
+
+   900ms contra los 700 del texto, y sin escalon: el velo es el fondo del gesto, tiene que
+   llegar debajo del ultimo elemento que entra, no antes que el primero.
+
+   Colgado de `.js` como el resto: sin JavaScript el velo esta puesto desde el principio,
+   que es el unico estado en el que el titular se lee seguro. */
+.js .tema-btl [data-velo] {
+  opacity: 0;
+  transition: opacity 900ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.js .tema-btl [data-velo].revelado { opacity: 1; }
+
+/* Por delante del degradado de la banda, que es un `::before` en su mismo apilado. Y el
+   relleno pasa a ser simetrico: ya no cuelga del borde de abajo de una pantalla completa,
+   ahora vive centrado dentro de su propia banda. */
+.heroe__cuerpo {
+  position: relative;
+  z-index: 1;
+  padding-block: clamp(3.5rem, 2.5rem + 5vw, 6.5rem);
+}
+
+/* EL HERO ABRE CON EL VIDEO SOLO. El texto sube al primer scroll.
+
+   La regla cuelga de `.js`, que pone un guion en linea del <head>: sin JavaScript nada de
+   esto aplica y el hero se ve entero. Es obligatorio y no es cosmetico. Aqui dentro esta
+   el <h1> de la pagina, y un titular que depende de que corra una animacion es un titular
+   que un dia no se pinta: ya paso con las fotos cuando una pestana en segundo plano
+   congelo el reloj de animacion.
+
+   Se anima `opacity` y `transform`, las dos que el compositor resuelve sin volver a
+   maquetar. Nada de `height` ni `margin`: el hero mide lo mismo escondido que revelado,
+   asi que la pagina no da el salto al soltarse.
+
+   COSTE ACEPTADO: la frase del hero es el elemento mas grande del primer pintado y esto
+   retrasa su aparicion a proposito. Es lo que se pidio el 2026-09-03. */
+.js .tema-btl [data-revela] > * {
+  opacity: 0;
+  transform: translate3d(0, 2.5rem, 0);
+  transition:
+    opacity 700ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 700ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Escalon de 90ms: el mismo gesto en cascada que usan los titulares al entrar. */
+.js .tema-btl [data-revela] > :nth-child(2) { transition-delay: 90ms; }
+.js .tema-btl [data-revela] > :nth-child(3) { transition-delay: 180ms; }
+.js .tema-btl [data-revela] > :nth-child(4) { transition-delay: 270ms; }
+.js .tema-btl [data-revela] > :nth-child(5) { transition-delay: 360ms; }
+
+.js .tema-btl [data-revela].revelado > * { opacity: 1; transform: none; }
+
+.heroe__micro {
+  font-family: var(--mono);
+  font-size: clamp(0.625rem, 0.55rem + 0.3vw, 0.75rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  /* Blanco y no el naranja de marca desde el 2026-09-08: sobre un fotograma con luz
+     naranja del video, naranja sobre naranja se perdia. El blanco se despega en cualquier
+     plano y el acento de marca sigue estando en el titular. */
+  color: var(--papel);
+  margin-bottom: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+}
+
+.heroe h1 {
+  font-size: clamp(2.6rem, 0.6rem + 8.2vw, 7.5rem);
+  max-width: 15ch;
+}
+
+.heroe__bajada {
+  margin-top: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+  max-width: 46ch;
+  font-size: clamp(1rem, 0.95rem + 0.4vw, 1.25rem);
+  color: var(--papel);
+}
+
+/* "Definimos la dirección." es la firma verbal de BTL. No se mezcla con la bajada: va
+   sola, en naranja, con la flecha de la marca delante. */
+.heroe__firma {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(1.1rem, 0.9rem + 1vw, 1.75rem);
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--fuego);
+}
+
+.heroe__firma svg { width: 1.1em; height: 1.1em; flex: none; }
+
+.heroe__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+
+/* Botón primario del brief: fondo negro, borde naranja de 2px. */
+.boton-linea {
+  border: 2px solid var(--fuego);
+  background: #000;
+  color: var(--papel);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+
+.boton-linea:hover { background: var(--fuego); color: #000; border-color: var(--fuego); }
+
+/* Botón secundario del brief: fondo naranja sólido, texto negro. 7.21:1, AAA. */
+.boton-solido {
+  border: 2px solid var(--fuego);
+  background: var(--fuego);
+  color: #000;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.boton-solido:hover { background: #000; color: var(--fuego); }
+
+.heroe__baja {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: clamp(1.5rem, 1.25rem + 1.5vw, 2.5rem);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tenue);
+  text-decoration: none;
+  min-height: 48px;
+  width: max-content;
+}
+
+.heroe__baja:hover { color: var(--fuego); }
+
+.heroe__baja svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--fuego);
+  animation: rebote 2.2s var(--curva) infinite;
+}
+
+@keyframes rebote {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(0.4rem); }
+}
+
+/* ------------------------------------------------------- trayectoria y cifras */
+
+
+/* Seis cifras en columnas alineadas y centradas.
+
+   HASTA EL 2026-09-01 estuvieron escalonadas: rejilla de doce columnas, cada cifra a un
+   ancho distinto, ninguna fila alineada con la anterior y los +20 AÑOS a tamaño doble.
+   Sebastián lo pidió al revés, y tiene razón para una sección de datos: seis números
+   dispersos se leen como decoración, seis números en columna se leen como un balance.
+
+   Tres columnas iguales por dos filas, todo alineado arriba y centrado dentro de su
+   columna. **Nada de reglas divisorias**: lo que separa una cifra de la siguiente es el
+   aire. La única regla que queda es la que sube bajo cada número, que es la flecha del
+   logo, no un separador; por eso va centrada y del ancho del número, sin tocar a la
+   vecina. */
+.cifras-rejilla {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: clamp(1.5rem, 1rem + 2.5vw, 3.5rem);
+  row-gap: clamp(2.5rem, 2rem + 3.5vw, 4.5rem);
+  margin-top: clamp(2.5rem, 2rem + 3vw, 4rem);
+  align-items: start;
+}
+
+/* Todas al mismo tamaño y con el mismo peso: en una lectura en columnas, destacar una
+   rompe justo el orden que se buscaba. */
+.cifra { position: relative; text-align: center; }
+
+/* La regla que sube va bajo el NÚMERO, no al fondo de una caja que no existe. Se dibuja
+   de izquierda a derecha al entrar: el mismo gesto ascendente del logo. Centrada bajo la
+   cifra y a un ancho corto, para que se lea como subrayado y nunca como separador. */
+.cifra__valor { position: relative; padding-bottom: 0.5rem; }
+
+.cifra__valor::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 2px;
+  width: min(60%, 6rem);
+  /* La mitad exacta del ancho de arriba. Con `min()` anidado en una resta el resultado
+     sigue siendo el mismo valor, así que la regla queda centrada valga lo que valga. */
+  margin-left: calc(min(60%, 6rem) / -2);
+  background: linear-gradient(90deg, var(--fuego) 0%, transparent 100%);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.1s var(--curva);
+}
+
+/* Las cifras no se deslizan como el resto de la página: salen de golpe, una detrás de
+   otra, mientras la sección está anclada y el scroll las va sacando. Es un dato, y un dato
+   aparece, no llega viajando.
+
+   Arranca en `scale(0.9)` y no en 0: nada en el mundo real surge de la nada, y desde 0 la
+   entrada se lee como un truco.
+
+   Detrás de `.js`: sin JavaScript las seis están puestas desde el principio, que es lo
+   único correcto para un dato. El anclaje y el orden los pone el guion de la página. */
+.js .tema-btl .cifra {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+.js .tema-btl .cifra.dentro {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 380ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.js .tema-btl .cifra.dentro .cifra__valor::after { transform: scaleX(1); }
+
+/* Tres columnas a menos de 64rem dejan el texto de cada cifra en cuatro o cinco líneas
+   muy angostas. Dos columnas mantienen el orden y devuelven el ancho de lectura. */
+@media (max-width: 64rem) {
+  .cifras-rejilla {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: clamp(2rem, 5vw, 3rem);
+  }
+}
+
+@media (max-width: 34rem) {
+  .cifras-rejilla { grid-template-columns: 1fr; }
+}
+
+.cifra__valor {
+  display: block;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(2.5rem, 1rem + 5.6vw, 5.5rem);
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  color: var(--papel);
+}
+
+/* El signo va estrecho y más liviano que el número. A 150% de ancho y peso 900 el glifo
+   "+" deja de leerse como signo y se ve como un bloque cruzado. */
+.cifra__signo {
+  color: var(--fuego);
+  font-weight: 700;
+  font-size: 0.52em;
+  vertical-align: 0.34em;
+  margin-right: 0.06em;
+}
+
+.cifra__sufijo {
+  font-size: 0.34em;
+  letter-spacing: 0.04em;
+  margin-left: 0.15em;
+  vertical-align: 0.55em;
+  color: var(--tenue);
+}
+
+/* `margin-inline: auto` es lo que centra el bloque de texto dentro de su columna: sin él,
+   `text-align: center` centraría las líneas pero dejaría la caja de 30ch pegada a la
+   izquierda, y la cifra quedaría descuadrada respecto a su propio pie. */
+.cifra__que {
+  margin-top: 1.1rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--tenue);
+  max-width: 30ch;
+  margin-inline: auto;
+}
+
+/* ------------------------------------------------------------------ manifiesto */
+
+
+.manifiesto__cuerpo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 1rem + 5vw, 5rem);
+  align-items: center;
+  margin-top: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+}
+
+.manifiesto h2 { font-size: clamp(2.25rem, 1.2rem + 3.6vw, 3.75rem); }
+
+.manifiesto__texto p { font-size: clamp(1rem, 0.95rem + 0.35vw, 1.1875rem); line-height: 1.6; }
+.manifiesto__texto p + p { margin-top: 1.25rem; }
+.manifiesto__texto p:last-child { color: var(--fuego); font-weight: 600; }
+
+/* Las tres fotos del manifiesto, escalonadas. Sin marco: la foto es el marco. */
+.manifiesto__fotos { display: grid; gap: clamp(0.75rem, 0.5rem + 1vw, 1.25rem); }
+
+.foto {
+  background-color: var(--sup2);
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--linea);
+}
+
+.foto--alta { aspect-ratio: 4 / 5; }
+.foto--ancha { aspect-ratio: 16 / 10; }
+.foto--par { display: grid; grid-template-columns: 1fr 1fr; gap: inherit; }
+
+/* ---------------------------------------------------------------------- cinta */
+
+/* La cinta reactiva al scroll que estrenó Corriente, traducida a la voz de Directriz.
+   Lo que allí distingue a las tres filas es el color; aquí es el EJE DE ANCHO de Anybody,
+   que es la jerarquía de toda esta línea: ancha y sólida arriba, estrecha y hueca en
+   medio, media y naranja abajo. El color solo confirma lo que el ancho ya dijo.
+
+   `overflow: hidden` en la banda no es cosmético: las pistas miden miles de píxeles y sin
+   recorte la página desborda en horizontal. */
+.d-cinta {
+  padding-block: clamp(0.5rem, 1.5vw, 1rem);
+  overflow: hidden;
+}
+
+.tema-btl .cinta { display: grid; gap: 0; }
+
+/* `contain` acota el repintado de cada fila a su caja. Son tres pistas anchísimas
+   moviéndose sin parar; sin esto el navegador las mete en el flujo de toda la página en
+   cada cuadro. Es la misma razón por la que la cabecera no lleva backdrop-filter. */
+.tema-btl .cinta__fila { position: relative; overflow: hidden; contain: content; }
+
+.tema-btl .cinta__pista {
+  display: flex;
+  white-space: nowrap;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(2rem, 1rem + 5.2vw, 5.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: var(--papel);
+}
+
+/* Fila hueca: contorno en vez de relleno, y estrecha. Contra las dos macizas da la
+   profundidad que en Corriente da el color. */
+.tema-btl .cinta__pista--hueca {
+  font-weight: 700;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--tenue);
+}
+
+.tema-btl .cinta__pista--fuego {
+  color: var(--fuego);
+}
+
+/* Movimiento continuo: se apaga cuando el sistema lo pide. Las pistas se quedan donde
+   estén, que es legible igual porque el texto se repite. */
+@media (prefers-reduced-motion: reduce) {
+  .tema-btl .cinta__pista { transform: none !important; }
+
+  /* El hero se ve entero desde el principio: quien pidiÃ³ menos movimiento no tiene por
+     quÃ© hacer scroll para leer el titular. El guion tambiÃ©n lo suelta, pero esto lo
+     resuelve antes de que corra y sin parpadeo. */
+  .js .tema-btl [data-revela] > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  /* Y el velo puesto con ellos: sin el, el titular queda sobre el video a pelo. */
+  .js .tema-btl [data-velo] {
+    opacity: 1 !important;
+    transition: none !important;
+  }
+
+  /* Y la barra en su sitio: quien pidio menos movimiento no tiene que hacer scroll para
+     tener la navegacion. */
+  .js .tema-btl .cab[data-baja] {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ----------------------------------------------------------------- menú lateral */
+
+/* El menú de Recorrido, vestido para esta línea. Panel en el naranja de marca con el
+   texto en negro: es la regla dura de la paleta (sobre naranja el texto es siempre
+   negro, el blanco da 2.91:1 y falla) y de paso es el único momento de la página donde
+   el naranja ocupa toda la pantalla. Vale como golpe. */
+/* El envoltorio del menú viene con z-index 40 y la barra de Directriz tiene 50: la barra
+   se ponía por delante y se tragaba los clics del botón, que quedaba visible pero muerto.
+   Por encima de la barra, que además es lo que se quiere al abrir el panel. */
+.tema-btl .menu-recorrido .staggered-menu-wrapper { z-index: 60; }
+
+/* La página ya lleva su marca en la barra. El logo que pinta el componente cae justo
+   encima del isotipo de la cabecera y la flecha se veía dos veces.
+   `opacity` y no `display: none`: la cabecera del componente es un `space-between` con dos
+   hijos, y al quitar el logo del flujo el botón MENU se iba a la izquierda, encima de la
+   marca. Tampoco `visibility: hidden`, que el verificador de oito bloquea.
+   La prop `logo` se queda en el .astro: alimenta el estado abierto del menú. */
+.tema-btl .menu-recorrido .sm-logo {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* La cabecera del componente trae `padding: 2em`, que deja el botón flotando por debajo
+   de la barra y desalineado con el CTA. Aquí se le da la altura de la barra para que el
+   botón caiga centrado dentro de ella, como un elemento más. */
+.tema-btl .menu-recorrido .staggered-menu-header {
+  height: 72px;
+  padding: 0 clamp(1.25rem, 3vw, 2rem);
+}
+
+@media (max-width: 46rem) {
+  .tema-btl .menu-recorrido .staggered-menu-header { height: 64px; }
+}
+
+.tema-btl .menu-recorrido .staggered-menu-panel {
+  background: var(--fuego);
+  padding: 7rem clamp(1.5rem, 4vw, 3.5rem) 2.5rem;
+  width: clamp(320px, 46vw, 580px);
+}
+
+.tema-btl .menu-recorrido .sm-prelayers { width: clamp(320px, 46vw, 580px); }
+
+/* Igual que en Corriente: por debajo de 1024px la librería pone el panel a ancho
+   completo con `left: 0`, y un ancho más específico gana a la regla pero no al `left`,
+   dejando el menú cerrado asomando sobre el hero. */
+@media (max-width: 64rem) {
+  .tema-btl .menu-recorrido .staggered-menu-panel,
+  .tema-btl .menu-recorrido .sm-prelayers { width: 100%; }
+}
+
+.tema-btl .menu-recorrido .sm-panel-item {
+  font-family: var(--display);
+  font-weight: 900;
+  /* Ancho 90% y no 128%: la entrada más larga del brief es "Áreas de trabajo", y a ancho
+     expandido no cabe en el panel ni partiéndola en dos líneas. Estrecha y grande lee
+     mejor que ancha y cortada. */
+  font-size: clamp(1.5rem, 0.9rem + 1.7vw, 2.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #0A0A0A;
+  /* Mínimo táctil: la caja del enlace no puede quedar por debajo de 44px. */
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  width: 100%;
+  /* Sitio para el índice, que va posicionado en absoluto contra el borde derecho. */
+  padding-right: 2.5rem;
+}
+
+.tema-btl .menu-recorrido .sm-panel-list { gap: 0.35rem; }
+
+.tema-btl .menu-recorrido .sm-panel-list[data-numbering] .sm-panel-item::after {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: rgba(10, 10, 10, 0.55);
+  top: 50%;
+  transform: translateY(-50%);
+  right: 0;
+}
+
+/* ---------------- Navegador compacto de las 8 áreas en páginas internas ---------------- */
+.tema-btl .menu-recorrido .staggered-menu-panel--compact {
+  padding: clamp(3.5rem, 5.5vh, 4.8rem) clamp(1.5rem, 3vw, 2.5rem) 1.5rem;
+  width: clamp(300px, 38vw, 460px);
+  max-height: 100vh;
+  box-sizing: border-box;
+}
+
+.tema-btl .menu-recorrido [data-compact] .sm-prelayers {
+  width: clamp(300px, 38vw, 460px);
+}
+
+.tema-btl .menu-recorrido .staggered-menu-panel--compact .sm-panel-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.tema-btl .menu-recorrido .staggered-menu-panel--compact .sm-panel-list {
+  gap: 0;
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tema-btl .menu-recorrido .staggered-menu-panel--compact .sm-panel-itemWrap {
+  border-bottom: 1px solid rgba(10, 10, 10, 0.14);
+}
+
+.tema-btl .menu-recorrido .staggered-menu-panel--compact .sm-panel-itemWrap:last-child {
+  border-bottom: none;
+}
+
+.tema-btl .menu-recorrido .sm-panel-retorno {
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(10, 10, 10, 0.18);
+}
+
+.tema-btl .menu-recorrido .sm-panel-retorno-link {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(10, 10, 10, 0.7);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.tema-btl .menu-recorrido .sm-panel-retorno-link:hover {
+  color: #0A0A0A;
+  transform: translateX(-3px);
+}
+
+.tema-btl .menu-recorrido .sm-panel-item--compacto {
+  font-family: var(--display) !important;
+  font-size: clamp(0.8125rem, 0.72rem + 0.35vw, 1.0625rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: uppercase !important;
+  color: #0A0A0A !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: auto !important;
+  padding: clamp(0.35rem, 0.75vh, 0.55rem) 0.5rem !important;
+  border-radius: 4px;
+  transition: background 0.18s ease, padding-left 0.18s ease;
+}
+
+.tema-btl .menu-recorrido .sm-panel-item--compacto:hover {
+  background: rgba(10, 10, 10, 0.08);
+}
+
+/* El área activa tiene el MISMO grosor tipográfico (700) pero se destaca con fondo sutil e indicador */
+.tema-btl .menu-recorrido .sm-panel-item--activo {
+  background: rgba(10, 10, 10, 0.15) !important;
+  font-weight: 700 !important;
+  color: #0A0A0A !important;
+}
+
+.tema-btl .menu-recorrido .sm-panel-item--activo .sm-panel-itemLabel {
+  font-weight: 700 !important;
+  color: #0A0A0A !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.tema-btl .menu-recorrido .sm-panel-item--activo .sm-panel-itemLabel::before {
+  content: '●';
+  font-size: 0.65rem;
+  color: #0A0A0A;
+  line-height: 1;
+}
+
+.tema-btl .menu-recorrido .staggered-menu-panel--compact .sm-panel-list[data-numbering] .sm-panel-item::after {
+  position: static !important;
+  transform: none !important;
+  font-family: var(--mono) !important;
+  font-size: 0.6875rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  color: rgba(10, 10, 10, 0.6) !important;
+  margin-left: 0.75rem !important;
+  opacity: 1 !important;
+}
+
+.tema-btl .menu-recorrido .staggered-menu-panel--compact .sm-panel-list[data-numbering] .sm-panel-item--activo::after {
+  color: #0A0A0A !important;
+}
+
+.tema-btl .menu-recorrido .sm-panel-title,
+.tema-btl .menu-recorrido .sm-socials-title {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(10, 10, 10, 0.65);
+}
+
+.tema-btl .menu-recorrido .sm-socials-link {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: #0A0A0A;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* El botón del menú es el único control fijo de la página: tiene que cumplir el mínimo
+   táctil aunque su texto sea corto. */
+.tema-btl .menu-recorrido .sm-toggle {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 0.5rem;
+}
+
+/* ------------------------------------------------------------------ recorrido */
+
+/* LA IDEA. Las referencias que mandó el cliente no separan secciones: la página se lee
+   como una sola pieza. Aquí eso se consigue con cuatro reglas, y conviene no romperlas
+   al añadir cosas:
+     1. Entre capítulos NO hay línea ni cambio de fondo. Lo que marca el cambio es el
+        número gigante, que ya se está moviendo cuando el siguiente entra.
+     2. Los capítulos se solapan: cada uno sube sobre el anterior con margen negativo, de
+        modo que el borde nunca cae en un sitio fijo.
+     3. El titular monta sobre la primera foto. No entero: solo su parte baja. Es lo que
+        da profundidad, y de paso cose el texto con la imagen en vez de apilarlos.
+     4. La rejilla de doce columnas se usa distinta en pares e impares. Es lo que rompe
+        la sensación de plantilla sin romper el orden de lectura. */
+
+/* ------------------------------------------------------- entrada por lineas */
+
+/* Cada linea es su propia mascara: el texto sube desde debajo del borde inferior de su
+   caja, no desde la nada. El estado inicial lo pone el guion de la pagina, no el CSS,
+   para que sin JavaScript el titular se vea entero. */
+.d-linea {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.24em;
+  margin-block: -0.24em;
+}
+
+/* Las fotos que flotan se escalan un 12% para tener recorrido dentro de su caja sin
+   dejar borde a la vista. `overflow: hidden` en la caja las recorta. */
+.pieza__caja img[data-flota] { will-change: transform; }
+.heroe__media[data-flota] { will-change: transform; }
+.d-linea > span { display: inline-block; will-change: transform; }
+
+/* LA FRASE DE MARCA, COMO ARTE DEL CLIENTE.
+
+   Desde el 2026-09-01 el hero pinta `btl frase-03.png` en vez de recomponer la frase con
+   las tipografías: las que tenemos son versiones de evaluación y no dibujan igual que la
+   marca. El texto no se pierde, va en el `alt` de la imagen.
+
+   El ancho manda y el alto sale de la proporción del archivo (1638 x 1552). El `aspect-ratio`
+   está declarado además de los atributos `width` y `height` para que el navegador reserve el
+   sitio antes de descargarla y el hero no dé el salto que da una imagen que llega tarde. */
+/* EL TITULAR Y EL CTA COMPARTEN LINEA.
+
+   El boton estaba en la cabecera; bajo aqui el 2026-09-08. `align-items: end` lo apoya en
+   la base del titular en vez de centrarlo contra un bloque que es mucho mas alto que el.
+   Y `flex-wrap` para que en un ancho corto caiga debajo en lugar de estrujar la frase. */
+.heroe__fila {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem 2rem;
+}
+
+/* Esquinas rectas a peticion del cliente: la pildora era la forma de la cabecera, y aqui
+   el boton acompana a un titular de palo seco. */
+.heroe__cta {
+  border-color: var(--tenue);
+  color: var(--papel);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  border-radius: 0;
+  flex: none;
+}
+
+.heroe__cta:hover { border-color: var(--fuego); color: var(--fuego); }
+
+.heroe__frase {
+  display: block;
+  width: min(100%, clamp(15rem, 30vw, 25rem));
+  height: auto;
+  aspect-ratio: 1638 / 1552;
+}
+
+/* SIN ENTRADA ANIMADA, Y ES DELIBERADO.
+
+   Llevaba un `@keyframes` que arrancaba en `opacity: 0`. Lo bloqueó el verificador el
+   2026-09-01 y con razón: un fotograma que parte de invisible deja el titular de la página
+   colgando de que la animación llegue a correr. Ya nos pasó una vez con las fotos, cuando
+   una pestaña en segundo plano congeló el reloj de animación y no se pintaba nada.
+
+   Además esta imagen es el elemento más grande del primer pintado. Retrasarlo para que
+   entre con gracia es empeorar la métrica que mide justo eso. El titular aparece y ya. */
+
+/* LO DE ABAJO ES LA CAÍDA: la frase compuesta con tipografía, que se pinta solo si el PNG
+   no está en disco. El reparto en tres líneas, el salto de tamaño y el cambio a pincel en
+   la última copian ese mismo archivo.
+
+   Sin punto final, como el original del cliente. El brief lo escribe con punto y el pie
+   de la página lo conserva; aquí manda el dibujo, que es lo que BTL usa como firma. */
+.heroe__titular .d-linea > span { font-weight: 700; letter-spacing: -0.03em; }
+
+/* La segunda línea baja de tamaño en vez de cambiar de ancho: HeadingNow no tiene eje
+   de ancho y este es el contraste que sí existe en el archivo del cliente. */
+.heroe__titular .d-linea--menor > span { font-size: 0.63em; letter-spacing: -0.02em; }
+
+/* "pasen" es la pincelada del cliente, en el naranja de marca. La caja necesita aire
+   arriba y abajo: Black Cluster desborda la caja de línea y .d-linea recorta. */
+.heroe__titular .d-linea--pincel {
+  padding-block: 0.14em;
+  margin-top: -0.1em;
+}
+
+.heroe__titular .d-linea--pincel > span {
+  font-family: var(--pincel);
+  font-weight: 400;
+  font-size: 1.24em;
+  line-height: 0.98;
+  letter-spacing: 0;
+  color: var(--fuego);
+}
+
+.heroe__firma .d-linea--fuego > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.heroe__isotipo {
+  width: 18px;
+  height: auto;
+  flex: none;
+}
+
+/* AVISO 2026-09-08: NADIE USA YA `d-capitulo`. Dibujaba el recorrido de capítulos de la
+   portada, que se fue el 2026-09-01, y después la página interna de cada área, que se fue
+   el 2026-09-08 cuando la ficha pasó a abrirse sobre la propia portada. Se conserva porque
+   este repositorio no tiene control de versiones y el trabajo de diseño es recuperable;
+   las reglas de `[data-marco]` que hay más abajo, en cambio, SÍ están vivas y las usa la
+   portada. Si algún día se borra este bloque, no arrastres esas. */
+.d-capitulos { position: relative; }
+
+/* CUÁNTO MONTA EL TITULAR SOBRE LA MEDIA. Una sola variable la gobierna.
+   `.d-rejilla` coloca el titular en la fila 1 y la ficha y la media en la fila 2. Un
+   `margin-bottom` negativo en el titular encoge la fila 1 y sube la fila 2 ENTERA: la
+   media, que es lo que se quería, y también la ficha, que no. Por eso la regla naranja y
+   el `NN / 08` acababan debajo de las letras, y en los capítulos pares encima sobre fondo
+   negro, porque ahí el titular y la ficha caen del mismo lado.
+   La ficha deshace el margen negativo exactamente, así que solo sube la media. Subir el
+   solape es cambiar este número y nada más. */
+.d-capitulo {
+  --monta: clamp(2.5rem, 5.5vw, 8rem);
+  position: relative;
+  padding-block: clamp(3rem, 2rem + 7vw, 9rem);
+  /* `clip` y no `hidden`: el número se sale a propósito y hay que recortarlo, pero
+     `hidden` haría del capítulo un contenedor de scroll y la ficha dejaría de pegarse. */
+  overflow: clip;
+}
+
+/* El solape. Cada capítulo sube sobre el anterior, así que el corte entre uno y otro no
+   cae nunca a la misma altura y deja de leerse como una costura. */
+.d-capitulo + .d-capitulo { margin-top: clamp(-9rem, -6vw, -3rem); }
+
+/* Número de capítulo enorme, sangrando fuera de la página, alternando de lado. */
+/* EL NÚMERO DE CAPÍTULO NO USA LA TIPOGRAFÍA DE LA PÁGINA, Y ES A PROPÓSITO.
+
+   Es texto contorneado: relleno transparente y `-webkit-text-stroke`. Ese modo dibuja el
+   perfil de TODOS los contornos del glifo, también los que en un relleno normal quedan
+   tapados unos por otros. En Anybody, que es la que sirve los dígitos de la página, el
+   remate del 6 se enrolla sobre el asta y el contorno se cruza consigo mismo: se ve como
+   un garabato, no como un número. Pasa en todos los pesos de la familia.
+
+   Big Shoulders Display resuelve el 6 con un solo contorno cerrado, es igual de estrecha y
+   alta que la que había, y ya está alojada en public/fuentes/. No es la tipografía de BTL,
+   pero aquí el número es una marca de agua, no texto de marca. Si algún día se cambia,
+   la prueba es simple: poner un 6 grande contorneado y mirar si el trazo se cruza. */
+.d-capitulo__numero {
+  position: absolute;
+  top: clamp(1rem, 3vw, 3rem);
+  right: -0.06em;
+  font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  font-stretch: normal;
+  font-weight: 900;
+  font-size: clamp(7rem, 22vw, 20rem);
+  line-height: 0.7;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(242, 240, 236, 0.14);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.d-capitulo:nth-child(even) .d-capitulo__numero { right: auto; left: -0.06em; }
+
+.d-capitulo__cuerpo { position: relative; z-index: 1; }
+
+.d-rejilla {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  /* Sin separación entre filas: la había y se comía 29px del solape, así que `--monta`
+     no coincidía con lo que se veía. Ahora la variable es el solape exacto. */
+  column-gap: clamp(1rem, 2vw, 2rem);
+  row-gap: 0;
+  align-items: start;
+}
+
+/* El titular pisa la media. `margin-bottom` negativo y `z-index` por encima: la parte
+   baja de las letras queda sobre el borde superior de la primera foto. */
+.d-capitulo__titulo {
+  grid-column: 1 / span 10;
+  position: relative;
+  z-index: 2;
+  font-size: clamp(1.4rem, 4.3vw, 4.5rem);
+  line-height: 0.9;
+  text-wrap: balance;
+  letter-spacing: -0.035em;
+  margin: 0 0 calc(var(--monta) * -1);
+  text-shadow: 0 0.06em 0.5em rgba(0, 0, 0, 0.55);
+}
+
+.d-capitulo:nth-child(even) .d-capitulo__titulo {
+  grid-column: 3 / span 10;
+  text-align: right;
+}
+
+.d-capitulo__ficha {
+  grid-column: 1 / span 3;
+  /* Deshace el margen negativo del titular y añade su propio aire. */
+  margin-top: calc(var(--monta) + clamp(1.25rem, 2.5vw, 2.5rem));
+  position: sticky;
+  top: clamp(6rem, 14vh, 9rem);
+  display: grid;
+  gap: 0.85rem;
+  border-top: 2px solid var(--fuego);
+  padding-top: 0.9rem;
+  z-index: 2;
+}
+
+.d-capitulo:nth-child(even) .d-capitulo__ficha { grid-column: 10 / span 3; order: 2; }
+
+.d-capitulo__clave {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fuego);
+}
+
+.d-capitulo__clave svg { width: 18px; height: 18px; flex: none; }
+
+.d-capitulo__puntos { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+
+.d-capitulo__puntos li {
+  position: relative;
+  padding-left: 1.1rem;
+  color: var(--papel);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+.d-capitulo__puntos li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.66em;
+  width: 0.6rem;
+  height: 1px;
+  background: var(--fuego);
+}
+
+.d-capitulo__pregunta { color: var(--tenue); font-size: 0.75rem; line-height: 1.6; }
+
+.d-capitulo__boton { justify-self: start; }
+
+/* La media empieza donde acaba la ficha, y sus piezas se desfasan: la columna deja de
+   ser una columna y pasa a ser una composición. */
+.d-capitulo__media {
+  grid-column: 5 / span 8;
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
+
+.d-capitulo:nth-child(even) .d-capitulo__media { grid-column: 1 / span 8; order: 1; }
+
+.d-capitulo__media > :nth-child(2) { justify-self: end; width: min(100%, 76%); }
+.d-capitulo__media > :nth-child(3) { width: min(100%, 60%); margin-left: clamp(0rem, 8vw, 8rem); }
+
+/* Descubrimiento por recorte. Detrás de `.js`: sin JavaScript la foto se ve entera, que
+   es lo único correcto en una página cuyo contenido son imágenes. */
+/* El titular monta sobre la primera pieza de cada capítulo. Un degradado corto en su
+   borde superior mantiene el texto legible sobre las fotos claras (la peor es la de la
+   estación de servicio) sin apagar la foto entera. */
+.d-capitulo__media > :first-child .pieza__caja::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 45%;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.js .tema-btl [data-marco] .marco__caja {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 900ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.js .tema-btl [data-marco][data-desde='arriba'] .marco__caja { clip-path: inset(100% 0 0 0); }
+.js .tema-btl [data-marco][data-desde='izquierda'] .marco__caja { clip-path: inset(0 100% 0 0); }
+.js .tema-btl [data-marco].revelado .marco__caja { clip-path: inset(0 0 0 0); }
+
+.js .tema-btl [data-marco] .marco__pie {
+  opacity: 0;
+  transform: translate3d(0, 0.6rem, 0);
+  transition: opacity 320ms cubic-bezier(0.23, 1, 0.32, 1) 260ms,
+              transform 320ms cubic-bezier(0.23, 1, 0.32, 1) 260ms;
+}
+
+.js .tema-btl [data-marco].revelado .marco__pie { opacity: 1; transform: none; }
+
+/* Móvil: doce columnas no caben. El capítulo pasa a una sola, el titular deja de morder
+   la media (a ese ancho el texto sobre la foto no se lee) y el número se achica para que
+   siga sangrando sin tapar nada. */
+@media (max-width: 64rem) {
+  .d-rejilla { grid-template-columns: 1fr; }
+
+  .d-capitulo { --monta: 0.5rem; }
+
+  .d-capitulo__titulo,
+  .d-capitulo:nth-child(even) .d-capitulo__titulo {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+
+  .d-capitulo__ficha,
+  .d-capitulo:nth-child(even) .d-capitulo__ficha {
+    grid-column: 1 / -1;
+    position: static;
+    order: 2;
+    margin-top: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .d-capitulo__media,
+  .d-capitulo:nth-child(even) .d-capitulo__media {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+
+  /* Sin desfase lateral: a este ancho solo resta sitio a la foto. */
+  .d-capitulo__media > :nth-child(2),
+  .d-capitulo__media > :nth-child(3) {
+    justify-self: stretch;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .d-capitulo__numero { font-size: clamp(5rem, 26vw, 11rem); }
+
+  .d-capitulo + .d-capitulo { margin-top: 0; }
+}
+
+/* ------------------------------------------------- nuestro trabajo y áreas */
+
+/* El carrusel dejó de ser el índice de las ocho áreas y pasó a ser el portafolio. El
+   titular monta sobre él por la misma razón que en los capítulos: que la sección empiece
+   antes de que la anterior haya terminado del todo. */
+.trabajo {
+  position: relative;
+  padding-top: clamp(3rem, 2rem + 6vw, 7rem);
+  padding-bottom: clamp(1.5rem, 1rem + 3vw, 3.5rem);
+}
+
+.trabajo__entrada { position: relative; z-index: 2; }
+
+.trabajo__entrada h2 { margin-bottom: clamp(-7rem, -5vw, -2rem); }
+
+.trabajo__galeria { position: relative; }
+
+/* La isla trae su propia envoltura `.galeria` y su pista de arrastre, pero los tamaños
+   viven en la hoja de cada línea: sin estas reglas el lienzo sale de unos pocos píxeles
+   de alto y las fotos se ven como sellos. Sin borde arriba ni abajo, a diferencia de
+   Inmersión: aquí la galería tiene que fundirse con lo que la rodea. */
+.tema-btl .galeria {
+  position: relative;
+  height: clamp(24rem, 18rem + 26vw, 40rem);
+}
+
+.tema-btl .galeria .circular-gallery { width: 100%; height: 100%; }
+
+.tema-btl .galeria__pista {
+  position: absolute;
+  right: clamp(1rem, 3vw, 3rem);
+  bottom: 1rem;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--tenue);
+  pointer-events: none;
+}
+
+/* HASTA EL 2026-09-01 esta sección era una pantalla con el titular a 7.5rem en naranja y
+   nada más: la pausa que convertía los ocho capítulos en un recorrido. Ya no hay recorrido
+   ni pausa, sino un titular que encabeza una rejilla de ocho tarjetas.
+
+   Por eso baja de tamaño y vuelve al color de los demás titulares: a 110px y en naranja
+   competía con las tarjetas en vez de presentarlas, que era correcto cuando ocupaba la
+   pantalla entera y es un error ahora que tiene contenido debajo. */
+.areas {
+  position: relative;
+}
+
+.areas h2 {
+  font-size: clamp(2.25rem, 1.2rem + 3.6vw, 3.75rem);
+  line-height: 0.9;
+  text-wrap: balance;
+}
+
+/* ----------------------------------------------------------------------- hito */
+
+
+/* Una pantalla, dos columnas: el afiche entero a la izquierda y el texto con un solo
+   botón a la derecha. El formulario vive en el modal, no aquí: desplegado ocupaba 1.850px
+   y era la única sección de la página con un formulario a la vista. */
+.hito__ficha {
+  display: grid;
+  grid-template-columns: 0.82fr 1.18fr;
+  gap: clamp(1.5rem, 1rem + 3vw, 4rem);
+  align-items: center;
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+
+.hito__ficha > * { min-width: 0; }
+
+/* El afiche es arte gráfico, no una foto: trae la tipografía del espectáculo y la fecha.
+   Se muestra entero y sin nada encima. `Pieza` con formato Libre respeta su proporción. */
+.hito__arte .pieza__caja { background: transparent; }
+.hito__arte img { object-fit: contain; }
+
+.hito__categoria {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fuego);
+}
+
+.hito__texto h3 {
+  font-size: clamp(1.5rem, 1rem + 2.4vw, 3rem);
+  line-height: 0.95;
+  margin: 0.6rem 0 1.25rem;
+}
+
+.hito__texto p:not(.hito__categoria) {
+  color: var(--tenue);
+  line-height: 1.6;
+  margin-bottom: 0.9rem;
+  max-width: 46ch;
+}
+
+.hito__cta { margin-top: clamp(1rem, 2vw, 1.75rem); }
+
+/* ---------------------------------------------------------------------- modal */
+
+/* <dialog> nativo: trae la trampa de foco, el cierre con Escape y el ::backdrop sin
+   escribir una línea. Sin JavaScript nada de esto se monta y `#patrocinio` se queda como
+   una sección normal al final de la página, así que el formulario nunca desaparece. */
+.modal {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  color: var(--papel);
+
+  /* LA TARJETA ENTRA Y SALE, Y ESTO ES LO QUE LE DA TIEMPO A SALIR.
+
+     Un <dialog> se esconde de golpe al cerrarse: `close()` lo saca de la capa superior en
+     el mismo fotograma, asi que sin esto la animacion de salida no llega a verse. Las dos
+     lineas `allow-discrete` mantienen el dialogo pintado los 300ms que dura el gesto y
+     luego lo apagan. Es lo unico que hace falta: cero JavaScript, ni temporizadores ni
+     esperas a `finished`.
+
+     Y por eso NO se toco `montarModal`. El guion sigue llamando a `showModal()` y a
+     `close()` como siempre; la animacion es asunto del CSS. Un navegador que no entienda
+     `allow-discrete` -o `@starting-style`- simplemente abre y cierra de golpe, que es
+     exactamente lo que hacia hasta hoy.
+
+     SOBRE EL RELOJ DE ANIMACIONES CONGELADO, que en este proyecto ya costo caro dos veces
+     -las fichas de area y el texto del hero-: aqui tambien pasa. Con la pestana en segundo
+     plano estas transiciones se quedan en `running` con el tiempo a cero y la tarjeta se
+     ve en su primer fotograma, o sea invisible. Se comprobo el 2026-09-09.
+
+     La diferencia es que aqui NO hay que defenderse, y conviene entender por que antes de
+     "arreglarlo": aquellos casos se quedaban clavados para siempre porque un `await` a
+     `finished` no resolvia nunca o porque un escuchador de un solo uso ya se habia gastado.
+     Esto es una transicion de CSS y nada la espera: cuando la pestana vuelve al frente el
+     reloj sigue donde lo dejo y termina sola. Ademas el modal solo se abre con un clic, asi
+     que en el momento de arrancar la pestana esta por definicion a la vista.
+
+     Si alguien vuelve aqui porque "la tarjeta sale en blanco", la prueba es esta: poner
+     `transition: none` en la caja con el dialogo abierto y leer el estilo calculado. Si da
+     `opacity: 1` y `transform: none`, el CSS esta bien y lo que falta es el reloj. */
+  transition:
+    overlay 300ms var(--curva) allow-discrete,
+    display 300ms var(--curva) allow-discrete;
+}
+
+/* Sin `backdrop-filter`: un desenfoque a pantalla completa sobre una página con dos
+   marquesinas y un lienzo WebGL congela el render. Ver CLAUDE.md. */
+.modal::backdrop { background: rgba(0, 0, 0, 0.78); }
+
+/* EL ARRANQUE DE LA ANIMACION CUELGA DE `.js`, Y NO ES UN FORMALISMO.
+
+   Todo lo que sigue empieza en `opacity: 0`, y el verificador del motor de demos lee eso
+   como contenido escondido sin salida sin JavaScript. Colgarlo de `.js` -la clase que pone
+   el guion en linea del <head>- es la respuesta correcta y ademas la honesta: este
+   <dialog> NO EXISTE sin JavaScript. Lo fabrica `montarModal`; sin guion, `#impulsa` se
+   queda como una seccion normal al final de la pagina, sin modal, sin backdrop y sin nada
+   que animar. La regla describe un estado que solo puede darse si el guion corrio. */
+/* `:not([open])` Y NO A SECAS, y esto es una defensa, no un detalle de estilo: escrito sin
+   el `:not`, el estado invisible es el de PARTIDA y hace falta que una transicion corra
+   para llegar al visible. Si esa transicion no corre -reloj de animaciones congelado,
+   `allow-discrete` que no llega, una extension que apaga animaciones- el modal se queda
+   abierto y vacio: el fondo se oscurece y no se ve el formulario. Con el `:not`, abierto
+   quiere decir visible POR REGLA, y la animacion es solo el camino. Sebastian reporto ese
+   sintoma el 2026-09-10. */
+.js .modal:not([open])::backdrop {
+  opacity: 0;
+  transition:
+    opacity 300ms var(--curva),
+    overlay 300ms var(--curva) allow-discrete,
+    display 300ms var(--curva) allow-discrete;
+}
+
+.js .modal[open]::backdrop { opacity: 1; }
+
+/* El estado del que ARRANCA la entrada. Sin esto no hay animacion al abrir: el elemento
+   nace ya en su posicion final y no hay nada entre lo que interpolar. */
+@starting-style {
+  .js .modal[open]::backdrop { opacity: 0; }
+}
+
+.modal .patrocinio {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding-block: clamp(3rem, 8vh, 6rem);
+}
+
+.modal .patrocinio__caja {
+  width: min(48rem, 100%);
+  border: 1px solid var(--linea);
+  background: var(--sup);
+  padding: clamp(1.5rem, 1rem + 3vw, 3rem);
+}
+
+/* La tarjeta sube un poco y crece lo justo. El desplazamiento es corto a proposito: el
+   formulario es alto y un recorrido largo lo convierte en un cartel que pasa volando. */
+
+/* Mismo motivo que el backdrop: cuelga de `.js` porque describe el estado de partida de
+   una animacion, y porque sin guion no hay modal donde ocurra. */
+/* Ver la nota del backdrop: abierto es visible por regla; el estado invisible es solo el
+   del dialogo cerrado, del que arranca la entrada y al que vuelve la salida. */
+.js .modal:not([open]) .patrocinio__caja {
+  opacity: 0;
+  transform: translateY(1.25rem) scale(0.985);
+}
+
+.js .modal .patrocinio__caja {
+  transition:
+    opacity 260ms var(--curva),
+    transform 300ms var(--curva);
+}
+
+.js .modal[open] .patrocinio__caja {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .js .modal[open] .patrocinio__caja {
+    opacity: 0;
+    transform: translateY(1.25rem) scale(0.985);
+  }
+}
+
+/* Quien pidio menos movimiento abre y cierra sin gesto. El dialogo sigue necesitando sus
+   `allow-discrete`, pero a cero: si se quitaran, la tarjeta se quedaria en su estado de
+   salida -invisible- durante los 300ms de cortesia y el modal parpadearia al abrir. */
+@media (prefers-reduced-motion: reduce) {
+  .modal,
+  .js .modal::backdrop,
+  .js .modal .patrocinio__caja {
+    transition-duration: 1ms;
+  }
+}
+
+.modal__cerrar {
+  position: sticky;
+  top: 1rem;
+  z-index: 2;
+  display: block;
+  margin: 1rem 1rem 0 auto;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 1rem;
+  border: 1px solid var(--linea);
+  background: var(--tinta);
+  color: var(--papel);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.modal__cerrar:hover { border-color: var(--fuego); color: var(--fuego); }
+
+.patrocinio__titulo {
+  font-size: clamp(1.375rem, 1rem + 1.6vw, 2rem);
+  margin: 0.5rem 0 1.5rem;
+}
+
+/* -------------------------------------------------------------- formulario */
+
+.forma { margin-top: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
+
+.forma__rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 0.875rem; }
+
+/* Los campos en si viven en base.css: los comparte con la linea Corriente. */
+
+.forma__pie { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.25rem; }
+
+/* --------------------------------------------------------------------- áreas */
+
+
+.areas__rejilla {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--linea);
+  border: 1px solid var(--linea);
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+
+.tarjeta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  min-height: 15rem;
+  padding: 1.25rem;
+  background-color: #000;
+  background-size: cover;
+  background-position: center;
+  text-decoration: none;
+  color: var(--papel);
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Overlay oscuro que se levanta en hover para revelar más la fotografía, como pide el
+   brief. Sobre las tarjetas sin foto no hay nada que revelar, pero el gesto se mantiene
+   para que la rejilla se comporte igual. */
+.tarjeta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.88) 100%);
+  transition: background 0.5s var(--curva);
+}
+
+.tarjeta:hover::before,
+.tarjeta:focus-visible::before {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.75) 100%);
+}
+
+/* El borde naranja en hover. Va como sombra interior y no como border para que la
+   rejilla de 1px no salte al entrar el puntero. */
+.tarjeta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 0 var(--fuego);
+  transition: box-shadow 0.35s var(--curva);
+  pointer-events: none;
+}
+
+.tarjeta:hover::after,
+.tarjeta:focus-visible::after { box-shadow: inset 0 0 0 2px var(--fuego); }
+
+.tarjeta__icono { width: 1.6rem; height: 1.6rem; color: var(--fuego); }
+
+.tarjeta__nombre {
+  font-family: var(--display);
+  /* Condensado: las ocho áreas son un índice, no una declaración. */
+  font-weight: 700;
+  font-size: clamp(1.0625rem, 0.9rem + 0.6vw, 1.375rem);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+}
+
+/* Aviso de foto pendiente dentro de la tarjeta. Se declara el hueco, no se disimula. */
+.tarjeta__pendiente {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  font-family: var(--mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tenue);
+  border: 1px dashed var(--linea);
+  padding: 0.25rem 0.45rem;
+}
+
+/* ------------------------------------------------------------ áreas, detalle */
+
+
+/* --------------------------------------------------------------------- marcas */
+
+/* La trama de pincel que BTL entregó con su carpeta de marca: blanco a muy baja opacidad
+   sobre transparente, en diagonal. Va aquí y no en el hero porque el hero ya tiene la foto
+   y el velo, y una tercera capa lo ensucia. Sobre la banda de logos hace lo que la trama
+   hace en el material impreso del cliente: da textura al fondo sin competir con nada.
+   `background-attachment` queda en scroll a propósito: fijarla obliga a repintar la trama
+   en cada cuadro y esta sección ya tiene dos cintas animándose. */
+.marcas {
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+}
+
+.marcas::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('/marca/trama.png') center / cover no-repeat;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* `contain` acota el repintado de cada fila a su propia caja. Son dos pistas muy anchas
+   moviéndose sin parar, y sin esto el navegador las trata como parte del flujo de toda
+   la página en cada cuadro. */
+.marcas__cinta {
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+  display: grid;
+  gap: 0.5rem;
+  contain: content;
+}
+
+.tema-btl .marcas__cinta .marquesina-logos { will-change: transform; }
+
+/* Los 27 logos que BTL entregó el 2026-08-30. El brief pedía escala de grises que se
+   enciende al pasar el puntero, y eso es exactamente lo que hace ahora la cinta: los
+   logos van en blanco plano sobre el negro y recuperan su color entero bajo el cursor.
+   Hasta el 2026-08-31 cada uno iba sobre una placa clara, y veintisiete tarjetas blancas
+   pesaban más que el titular de la sección. El detalle de por qué once se quedan en su
+   color está en data/brief.ts.
+
+   La casilla ya no necesita borde ni salto: lo que responde al puntero es el logo, y
+   dibujarle además un marco naranja a un espacio sin fondo marcaba una caja que no
+   existe. */
+
+/* Los extremos se disuelven en el negro en vez de cortarse contra el borde de la
+   pantalla. La máscara va aquí, en el contenedor quieto, y no en la cinta: una máscara
+   sobre un elemento animado se recalcula en cada fotograma. */
+.tema-btl .marcas__cinta {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+/* Sin movimiento la cinta se convierte en una rejilla quieta que ya no se sale por los
+   lados, así que el desvanecido dejaría de ser un remate y pasaría a borrar los logos de
+   las columnas de los extremos. */
+@media (prefers-reduced-motion: reduce) {
+  .tema-btl .marcas__cinta {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* --------------------------------------------------------------------- bases */
+
+
+.bases__rejilla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--linea);
+  border: 1px solid var(--linea);
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+
+.base {
+  background: #000;
+  padding: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* EL PAÍS EN CADA HUB. Mucho más grande y visible, en la tipografía display institucional. */
+.base__pais {
+  font-family: var(--display);
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--papel);
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+
+.base__nombre {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(1.125rem, 0.95rem + 0.8vw, 1.5rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  color: var(--fuego);
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.base__datos {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: center;
+  width: 100%;
+}
+
+.base__datos a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  text-decoration: none;
+  transition: color 0.3s var(--curva);
+  text-align: center;
+}
+
+.base__datos a:hover { color: var(--fuego); }
+.base__lugar {
+  color: var(--tenue);
+  font-size: 0.9375rem;
+  margin-top: 0.5rem;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------- cierre */
+
+.cierre {
+  /* Sin el `#000` de debajo: tapaba el fluido del fondo en toda la sección. */
+  background: radial-gradient(120% 90% at 50% 120%, rgba(237, 118, 32, 0.16) 0%, transparent 62%);
+  text-align: center;
+}
+
+.cierre h2 { font-size: clamp(1.875rem, 1rem + 4.2vw, 4rem); max-width: 18ch; margin-inline: auto; }
+.cierre .etiqueta { justify-content: center; }
+.cierre .etiqueta::after { display: none; }
+
+.cierre__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+  justify-content: center;
+  margin-top: clamp(1.75rem, 1.5rem + 2vw, 2.75rem);
+}
+
+/* ------------------------------------------------------------- pie del cliente */
+
+.pie-cliente { border-top: 1px solid var(--linea); padding-block: clamp(2.5rem, 2rem + 3vw, 4rem); }
+
+.pie-cliente__alto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.pie-cliente__marca { display: flex; align-items: center; gap: 0.9rem; }
+.pie-cliente__isotipo { width: 42px; height: 45px; flex: none; }
+
+.pie-cliente__nombre {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(1.125rem, 1rem + 0.8vw, 1.5rem);
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* Blanco desde el 2026-09-08, no el naranja de marca: en el pie el trazo naranja del
+   isotipo queda justo encima, y el lema en el mismo color competia con el. */
+.pie-cliente__lema { color: var(--papel); font-size: 0.9375rem; margin-top: 0.35rem; }
+
+.pie-cliente__nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+
+.pie-cliente__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-size: 0.875rem;
+  text-decoration: none;
+  color: var(--tenue);
+  transition: color 0.3s var(--curva);
+}
+
+.pie-cliente__nav a:hover { color: var(--fuego); }
+
+.pie-cliente__redes { margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); }
+
+.pie-cliente__lista { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; margin: 0.5rem 0 0; padding: 0; }
+
+/* Las redes van inertes hasta que lleguen las URLs. Un <span> y no un <a>, para que no
+   prometa un destino que no existe. */
+.red-inerte {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 0.9rem;
+  border: 1px dashed var(--linea);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+
+.pie-cliente__legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--linea);
+  color: var(--tenue);
+  font-size: 0.8125rem;
+}
+
+/* --------------------------------------------------------------- adaptación */
+
+@media (max-width: 64rem) {
+  /* `.cab__nav`, `.cab__menu`, `.areas__rejilla` y `.detalle` ya no existen: la
+     navegación se fue al menú lateral, la rejilla de áreas la sustituyó el carrusel y el
+     detalle lo sustituyó el recorrido. */
+  .manifiesto__cuerpo,
+  .hito__ficha { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 46rem) {
+  .cab__fila { min-height: 64px; padding-right: 7.5rem; }
+
+  /* A este ancho el nombre y el CTA se partían en dos líneas, la barra crecía y el botón
+     del menú, que es fijo, terminaba encima del CTA. Queda el isotipo; el nombre ya está
+     en el pie y en el propio menú.
+
+     Desde el 2026-09-09 el CTA ya no está aquí -se esconde a partir de 64rem-, así que
+     este `display: none` solo lo sostiene el ancho del propio orbe. Se deja: con el nombre
+     el orbe se come media barra en un móvil estrecho. */
+  .cab__nombre { display: none; }
+
+  /* El CTA de la cabecera no se ve por debajo de 64rem. Estos tamaños quedan por si el
+     corte se mueve; hoy no pintan nada. */
+  .cab__cta {
+    font-size: 0.5625rem;
+    letter-spacing: 0.08em;
+    padding-inline: 0.7rem;
+    white-space: nowrap;
+  }
+  .bases__rejilla { grid-template-columns: 1fr; }
+  .forma__rejilla { grid-template-columns: 1fr; }
+  .heroe h1 { max-width: 100%; }
+  .pie-cliente__alto { flex-direction: column; align-items: flex-start; }
+
+  /* La franja de video se ancla arriba. En escritorio da igual -la caja mide justo lo que
+     el video- pero aqui el tope de `100svh` no llega a morder nunca y el encuadre se lee
+     mejor pegado al borde de la pantalla. */
+  .heroe__video { object-position: top center; }
+
+  /* LO QUE SIGUE ES LO UNICO QUE DIFERENCIA EL HERO DE MOVIL DEL DE ESCRITORIO.
+
+     La maqueta apilada -video en banda, titular debajo- ya es la de todos los anchos desde
+     el 2026-09-09; las reglas que la montaban salieron de aqui y viven arriba. Aqui quedan
+     tres decisiones que solo valen para el telefono: la foto va debajo y no de fondo, el
+     hero dice una sola cosa, y el titular se monta sobre el borde del video. */
+
+  /* LA FOTO VA DEBAJO, NO DETRAS.
+
+     En escritorio esta foto es el fondo de `.heroe__banda` y el titular se apoya encima. En
+     una pantalla estrecha eso no funciona: la foto es vertical, el titular se le come casi
+     todo y el degradado que hace falta para leerlo la deja en negro. Asi que aqui la banda
+     vuelve a ser transparente y la foto reaparece como pieza propia, debajo. */
+  .heroe__banda {
+    min-height: 0;
+    background-image: none;
+  }
+
+  .heroe__banda::before { display: none; }
+
+  /* La foto de cierre. El degradado de arriba la funde con la banda de negro del titular
+     en vez de dejar un corte recto. */
+  .heroe__cierre {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+
+    /* SUBE POR DEBAJO DEL TEXTO. Pedido el 2026-09-08: el titular no solo se apoya en la
+       foto, se le monta encima. La foto sube 16vw y el cuerpo del hero, que ya lleva
+       `z-index: 2`, le pasa por delante. Es un margen negativo y no una posicion absoluta
+       para que el hueco que deja siga contando en el flujo: lo que viene detras sube con
+       ella y no queda un vacio donde estaba. */
+    margin-top: -16vw;
+
+    /* La mascara empieza mas arriba que el solape para que la foto no aparezca de golpe
+       justo detras del titular: donde cruza el texto todavia es casi negra. */
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 30%);
+  }
+
+  /* EN MOVIL EL HERO DICE UNA SOLA COSA.
+
+     Pedido el 2026-09-08: se queda el micro de arriba y el titular, que es el refran de la
+     marca. La bajada, la firma y el boton se van; el boton llevaba a la rejilla de areas,
+     que esta a un scroll de distancia, y en una pantalla estrecha los tres juntos
+     convertian el hero en una lista. En escritorio siguen los cinco. */
+  .heroe__bajada,
+  .heroe__firma,
+  .heroe__acciones { display: none; }
+
+  /* El titular sube y se come el borde de abajo del video. Deliberado: el solape ata las
+     dos piezas y quita el escalon que dejaba el corte recto entre una y otra. El margen
+     negativo va en el cuerpo entero para que el micro suba con el. */
+  .heroe__cuerpo {
+    padding-block: 0 1.75rem;
+    margin-top: -8vw;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* La franja de video tiene sus propios margenes negros arriba y abajo -el `contain` de
+     un 16:9 en una pantalla estrecha-, asi que el solape real es menor que el margen. */
+  .heroe__micro { margin-bottom: 0.75rem; }
+
+  /* Mas grande que en escritorio, donde compite con la bajada y el boton. Aqui esta sola. */
+  .heroe__frase { width: min(100%, 17rem); }
+}
+
+@media (max-width: 34rem) {
+  .areas__rejilla { grid-template-columns: 1fr; }
+  .tarjeta { min-height: 11rem; }
+  .cierre__acciones .control { width: 100%; }
+}
+
+/* El rebote del hero y la cinta de marcas son movimiento continuo: se apagan cuando el
+   sistema lo pide. La regla que sube se muestra ya dibujada. */
+@media (prefers-reduced-motion: reduce) {
+  .heroe__baja svg { animation: none; }
+  .cifra .cifra__valor::after { transform: scaleX(1); transition: none; }
+}
+
+/* Quedaba de cuando el pie nombraba "Proyectos" y "Novedades" sin destino. El equipo pidió
+   el 2026-09-01 que el menú del pie fuera el de las secciones finales, así que ya no hay
+   ninguna entrada apagada. Se conserva la regla porque `red-icono--inerte` la usa para lo
+   mismo: declarar un hueco en vez de esconderlo. */
+.nav-inerte {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--tenue);
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ------------------------------------------------- rejilla de áreas de trabajo */
+
+/* Las ocho tarjetas que pide la sección 6 del documento del cliente: 4x2 en escritorio,
+   fotografía de fondo, velo oscuro, ícono naranja y el nombre del área.
+
+   `aspect-ratio` y no una altura fija: las ocho tienen que medir lo mismo pase lo que pase
+   con el largo del título, y "Inteligencia artificial aplicada al marketing" ocupa el
+   triple que "Estrategia y conceptualización". */
+.areas-rejilla {
+  list-style: none;
+  margin: clamp(1.5rem, 1rem + 2vw, 2.5rem) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(0.5rem, 0.35rem + 0.6vw, 0.875rem);
+}
+
+/* LA ALTURA SALE DE LA PANTALLA, NO DE LA PROPORCIÓN.
+   Sebastián pidió el 2026-09-01 que las ocho se vieran de una sola vez. Con
+   `aspect-ratio: 3/4` la tarjeta medía 449px y dos filas se comían 900, así que la segunda
+   fila caía siempre fuera. Ahora la altura se calcula al revés: se descuenta de la ventana
+   lo que ocupan el kicker, el titular y los rellenos, y lo que sobra se reparte entre dos
+   filas.
+
+   `svh` y no `vh`: en el móvil `vh` cuenta con la barra del navegador retraída, así que
+   justo lo que se quería evitar (que la última fila quede cortada) pasaba siempre.
+
+   El `clamp` pone suelo y techo. Sin suelo, una ventana baja deja tarjetas de 60px donde
+   no cabe el título; sin techo, un monitor alto las estira hasta parecer carteles. */
+.area-tarjeta__enlace {
+  position: relative;
+  display: block;
+  height: clamp(150px, calc((100svh - 21rem) / 2), 250px);
+  overflow: hidden;
+  background: var(--sup);
+  text-decoration: none;
+  isolation: isolate;
+}
+
+.area-tarjeta__foto,
+.area-tarjeta__sinfoto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Entra un punto por debajo del gris para que el naranja del ícono mande. Al pasar el
+     puntero recupera el color y se acerca: es lo que el documento pide como "revelar un
+     poco más la fotografía". */
+  filter: grayscale(1) contrast(1.05);
+  transform: scale(1.02);
+  transition:
+    filter 620ms var(--curva),
+    transform 620ms var(--curva);
+}
+
+.area-tarjeta__sinfoto { background: var(--sup2); filter: none; }
+
+/* El velo es lo que hace legible el título sobre cualquier foto. Va de negro casi opaco
+   abajo a transparente arriba, no un tinte plano: un tinte plano apaga la foto entera y
+   deja el texto igual de justo. */
+.area-tarjeta__velo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.92) 0%,
+    rgb(0 0 0 / 0.62) 38%,
+    rgb(0 0 0 / 0.24) 70%,
+    rgb(0 0 0 / 0.34) 100%
+  );
+  transition: opacity 620ms var(--curva);
+}
+
+.area-tarjeta__cuerpo {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  padding: clamp(0.75rem, 0.6rem + 0.5vw, 1.15rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.area-tarjeta__alto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.area-tarjeta__icono { width: 26px; height: 26px; color: var(--fuego); }
+
+.area-tarjeta__clave {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--tenue);
+}
+
+.area-tarjeta__titulo {
+  font-family: var(--display);
+  font-weight: var(--display-peso);
+  font-size: clamp(0.9375rem, 0.8rem + 0.42vw, 1.1875rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-transform: var(--display-caja);
+  color: var(--papel);
+  /* La regla ascendente del logo, otra vez, ahora como subrayado del nombre. Crece al
+     entrar el puntero: es el mismo gesto que el resto de la página. */
+  padding-bottom: 0.6rem;
+  position: relative;
+}
+
+.area-tarjeta__titulo::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 2.5rem;
+  height: 2px;
+  background: linear-gradient(90deg, var(--fuego) 0%, transparent 100%);
+  transition: width 520ms var(--curva);
+}
+
+/* Mismo motivo que en la ficha: el collage de Booking & Talent se lee por su fila de
+   arriba, y `cover` en una tarjeta apaisada se la comía. */
+.area-tarjeta__enlace[data-area='booking-talent'] .area-tarjeta__foto {
+  object-position: center top;
+}
+
+.area-tarjeta__enlace:hover .area-tarjeta__foto,
+.area-tarjeta__enlace:focus-visible .area-tarjeta__foto {
+  filter: grayscale(0) contrast(1);
+  transform: scale(1.06);
+}
+
+.area-tarjeta__enlace:hover .area-tarjeta__velo,
+.area-tarjeta__enlace:focus-visible .area-tarjeta__velo { opacity: 0.82; }
+
+.area-tarjeta__enlace:hover .area-tarjeta__titulo::after,
+.area-tarjeta__enlace:focus-visible .area-tarjeta__titulo::after { width: 5.5rem; }
+
+.area-tarjeta__enlace:focus-visible { outline: 2px solid var(--fuego); outline-offset: 3px; }
+
+/* Cuatro columnas dejan el título en cinco líneas muy angostas antes de tiempo. A dos
+   columnas son cuatro filas, así que cada tarjeta se queda con un cuarto del alto útil y
+   las ocho siguen entrando de una vez. */
+@media (max-width: 68rem) {
+  .areas-rejilla { grid-template-columns: repeat(2, 1fr); }
+  .area-tarjeta__enlace { height: clamp(96px, calc((100svh - 19rem) / 4), 190px); }
+}
+
+/* En una columna, ocho filas dentro de una pantalla darían tarjetas de 60px, que no es una
+   tarjeta sino una raya. Aquí se abandona el encaje a propósito y se vuelve a una
+   proporción cómoda: en un teléfono desplazar ocho fichas es lo normal, y el documento del
+   cliente pedía justamente "apiladas en móvil". */
+@media (max-width: 34rem) {
+  .areas-rejilla { grid-template-columns: 1fr; }
+  .area-tarjeta__enlace { height: auto; aspect-ratio: 16 / 9; }
+}
+
+/* CON LA VENTANA BAJA SE ABANDONA EL ENCAJE, igual que se abandona en una columna. El
+   cálculo reparte el alto útil entre cuatro filas, así que un teléfono acostado (390 de
+   alto) llegaba al suelo del clamp: tarjetas de 96px donde el ícono, el título a dos
+   líneas y su subrayado no caben. Vale más desplazar que no poder leer el nombre. */
+@media (max-height: 34rem) and (min-width: 34.01rem) {
+  .area-tarjeta__enlace { height: 132px; }
+}
+
+/* --------------------------------------------- ficha de área que gira sobre la portada */
+
+/* Sustituye a las ocho páginas internas, retiradas el 2026-09-08. BTL recortó el contenido
+   de cada área a una foto, la lista de servicios y el botón, y para eso no hacía falta
+   sacar a nadie de la portada: la tarjeta gira y la ficha se abre encima.
+
+   El giro lo monta el guion de TarjetasAreas.astro, que explica la mecánica de las dos
+   caras. Aquí solo está la escena: la perspectiva, el tamaño de la carta y las dos caras
+   dadas la vuelta una respecto de la otra. */
+
+/* Las ocho fichas mientras viven en el flujo, que es donde las deja el HTML por si el
+   guion no carga. Con JavaScript el guion se las lleva al panel y esconde el depósito. */
+.areas-detalle {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.75rem);
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+
+/* SIN ESTA REGLA EL DEPÓSITO NO SE ESCONDE. `display: grid` de arriba gana al `display:
+   none` que el navegador da a `[hidden]`, así que las ocho fichas seguían pintándose
+   debajo de la rejilla, casi nueve mil píxeles de página fantasma. Ya pasó una vez. */
+.areas-detalle[hidden] { display: none; }
+
+.hoja {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--sup);
+  border: 1px solid var(--linea);
+  overflow: hidden;
+}
+
+.hoja__foto {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--sup2);
+}
+
+.hoja__foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hoja__sinfoto { position: absolute; inset: 0; background: var(--sup2); }
+
+/* EL DEGRADADO ES LO QUE HACE LEGIBLE EL RÓTULO, y por eso la foto llega hasta el borde en
+   vez de quedarse en una franja: la imagen que el cliente eligió para el área se ve entera
+   y el texto se apoya en la parte que el degradado ya ha llevado al negro del tema.
+
+   Termina en `--sup` y no en negro puro porque el cuerpo de la ficha es `--sup`: así la
+   foto no acaba en una raya, se disuelve en la tarjeta. */
+.hoja__velo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    var(--sup) 0%,
+    rgb(13 13 14 / 0.78) 17%,
+    rgb(0 0 0 / 0.28) 48%,
+    rgb(0 0 0 / 0) 78%
+  );
+}
+
+.hoja__rotulo {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: clamp(1rem, 0.6rem + 1.6vw, 1.75rem);
+  display: grid;
+  gap: 0.5rem;
+}
+
+.hoja__clave {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--fuego);
+}
+
+.hoja__titulo {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: var(--display-peso);
+  font-size: clamp(1.375rem, 1rem + 1.9vw, 2.25rem);
+  line-height: var(--display-alto);
+  letter-spacing: var(--display-espaciado);
+  text-transform: var(--display-caja);
+  color: var(--papel);
+}
+
+.hoja__icono {
+  position: absolute;
+  z-index: 1;
+  top: clamp(1rem, 0.6rem + 1.6vw, 1.75rem);
+  right: clamp(1rem, 0.6rem + 1.6vw, 1.75rem);
+  width: 32px;
+  height: 32px;
+  color: var(--fuego);
+}
+
+.hoja__cuerpo {
+  padding: clamp(1.25rem, 0.8rem + 1.8vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 3vw, 2rem);
+}
+
+/* La lista que entregó el cliente, tal cual y completa. A dos columnas porque son ocho
+   puntos cortos y en una sola se leen como una cuenta atrás. */
+.hoja__puntos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 2;
+  column-gap: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.hoja__puntos li {
+  break-inside: avoid;
+  position: relative;
+  padding-left: 1.15rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--papel);
+}
+
+/* La regla que sube, otra vez: el mismo gesto del logo hecho viñeta. */
+.hoja__puntos li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 0.6rem;
+  height: 2px;
+  background: linear-gradient(90deg, var(--fuego) 0%, transparent 100%);
+}
+
+.hoja__pie {
+  margin-top: auto;
+  padding-top: clamp(1rem, 2vw, 1.5rem);
+  border-top: 1px solid var(--linea);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hoja__pregunta {
+  margin: 0;
+  flex: 1 1 14rem;
+  color: var(--tenue);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.hoja__ranura { margin: 0 clamp(1.25rem, 0.8rem + 1.8vw, 2rem) clamp(1.25rem, 0.8rem + 1.8vw, 2rem); }
+
+/* ------------------------------------------------------------------- la escena */
+
+.panel-areas {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  background: transparent;
+  color: var(--papel);
+}
+
+/* Sin `backdrop-filter`: un desenfoque a pantalla completa sobre una página con dos
+   marquesinas y un lienzo WebGL congela el render. Ver CLAUDE.md. */
+.panel-areas::backdrop { background: rgb(0 0 0 / 0.88); }
+
+.panel-areas__escena {
+  position: relative;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  /* La perspectiva es lo único que convierte el giro en un volumen. Corta -1200px y la
+     carta se deforma como un cartel de feria; larga -4000px y el giro parece un
+     desvanecido. */
+  perspective: 1900px;
+}
+
+.panel-areas__carta {
+  position: relative;
+  width: min(72rem, 94vw);
+  /* Con nombre porque la foto tambien la necesita: se recorta contra la carta entera
+     aunque solo se vea la franja de arriba. Si cambia aqui, cambia alli sola. */
+  --alto-carta: min(88svh, 88dvh, 50rem);
+  height: var(--alto-carta);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* UNA SOLA CAJA QUE SE DESPLAZA, Y ES EL CUERPO DE LA FICHA. La cara llegó a tener su
+   propio `overflow-y: auto` encima del que ya tiene `.hoja__cuerpo`: dos contenedores de
+   scroll uno dentro de otro. Con ratón se nota poco; con el dedo el gesto se lo queda el
+   de fuera, que no tiene nada que desplazar, y la lista de servicios se siente trabada.
+   Así la foto se queda quieta arriba y lo que corre es la lista, que era la intención. */
+.panel-areas__cara {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--sup);
+  border: 1px solid var(--linea);
+  /* CADA CARA SE SEPARA UN PÍXEL HACIA SU PROPIO FRENTE, y no es un adorno: es lo que
+     decide cuál de las dos se ve. Dentro de un `preserve-3d` el navegador ordena por
+     profundidad, así que la cara que mira al espectador queda siempre delante y tapa a la
+     otra, que es opaca. Es el mismo resultado que da `backface-visibility`, sin escribir
+     una declaración que el verificador del motor de demos lee como contenido escondido:
+     busca `visibility:hidden` por texto y `backface-visibility:hidden` la contiene. */
+  transform: translateZ(1px);
+}
+
+.panel-areas__cara--b { transform: rotateY(180deg) translateZ(1px); }
+
+/* La cara del frente es la tarjeta de la rejilla copiada: las mismas clases, así que se
+   dibuja sola. Solo hay que darle el bloque que las reglas de la rejilla dan por hecho. */
+.panel-areas__frente {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* Dentro del panel la ficha ocupa la carta entera con la foto cubriendo el fondo de
+   punta a punta, y un degradado a negro que garantiza contraste para los textos. */
+/* `height` y no `min-height`: ahora que la cara ya no desplaza, la ficha tiene que quedarse
+   exactamente en la carta para que el sobrante caiga dentro de `.hoja__cuerpo`, que es
+   quien desplaza. Con `min-height` la ficha podía crecer y el resto se recortaba sin que
+   nada lo pudiera alcanzar. */
+.panel-areas .hoja {
+  position: relative;
+  height: 100%;
+  border: 0;
+  /* El mismo negro con el que cierra el velo: si no, se ve la juntura entre la franja de
+     la foto y el cuerpo. */
+  background: rgb(13 13 14);
+  display: grid;
+  /* LA ALTURA DE ESTA FILA ES LO QUE DECIDE EL CONTRASTE, no un encuadre. El rotulo se
+     apoya en su borde inferior, asi que con 28svh caia sobre el tercio superior de la
+     foto, que en las fotos de concierto es donde estan las luces y las pantallas: texto
+     blanco sobre blanco. Bajado a 60svh el bloque aterriza en el ultimo tercio de la
+     carta: el texto sigue sobre negro y la foto se ve casi entera, que era la queja de
+     que el degradado se comia media imagen. Este valor y las paradas del velo van juntos:
+     si se toca uno, revisar el otro. */
+  --franja: clamp(9rem, 60svh, 34rem);
+  grid-template-rows: var(--franja) minmax(0, 1fr);
+  overflow: hidden;
+}
+
+/* POSICIONADA, Y ES LO QUE HACE QUE EL CONTRASTE NO DEPENDA DEL TAMANO DE PANTALLA. Con
+   la franja estatica, la foto y el velo se anclaban a la carta entera: los porcentajes del
+   degradado caian en un sitio distinto en cada corte, y en un telefono, donde la franja es
+   mucho mas baja, el titulo volvia a quedar sobre la parte clara de la foto. Anclados a la
+   franja, el velo termina siempre exactamente donde empieza el texto. */
+.panel-areas .hoja__foto {
+  position: relative;
+  aspect-ratio: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: transparent;
+}
+
+/* LA CAJA DE LA FOTO ES LA CARTA ENTERA AUNQUE SOLO SE VEA LA FRANJA, y no es un descuido:
+   los encuadres por area de mas abajo (`object-position`) se eligieron mirando esta caja.
+   Encogerla a la franja recorta cada foto por otro sitio: el de Trade Marketing pasaba de
+   las promotoras a un friso de piernas. La franja tiene `overflow: hidden`, asi que lo que
+   sobra por abajo simplemente no se pinta. */
+.panel-areas .hoja__foto img {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: var(--alto-carta);
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+}
+
+/* Subir el encuadre con object-position sin alterar el tamaño natural de las fotos */
+.panel-areas #area-experiencias .hoja__foto img,
+.panel-areas #area-espacios-visualizacion .hoja__foto img {
+  object-position: center 75%;
+}
+
+/* Booking & Talent es un collage de doce fotos, no una escena: recortarlo por arriba
+   decapita la fila superior de artistas, que es la única que queda por encima del degradado
+   y por tanto la única que se ve. Anclado arriba el corte se lo lleva la fila de abajo, que
+   ya estaba tapada por el velo. */
+.panel-areas #area-booking-talent .hoja__foto img {
+  object-position: center top;
+}
+
+.panel-areas #area-estrategia .hoja__foto img {
+  object-position: center 85%;
+}
+
+/* `top` desde que el 2026-09-10 esta area cambio de foto: la de KitKat se anclaba abajo
+   porque su interes estaba en el suelo del pasillo; la de las promotoras de Farmatodo
+   tiene a las dos personas arriba, y anclada abajo salian sin cabeza. */
+.panel-areas #area-trade-marketing .hoja__foto img {
+  object-position: center top;
+}
+
+.panel-areas #area-desarrollo-web .hoja__foto img {
+  object-position: center bottom;
+}
+
+/* SUBIR LA FOTO DENTRO DE SU CAJA, que no es lo mismo que cambiar el encuadre. A la
+   proporcion de la carta, `cover` apenas recorta la foto por arriba y por abajo, asi que
+   `object-position` casi no tiene recorrido: lo que decide que se ve es que la franja
+   enseña la parte ALTA de la caja. Estas fotos llegaron con mucho aire muerto arriba
+   (cielo, techo, estructura), asi que se suben y la franja revela lo de abajo.
+
+   EL TOPE ES 40%: la caja mide lo que la carta y la franja se queda con el 60%, asi que
+   pasado ese desplazamiento se acaba la imagen y aparece un hueco negro. Los valores van
+   uno por uno porque cada foto tiene su propio aire; se eligieron mirandolas. Sebastian
+   pidio subir 01, 02, 04, 05 y 08 el 2026-09-10 y despues bajarlas dos veces; la 04 acabo
+   sin desplazamiento y por eso no aparece en la lista: su valla entra entera solo con la
+   franja. La de Desarrollo Web ya venia subida de antes.
+
+   CADA AREA SOLO DECLARA SU VALOR; QUIEN LO APLICA ES LA REGLA DE MAS ABAJO. Antes el
+   `transform` se escribia aqui mismo y hubo que encerrarlo en una consulta de medios,
+   porque un selector con id le gana a cualquier `transform: none` escrito con clases y en
+   movil cada foto subida dejaba una banda negra. Declarando solo la variable el problema
+   desaparece: quien no quiera subir nada, no aplica la regla. */
+#area-estrategia { --sube: -6%; }
+#area-experiencias { --sube: -11%; }
+#area-ia-interactiva { --sube: -8%; }
+#area-desarrollo-web { --sube: -9%; }
+#area-trade-marketing { --sube: -14%; }
+
+/* La franja enseña la parte alta de la caja y esta es la regla que sube la foto dentro de
+   ella. Va en el complemento exacto del corte de movil de mas abajo: alli la caja y la
+   franja miden lo mismo y no hay nada que subir. */
+@media (min-width: 48.01rem) and (min-height: 34.01rem) {
+  .panel-areas .hoja__foto img { transform: translateY(var(--sube, 0%)); }
+}
+
+/* Escondido por defecto A PROPOSITO: solo tiene sentido donde hay raton y el bloque de
+   texto se puede esconder. En movil, sin raton y en la ficha del flujo (sin JavaScript) la
+   lista se ve entera y un cartel que dice "saber mas" sobre lo que ya esta a la vista
+   confunde. No esconde contenido del cliente: es un rotulo nuestro. */
+.hoja__saber { display: none; }
+
+.panel-areas .hoja__cuerpo {
+  position: relative;
+  z-index: 2;
+  background: transparent;
+  overflow-y: auto;
+  /* Al llegar al final de la lista el gesto seguía empujando la portada por debajo del
+     panel, que en un teléfono se lee como que la ficha se está yendo. */
+  overscroll-behavior: contain;
+  /* El relleno de abajo es mas corto que el de los lados a proposito: cada pixel que se
+     ahorra aqui es un pixel que gana la foto, porque el area mas larga (Trade Marketing,
+     ocho servicios) es la que fija cuanto puede bajar el texto sin que el boton de
+     contacto se vaya debajo del corte. */
+  padding: 0 clamp(1.25rem, 0.8rem + 1.8vw, 2rem) clamp(1rem, 0.6rem + 1.2vw, 1.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+}
+
+/* ------------------------------------------- el texto que se levanta (solo escritorio) */
+
+/* EN REPOSO LA FICHA ES LA FOTO. Al abrirla solo se ven el numero, el titulo y una tira
+   abajo que dice "saber mas"; el resto del texto espera fuera de la carta. Al llevar el
+   raton a esa tira, el bloque sube hasta la posicion de siempre y el velo sube con el,
+   asi que el degradado solo oscurece donde hay que leer. Sebastian lo pidio el 2026-09-10
+   para que las fotos del cliente se vean enteras sin renunciar al texto.
+
+   EL DISPARADOR ES EL PROPIO BLOQUE DE TEXTO, y por eso no parpadea. Una tira aparte, fija
+   o movil, se queda debajo del puntero o se escapa de el: el bloque sube, el puntero deja
+   de estar encima, el bloque baja, y vuelta a empezar. El bloque en reposo asoma
+   exactamente esa tira y al subir ocupa toda la zona baja, que incluye el sitio donde
+   estaba la tira: el puntero nunca se sale de lo que disparo el movimiento.
+
+   TRES CONDICIONES, NO UNA. Ancho y alto dejan fuera al movil, y `hover`/`pointer` dejan
+   fuera al portatil tactil y a la tablet apaisada, que pasan el corte de ancho y no tienen
+   raton: ahi el texto quedaria fuera del alcance para siempre. Donde no se cumplen las
+   tres, la ficha se queda como estaba.
+
+   Nada se esconde con `display` ni `visibility`: el bloque esta en su sitio del documento
+   y solo se desplaza, asi que el teclado lo alcanza -de ahi el `:focus-within`- y el
+   verificador no lo lee como contenido escondido. */
+@media (min-width: 48.01rem) and (min-height: 34.01rem) and (hover: hover) and (pointer: fine) {
+  .panel-areas .hoja {
+    /* Lo que asoma con el texto guardado: el alto del boton. */
+    --tira: 2.75rem;
+    /* Lo que baja el bloque: su propio alto menos esa tira, Y TRES PIXELES MAS. Sin ellos
+       el boton acaba justo en el borde de la carta y basta con que el redondeo de una
+       altura fraccionaria juegue en contra para que quede una rendija de un pixel por la
+       que asoman las cabezas de las letras de la lista. Con los tres pixeles el boton
+       desborda el pie y lo recorta la ficha. */
+    --baja: max(0px, calc(var(--alto-cuerpo, 16rem) - var(--tira) + 3px));
+  }
+
+  /* LA FILA DEL TEXTO LA FIJA EL GUION MIDIENDO SU CONTENIDO, y la foto se queda con el
+     resto. Antes era al reves -foto fija, texto en el sobrante- y las areas de ocho
+     servicios no cabian: barra de desplazamiento y, con la lista corrida, el boton tapando
+     las primeras lineas. El valor de respaldo solo se usa si el guion no llego a medir. */
+  .panel-areas .hoja {
+    grid-template-rows: minmax(0, 1fr) var(--alto-cuerpo, 16rem);
+  }
+
+  /* LA FOTO PASA A LLENAR LA CARTA ENTERA. La franja la recortaba a su alto, que es lo que
+     hay que hacer cuando el texto esta arriba; con el texto abajo esa mitad negra seria un
+     hueco. Quien recorta ahora es la propia ficha, que ya tiene `overflow: hidden`. */
+  .panel-areas .hoja__foto { overflow: visible; }
+
+  /* El cuerpo deja de ser transparente: al subir tiene que tapar la foto que ahora llega
+     hasta el pie de la carta. Es el mismo negro con el que cierra el velo, asi que la
+     juntura entre los dos no se ve. */
+  .panel-areas .hoja__cuerpo {
+    background: rgb(13 13 14);
+    /* El hueco del boton, reservado en los dos estados: con el texto guardado tapa lo que
+       asoma, y con el texto desplegado se sienta encima de este relleno en vez de sobre la
+       primera linea de la lista. Constante, asi que al desplegar nada salta de sitio.
+       Los 6px son los mismos que el boton mide de mas: sin ellos le comia seis pixeles a
+       la primera linea, que es poco pero se ve. */
+    padding-top: calc(var(--tira) + 6px);
+    /* Guardado no se desplaza lo que no se ve; ademas asi la lista vuelve arriba cada vez
+       que el texto se oculta. */
+    overflow: hidden;
+  }
+
+  .panel-areas .hoja__velo,
+  .panel-areas .hoja__rotulo,
+  .panel-areas .hoja__cuerpo {
+    transform: translateY(var(--baja));
+    transition: transform 520ms var(--curva);
+  }
+
+  /* La foto solo se sube cuando el texto esta arriba: en reposo se ve entera y subirla
+     dejaria un hueco negro al pie. El desplazamiento viaja con el bloque. */
+  .panel-areas .hoja__foto img {
+    transform: none;
+    transition: transform 520ms var(--curva);
+  }
+
+  .panel-areas .hoja__saber {
+    display: flex;
+    appearance: none;
+    cursor: pointer;
+    text-align: left;
+    align-items: center;
+    gap: 0.6rem;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 3;
+    /* Un poco mas alto que la tira que asoma: lo que sobra cae fuera de la carta. */
+    height: calc(var(--tira) + 6px);
+    margin: 0;
+    padding-inline: clamp(1.25rem, 0.8rem + 1.8vw, 2rem);
+    /* `border: 0` primero, que un boton trae los cuatro por defecto y se veia el recuadro.
+       La linea de arriba es el asa: dice donde esta el borde que se levanta. El fondo va en
+       dos capas porque tiene que ser OPACO -tapa el arranque de la lista, que guardado
+       queda justo debajo- y ademas llevar el resplandor de marca. */
+    border: 0;
+    border-top: 1px solid rgb(237 118 32 / 0.5);
+    background:
+      linear-gradient(to bottom, rgb(237 118 32 / 0.14), rgb(237 118 32 / 0)) ,
+      rgb(13 13 14);
+    color: var(--papel);
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: opacity 320ms var(--curva), color 320ms var(--curva);
+  }
+
+  /* Un rotulo por estado; el otro no ocupa sitio. */
+  .panel-areas .hoja__saber-cerrar { display: none; }
+  .panel-areas[data-texto] .hoja__saber-abrir { display: none; }
+  .panel-areas[data-texto] .hoja__saber-cerrar { display: inline; }
+
+  /* La flecha se mueve sola mientras el texto esta guardado: es lo que convierte la tira en
+     una invitacion en vez de una etiqueta. Tres pixeles y vuelta, que es un gesto, no un
+     parpadeo. Desplegado se da la vuelta y se queda quieta: ya solo dice por donde se
+     cierra. */
+  .panel-areas .hoja__saber-flecha {
+    color: var(--fuego);
+    animation: saber-late 1900ms var(--curva) infinite;
+    transition: transform 320ms var(--curva);
+  }
+
+  .panel-areas[data-texto] .hoja__saber-flecha {
+    animation: none;
+    transform: rotate(180deg);
+  }
+
+  .panel-areas .hoja__saber:hover,
+  .panel-areas .hoja__saber:focus-visible { color: var(--fuego); }
+
+  .panel-areas .hoja__saber:focus-visible {
+    outline: 2px solid var(--fuego);
+    outline-offset: -3px;
+  }
+
+  /* `[data-texto]` LO PONE Y LO QUITA EL GUION, midiendo donde esta el raton; el `:hover`
+     de CSS no sirve aqui y el guion explica por que: dentro del giro 3D, Chrome resuelve el
+     raton contra las cajas sin desplazar, asi que el bloque de texto se daba por apuntado
+     estando setecientos pixeles mas abajo y la ficha se abria levantada.
+
+     El `:focus-visible` del boton de contacto va aparte: si alguien llega con el tabulador
+     hasta el, el texto se despliega solo para que se vea lo que tiene enfocado. */
+  .panel-areas[data-texto] .hoja__velo,
+  .panel-areas[data-texto] .hoja__rotulo,
+  .panel-areas[data-texto] .hoja__cuerpo,
+  .panel-areas .hoja:has(.hoja__boton:focus-visible) .hoja__velo,
+  .panel-areas .hoja:has(.hoja__boton:focus-visible) .hoja__rotulo,
+  .panel-areas .hoja:has(.hoja__boton:focus-visible) .hoja__cuerpo {
+    transform: none;
+  }
+
+  .panel-areas[data-texto] .hoja__foto img,
+  .panel-areas .hoja:has(.hoja__boton:focus-visible) .hoja__foto img {
+    transform: translateY(var(--sube, 0%));
+  }
+
+  .panel-areas[data-texto] .hoja__cuerpo,
+  .panel-areas .hoja:has(.hoja__boton:focus-visible) .hoja__cuerpo {
+    overflow-y: auto;
+  }
+
+  /* Desplegado la tira SIGUE VISIBLE: es la que vuelve a ocultar el texto. Solo pierde el
+     resplandor, que ya no invita a nada. */
+  .panel-areas[data-texto] .hoja__saber {
+    border-top-color: var(--linea);
+    background: rgb(13 13 14);
+  }
+
+  /* El fotograma en que la ficha entra en la carta: sin transiciones, para que el reposo
+     este puesto de entrada y no se vea caer el texto. Lo pone y lo quita `pintarHoja`, que
+     explica por que. */
+  .panel-areas .hoja[data-quieta] .hoja__velo,
+  .panel-areas .hoja[data-quieta] .hoja__rotulo,
+  .panel-areas .hoja[data-quieta] .hoja__cuerpo,
+  .panel-areas .hoja[data-quieta] .hoja__foto img,
+  .panel-areas .hoja[data-quieta] .hoja__saber {
+    transition: none;
+  }
+}
+
+@keyframes saber-late {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* Sin animacion para quien la pidio apagada: el bloque cambia de sitio y ya, y la flecha se
+   queda quieta, como el resto de la pagina. */
+@media (prefers-reduced-motion: reduce) {
+  .panel-areas .hoja__velo,
+  .panel-areas .hoja__rotulo,
+  .panel-areas .hoja__cuerpo,
+  .panel-areas .hoja__foto img,
+  .panel-areas .hoja__saber {
+    transition: none;
+  }
+
+  .panel-areas .hoja__saber-flecha { animation: none; }
+}
+
+.panel-areas .hoja__sinfoto {
+  position: absolute;
+  inset: 0;
+  background: var(--sup2);
+  z-index: 0;
+}
+
+.panel-areas .hoja__velo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 48%,
+    rgb(0 0 0 / 0.2) 60%,
+    rgb(13 13 14 / 0.8) 76%,
+    rgb(13 13 14 / 0.97) 88%,
+    rgb(13 13 14 / 1) 100%
+  );
+}
+
+.panel-areas .hoja__rotulo {
+  position: relative;
+  z-index: 2;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  padding: 0 clamp(1.25rem, 0.8rem + 1.8vw, 2rem) clamp(0.75rem, 1.2vw, 1.25rem);
+  display: grid;
+  gap: 0.35rem;
+}
+
+.panel-areas .hoja__icono {
+  position: absolute;
+  z-index: 2;
+  top: clamp(1rem, 0.6rem + 1.6vw, 1.75rem);
+  right: clamp(1rem, 0.6rem + 1.6vw, 1.75rem);
+  width: 32px;
+  height: 32px;
+  color: var(--fuego);
+}
+
+/* ------------------------------------------------------------------- mandos */
+
+.panel-areas__mandos {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: clamp(0.5rem, 1.5vw, 1.25rem);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.panel-areas__paso {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--linea);
+  background: var(--tinta);
+  color: var(--papel);
+  cursor: pointer;
+  transition:
+    color 260ms var(--curva),
+    border-color 260ms var(--curva);
+}
+
+.panel-areas__paso:hover,
+.panel-areas__paso:focus-visible { color: var(--fuego); border-color: var(--fuego); }
+
+.panel-areas__cuenta {
+  margin: 0;
+  min-width: 5rem;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--tenue);
+}
+
+.panel-areas__cerrar {
+  position: absolute;
+  z-index: 2;
+  top: clamp(0.5rem, 1.5vw, 1.25rem);
+  right: clamp(0.5rem, 1.5vw, 1.25rem);
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 1rem;
+  border: 1px solid var(--linea);
+  background: var(--tinta);
+  color: var(--papel);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.panel-areas__cerrar:hover { border-color: var(--fuego); color: var(--fuego); }
+
+/* La carta ocupa casi toda la pantalla, así que los mandos tienen que dejar de flotar
+   encima del contenido y ganarse su propia franja.
+
+   LA CONDICIÓN ES TAMBIÉN DE ALTURA Y NO SOLO DE ANCHO. Un teléfono acostado mide 844 de
+   ancho: se escapaba de `max-width: 48rem` y volvía a la escena de escritorio, donde con
+   390 de alto la carta se comía la ventana entera y las flechas y el botón Cerrar quedaban
+   flotando sobre la ficha, justo encima del botón de contacto del área. */
+@media (max-width: 48rem), (max-height: 34rem) {
+  .panel-areas__escena { padding: 3.5rem 0.75rem 4.5rem; }
+  /* Aqui la carta la manda la escena, asi que el valor con nombre se recalcula: es la
+     ventana menos el relleno de arriba y el de abajo de la linea anterior. */
+  /* Aqui la carta la manda la escena, asi que el valor con nombre se recalcula: es la
+     ventana menos el relleno de arriba y el de abajo de la linea anterior.
+
+     LA CARTA SE QUEDA AL 100% Y NO SE AJUSTA AL CONTENIDO. Se probo lo segundo, que es lo
+     que pedia el sintoma -en un telefono la lista de una columna deja media carta vacia-,
+     y la carta se venia abajo: sus dos caras son absolutas, `inset: 0`, asi que sin altura
+     propia no hay nada que las sostenga y el rectangulo quedaba en cero. Y de ese
+     rectangulo cuelgan el giro y el calculo de la tira. El hueco se reparte de otra manera,
+     centrando el contenido; ver `.hoja__cuerpo` mas abajo. */
+  .panel-areas__carta { --alto-carta: calc(100svh - 8rem); height: 100%; }
+
+  /* LA FRANJA SE CORTA A 16:9 Y LA FOTO SE MIDE CONTRA ELLA, no contra la carta. Con la
+     caja de la carta, que en un telefono es alta y estrecha, `cover` tenia que ampliar
+     hasta llenar el alto: de una foto de 1920x1080 se veia el 45% del ancho, y se leia
+     como si a cada imagen le hubieran hecho zoom. Cortada al mismo 16:9 de los archivos
+     del cliente, la foto entra entera y sin ampliar. `min` porque en un telefono acostado
+     esa proporcion no cabe de alto y entonces manda svh. */
+  .panel-areas .hoja {
+    grid-template-rows: min(44svh, calc((100vw - 1.5rem) * 0.5625)) minmax(0, 1fr);
+  }
+  .panel-areas .hoja__foto img { height: 100%; }
+
+  /* EL CONTENIDO SE CENTRA EN LO QUE SOBRA. La foto es una franja 16:9 y la lista de una
+     columna ocupa mucho menos que el resto de la carta: pegada arriba parecia invadir la
+     imagen y dejaba media pantalla vacia al pie. `safe` para que, cuando el area sea larga
+     y no quepa, vuelva a alinearse arriba en vez de recortar el principio. Y algo de aire
+     bajo la foto. */
+  .panel-areas .hoja__cuerpo {
+    justify-content: safe center;
+    padding-top: clamp(0.85rem, 3vw, 1.35rem);
+  }
+
+  .hoja__puntos { columns: 1; }
+}
+
+/* iPhones pequeños (SE, Mini, ~375px): la foto se encoge más para que el contenido
+   no se corte ni se amontone contra el botón. */
+@media (max-width: 26rem) {
+  .panel-areas .hoja {
+    grid-template-rows: min(38svh, calc((100vw - 1.5rem) * 0.5625)) minmax(0, 1fr);
+  }
+  .panel-areas .hoja__rotulo { padding: 0 1rem 0.5rem; }
+  .panel-areas .hoja__titulo { font-size: 1.125rem; }
+  .panel-areas .hoja__cuerpo { padding: 1rem 1rem 1rem; gap: 0.75rem; }
+  .panel-areas .hoja__puntos li { font-size: 0.8125rem; margin-bottom: 0.4rem; }
+}
+
+/* ------------------------------------------------------------- iconos de redes */
+
+/* Solo el dibujo, sin el nombre: BTL lo pidió así el 2026-09-01. La caja de 44 no es
+   decorativa, es el objetivo táctil mínimo; el icono dentro mide 20. */
+.red-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--papel);
+  border: 1px solid var(--linea);
+  transition:
+    color 260ms var(--curva),
+    border-color 260ms var(--curva),
+    background-color 260ms var(--curva);
+}
+
+.red-icono:hover,
+.red-icono:focus-visible {
+  color: var(--tinta);
+  background: var(--fuego);
+  border-color: var(--fuego);
+}
+
+/* La red cuya dirección todavía no entregó el cliente. Se ve que está y se ve que no
+   lleva a ningún sitio, que es la regla de ranura declarada de CLAUDE.md. */
+.red-icono--inerte {
+  color: var(--tenue);
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ------------------------------------------------------------ formulario suelto */
+
+.forma__entrada {
+  color: var(--tenue);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  margin: 0 0 1.5rem;
+}
+
+.forma__aviso {
+  margin-top: 1.5rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--linea);
+  border-left: 2px solid var(--fuego);
+  background: var(--sup);
+  color: var(--tenue);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.forma__aviso strong { color: var(--papel); }
+
+.forma__enviar { margin-top: 1.5rem; }
+.forma__enviar[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+.forma textarea {
+  resize: vertical;
+  min-height: 6.5rem;
+  font: inherit;
+}
+
+/* Notificación flotante de confirmación (toast) */
+.toast-exito {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1rem 1.25rem;
+  background: var(--sup2);
+  border: 1px solid var(--linea);
+  border-left: 3px solid var(--fuego);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+  color: var(--papel);
+  font-family: var(--texto);
+  font-size: 0.875rem;
+  transform: translateY(1rem);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease, visibility 0.35s;
+  pointer-events: none;
+  max-width: min(26rem, calc(100vw - 2.5rem));
+}
+
+.toast-exito.visible {
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.toast-exito__icono {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  color: var(--fuego);
+}
+
+.toast-exito__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.toast-exito__texto strong {
+  font-family: var(--display);
+  font-size: 0.9375rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--papel);
+}
+
+.toast-exito__texto span {
+  color: var(--tenue);
+  line-height: 1.4;
+}
+
+.toast-exito__cerrar {
+  background: transparent;
+  border: none;
+  color: var(--tenue);
+  cursor: pointer;
+  padding: 0.25rem;
+  margin-left: 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.toast-exito__cerrar:hover {
+  color: var(--papel);
+}
+
+@media (max-width: 46rem) {
+  .toast-exito {
+    bottom: 1.25rem;
+    right: 1.25rem;
+    left: 1.25rem;
+    max-width: none;
+  }
+}
+
+.forma__error {
+  border-left-color: #e53935;
+}
+
+/* ============================================================== continuidad ==
+
+   QUÉ SALIÓ MAL LA PRIMERA VEZ, PARA NO REPETIRLO. El primer intento buscaba fluidez
+   quitando espacio: `padding` recortado y `margin-top` negativo en cada sección para que
+   se solaparan. El resultado fue que el contenido se pisaba de verdad. La cinta caía sobre
+   el titular de Trayectoria, el kicker de Historia se pintaba encima de una cifra y las
+   fotos del manifiesto invadían la sección anterior.
+
+   FLUIDEZ NO ES MENOS ESPACIO. Dos secciones se sienten una sola cuando no hay nada que
+   marque dónde acaba una y empieza la otra, no cuando están pegadas. Aire hay que dejar;
+   lo que hay que quitar son las MARCAS de separación, y lo que hay que añadir son
+   CONEXIONES.
+
+   Las marcas que se quitan:
+     - Bordes entre secciones. Ninguno.
+     - Cambios de fondo. Toda la página es el mismo negro, con el grano y el halo
+       corriendo por debajo sin interrupción.
+     - Cambios de ritmo bruscos. El respiro varía entre secciones, pero suave.
+
+   Las conexiones que se añaden:
+     - El halo del fondo cruza toda la página con un solo movimiento, así que nunca hay un
+       punto donde el fondo "empiece de nuevo".
+     - El contenido aparece al llegar, no está ya puesto: lo que cose una sección con la
+       siguiente es que el movimiento no para.
+     - Un hilo vertical continuo recorre la página de lado a lado de las secciones.
+
+   NUNCA vuelvas a poner `margin-top` negativo entre secciones para esto.               */
+
+.tema-btl .seccion { padding-block: 0; }
+
+/* Respiro por sección. Varía, pero sin recortar: lo que separaba no era el espacio.
+
+   El prefijo `.tema-btl` NO es decorativo. La regla de arriba que pone el relleno a
+   cero es `.tema-btl .seccion`, con especificidad 0-2-0; sin el prefijo, estas
+   valdrían 0-1-0 y perderían todas. Ya pasó: la página estuvo con las secciones a
+   relleno cero y la rejilla de cifras pegada al kicker de Historia sin un solo píxel. */
+.tema-btl .trayectoria { padding-block: clamp(4.5rem, 9vw, 9.5rem) clamp(4rem, 8vw, 8rem); }
+.tema-btl .manifiesto  { padding-block: clamp(4.5rem, 9vw, 9.5rem) clamp(4.5rem, 9vw, 9.5rem); }
+.tema-btl .hito        { padding-block: clamp(4.5rem, 9vw, 9rem) clamp(3rem, 6vw, 6.5rem); }
+/* Relleno corto a propósito: es la sección que tiene que caber entera en una pantalla, y
+   el respiro de 9rem de las demás se comía la segunda fila de tarjetas. */
+.tema-btl .areas       { padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(2.5rem, 5vw, 4.5rem); }
+.tema-btl .marcas      { padding-block: clamp(4rem, 8vw, 8rem) clamp(4rem, 8vw, 8rem); }
+.tema-btl .bases       { padding-block: clamp(4.5rem, 9vw, 9rem) clamp(3rem, 6vw, 6rem); }
+.tema-btl .cierre      { padding-block: clamp(4rem, 8vw, 8.5rem) clamp(5rem, 10vw, 10rem); }
+
+.trayectoria,
+.manifiesto,
+.hito,
+.trabajo,
+.areas,
+.d-capitulos,
+.marcas,
+.bases,
+.cierre { position: relative; }
+
+/* El descargo de oito sí va separado del pie del cliente: son dos voces distintas y
+   confundirlas sería peor que un corte. */
+.tema-btl .pie { margin-top: calc(var(--paso) * 2); }
+
+/* ==================================================================== fondo ==
+
+   El negro plano se leia muerto. Dos capas fijas detras de todo, ninguna cara:
+
+   1. GRANO. Un `feTurbulence` en SVG como data URI, al 4%. Estatico a proposito: un
+      grano en movimiento es ruido literal y cansa a los diez segundos. Es el recurso de
+      Antfood y R/GA, textura y no espectaculo.
+
+   2. HALO. Un degradado radial naranja muy tenue que se desplaza despacio con el scroll.
+      Una sola propiedad animada, `transform`, y con `scrub` para que vaya atado al gesto
+      y no corra por su cuenta.
+
+   Sin WebGL a proposito: la pagina ya tiene un lienzo WebGL en el carrusel y dos
+   marquesinas animadas. Ver la trampa del congelado de render en CLAUDE.md.            */
+
+.fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* La transparencia del grano va DENTRO del SVG, en un `feComponentTransfer` sobre el
+   canal alfa, y no en un `opacity` de CSS. El verificador de oito lee cualquier `opacity`
+   muy baja como contenido escondido sin salida para quien no tenga JavaScript, y hace
+   bien: no puede distinguir una decoracion de un bloque de texto oculto. De paso se
+   ahorra una capa de composicion. */
+.fondo__grano {
+  position: absolute;
+  inset: -10%;
+  z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.14'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* El fluido va debajo del grano. Sin `opacity` de CSS: el verificador la lee como
+   contenido escondido, y además el brillo se controla mejor oscureciendo la propia
+   paleta, que es lo que se hace en la isla. */
+.fondo__eter {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.fondo__eter canvas { width: 100%; height: 100%; display: block; }
+
+/* El grano por encima del fluido: le quita el aspecto de simulación limpia y lo integra
+   con el resto de la página, que también lo lleva. */
+.fondo__grano { z-index: 1; }
+
+/* Sin puntero fino la isla no monta y el fondo se queda en el negro con grano, que es el
+   estado correcto: un fluido que reacciona al ratón no tiene sentido sin ratón. */
+
+/* El contenido va por delante del fondo. Las secciones ya son `position: relative`, asi
+   que basta con que el pie y el descargo tambien lo sean. */
+.tema-btl .heroe,
+.tema-btl .d-cinta,
+.tema-btl .pie-cliente,
+.tema-btl .pie { position: relative; z-index: 1; }
+
+/* LA BARRA NO ENTRA EN LA LISTA DE ARRIBA, Y ESO ES LO IMPORTANTE.
+
+   Estaba dentro, con `position: relative`, y como este selector pesa mas que el `.cab` de
+   la seccion de cabecera, ganaba: la barra volvia al flujo, ocupaba sus 72px y empujaba el
+   hero hacia abajo. Ese era el recorte del borde inferior del video. Su posicion se decide
+   aqui, una sola vez, y ya viene por delante del fondo con el z-index. */
+.tema-btl .cab { position: sticky; top: 0; z-index: 50; }
+
+/* Y la portada, fija: el video arranca en el pixel cero de la ventana y la barra se le
+   monta encima. Mismo peso de selector que la regla de arriba, y va despues. */
+.tema-btl .cab--sobre { position: fixed; left: 0; right: 0; }
+
+

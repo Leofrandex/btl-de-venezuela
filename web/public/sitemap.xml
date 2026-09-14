@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Una sola pagina, asi que el sitemap se escribe a mano. No hace falta @astrojs/sitemap
+     para esto. Si algun dia vuelve a haber mas de una ruta, cambiarlo por el paquete. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://btldevenezuela.com/</loc>
+    <lastmod>2026-09-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>

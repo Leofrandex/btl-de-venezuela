@@ -1,0 +1,106 @@
+---
+/**
+ * Ranura de media a gran formato, para la linea Recorrido.
+ *
+ * A diferencia de `Ranura.astro`, aqui la imagen es la protagonista, asi que la ranura
+ * ocupa lo que ocuparia la foto y no se disculpa por estar vacia: lo dice y sigue.
+ * Cuando llegue el material, se cambia el interior de `.marco__caja` por un <img> o un
+ * <video> y no se mueve nada mas.
+ *
+ * `data-marco` es el gancho del scrollytelling: el guion de la pagina anima el
+ * `clip-path` de cada uno al entrar. Sin JavaScript el marco se ve entero desde el
+ * principio, que es el estado correcto.
+ */
+interface Props {
+  tipo: string;
+  formato: 'Retrato' | 'Panoramico' | 'Cuadrado';
+  /** Numero de pieza, si el capitulo la enumera. */
+  indice?: string;
+  /** Direccion desde la que se descubre al entrar. */
+  desde?: 'abajo' | 'arriba' | 'izquierda';
+  clase?: string;
+}
+
+const { tipo, formato, indice, desde = 'abajo', clase = '' } = Astro.props;
+
+const proporcion = {
+  Retrato: '3 / 4',
+  Panoramico: '16 / 9',
+  Cuadrado: '1 / 1',
+}[formato];
+---
+
+<figure class:list={['marco', clase]} data-marco data-desde={desde} style={`--proporcion: ${proporcion}`}>
+  <div class="marco__caja">
+    <svg class="marco__mira" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 8v32M8 24h32" />
+      <circle cx="24" cy="24" r="9" />
+    </svg>
+    <span class="marco__formato">{formato}</span>
+  </div>
+
+  <figcaption class="marco__pie">
+    {indice && <span class="marco__indice">{indice}</span>}
+    <span class="marco__tipo">{tipo}</span>
+    <span class="marco__estado">Ranura vacia</span>
+  </figcaption>
+</figure>
+
+<style>
+  .marco { margin: 0; display: grid; gap: 0.6rem; }
+
+  .marco__caja {
+    position: relative;
+    aspect-ratio: var(--proporcion);
+    border: 1px solid var(--linea);
+    background-color: var(--sup);
+    /* Trama diagonal: la marca universal de un hueco de maqueta. */
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--papel-tenue) 0 1px,
+      transparent 1px 12px
+    );
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+
+  .marco__mira {
+    width: clamp(2rem, 4vw, 3.5rem);
+    height: clamp(2rem, 4vw, 3.5rem);
+    stroke: var(--tenue);
+    stroke-width: 1;
+    fill: none;
+    opacity: 0.55;
+  }
+
+  .marco__formato {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.6rem;
+    font-family: var(--mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--tenue);
+  }
+
+  .marco__pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 0.9rem;
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .marco__indice { color: var(--fuego); }
+  .marco__tipo { color: var(--papel); }
+  .marco__estado { color: var(--tenue); margin-left: auto; }
+
+  @media (max-width: 46rem) {
+    .marco__estado { margin-left: 0; }
+  }
+</style>

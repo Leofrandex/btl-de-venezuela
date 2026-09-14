@@ -1,0 +1,116 @@
+---
+/**
+ * Formulario de contacto que se envía por Web3Forms.
+ *
+ * Nació el 2026-09-01 para "Impulsa tu marca", el botón de la cabecera. El de patrocinio
+ * de la gira sigue escrito a mano dentro de la página porque lleva un <select> con las
+ * formas de participación que no tiene ningún otro.
+ *
+ * SIN CLAVE NO ENVÍA, Y LO DICE. `claveFormulario` en data/brief.ts está vacía hasta que
+ * Sebastián pegue la de Web3Forms. Mientras tanto el formulario se ve entero pero avisa,
+ * y el botón queda inhabilitado: es mucho peor un formulario que traga datos y los tira
+ * que uno que declara que todavía no está conectado.
+ *
+ * El campo `botcheck` es la trampa de robots de Web3Forms. Va oculto para la vista pero
+ * presente en el documento, con `tabindex="-1"` para que el teclado no lo pise.
+ */
+import { claveFormulario } from '../data/brief';
+
+interface Campo {
+  id: string;
+  etiqueta: string;
+  tipo: string;
+  autocomplete?: string;
+  area?: boolean;
+  opciones?: string[];
+  requerido?: boolean;
+}
+
+interface Props {
+  /** Id del <h2>, para que el <dialog> lo use como nombre accesible. */
+  idTitulo: string;
+  titulo: string;
+  entrada?: string;
+  /** Asunto del correo que llega a BTL. */
+  asunto: string;
+  boton: string;
+  campos: Campo[];
+  /** Prefijo de los `id` del DOM, para que dos formularios no choquen. */
+  prefijo: string;
+}
+
+const { idTitulo, titulo, entrada, asunto, boton, campos, prefijo } = Astro.props;
+
+const activo = claveFormulario.length > 0;
+const tieneArchivo = campos.some((c) => c.tipo === 'file');
+---
+
+<form
+  class="forma"
+  action="https://api.web3forms.com/submit"
+  method="POST"
+  enctype={tieneArchivo ? 'multipart/form-data' : undefined}
+  aria-label={titulo}
+>
+  <input type="hidden" name="access_key" value={claveFormulario} />
+  <input type="hidden" name="subject" value={asunto} />
+  <input type="hidden" name="from_name" value={titulo} />
+  <input
+    type="checkbox"
+    name="botcheck"
+    class="oculto-visual"
+    tabindex="-1"
+    autocomplete="off"
+  />
+
+  {entrada && <p class="forma__entrada">{entrada}</p>}
+
+  <div class="forma__rejilla">
+    {campos.map((c) => (
+      <p class:list={['campo', { 'campo--ancho': c.area }]}>
+        <label for={`${prefijo}-${c.id}`}>{c.etiqueta}</label>
+
+        {c.tipo === 'select' && c.opciones ? (
+          <select
+            id={`${prefijo}-${c.id}`}
+            name={c.etiqueta}
+            required={c.requerido !== false}
+          >
+            <option value="">Selecciona una opción</option>
+            {c.opciones.map((opt) => (
+              <option value={opt}>{opt}</option>
+            ))}
+          </select>
+        ) : c.area ? (
+          <textarea
+            id={`${prefijo}-${c.id}`}
+            name={c.etiqueta}
+            rows="4"
+            autocomplete={c.autocomplete ?? 'off'}
+            required={c.requerido !== false}
+          />
+        ) : (
+          <input
+            id={`${prefijo}-${c.id}`}
+            name={c.etiqueta}
+            type={c.tipo}
+            autocomplete={c.autocomplete ?? 'off'}
+            required={c.requerido !== false}
+          />
+        )}
+      </p>
+    ))}
+  </div>
+
+  {!activo && (
+    <p class="forma__aviso">
+      <strong>Este formulario todavía no envía.</strong> Falta conectar la clave del
+      servicio de correo. Mientras tanto, escribe a{' '}
+      <a href="mailto:contacto@btldevenezuela.com">contacto@btldevenezuela.com</a>.
+    </p>
+  )}
+
+  <button class="control boton-solido forma__enviar" type="submit" disabled={!activo}>
+    {boton}
+  </button>
+</form>

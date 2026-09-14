@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 150" width="320" height="150" role="img" aria-label="Calcomania: montaje y desmontaje">
+  <rect x="0" y="0" width="320" height="150" fill="#D64520"/>
+  <g fill="#16130F">
+    <path d="M0 0 h30 l-30 30 z"/>
+    <path d="M320 150 h-30 l30 -30 z"/>
+  </g>
+  <rect x="12" y="12" width="296" height="126" fill="none" stroke="#16130F" stroke-width="2"/>
+  <text x="160" y="66" text-anchor="middle" font-family="'Archivo', 'Arial Black', sans-serif" font-size="42" font-weight="800" fill="#16130F" letter-spacing="-1">MONTAJE</text>
+  <path d="M40 84 H280" stroke="#16130F" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="160" y="112" text-anchor="middle" font-family="ui-monospace, 'Courier New', monospace" font-size="13" font-weight="700" fill="#16130F" letter-spacing="3">Y DESMONTAJE</text>
+</svg>

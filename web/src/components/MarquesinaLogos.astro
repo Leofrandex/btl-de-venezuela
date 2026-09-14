@@ -1,0 +1,188 @@
+---
+/**
+ * Marquesina de logos. Hermana de Marquesina.astro, que corre nombres en texto.
+ *
+ * Se separa en vez de agregarle un modo a la otra por una razón concreta: aquella mide su
+ * loop con cajas de texto y esta con cajas de imagen de altura fija, y mezclarlas obligaba
+ * a un condicional dentro de cada `li`. Dos componentes cortos se leen mejor que uno con
+ * dos vidas. El mecanismo es el mismo: el set va duplicado y el contenedor se traslada un
+ * 50%, sin JavaScript. El duplicado va aria-hidden para que el lector lea la lista una vez.
+ *
+ * Cada marca entra con nombre y, si su archivo está, con logo. La que no tenga archivo se
+ * queda como nombre en texto, que es la regla del proyecto: se declara el hueco, no se
+ * rellena con una marca dibujada por nosotros.
+ *
+ * Los logos van sin placa, en blanco plano sobre el negro, y recuperan su color al pasar
+ * el puntero. La placa clara que hubo hasta el 2026-08-31 se retiró porque veintisiete
+ * tarjetas blancas pesaban más que el titular de la sección. Cada marca dice cómo se
+ * muestra con `tratamiento`, y el porqué de cada lista está en data/brief.ts.
+ *
+ * La pista visible carga en `eager` y la duplicada en `lazy`. No es al revés por una
+ * razón concreta: la cinta se desplaza en horizontal dentro de un contenedor recortado,
+ * así que las casillas que todavía no han entrado nunca cuentan como visibles y `lazy`
+ * las deja en blanco hasta que la animación las trae. Los 27 archivos pesan 276 kB en
+ * total, que es menos que una foto de la página, y así ninguna casilla aparece vacía.
+ */
+interface Marca {
+  nombre: string;
+  /** Ruta del archivo, o null si todavía no llegó. */
+  logo: string | null;
+  /**
+   * 'tinta'  blanco plano, color al pasar el puntero. Es el caso normal.
+   * 'color'  se muestra como llegó. Para las que aplanar dejaría como una mancha.
+   */
+  tratamiento?: 'tinta' | 'color';
+}
+
+interface Props {
+  items: readonly Marca[];
+  /** 'izquierda' mueve el contenido hacia la izquierda. */
+  sentido?: 'izquierda' | 'derecha';
+  /**
+   * Segundos que tarda en pasar UNA marca. Más alto es más lento.
+   *
+   * NO ES LA DURACIÓN DE LA VUELTA, Y ESE ERA EL FALLO. Hasta el 2026-09-09 se pedía la
+   * vuelta entera en segundos, y como las dos filas no tienen el mismo número de marcas
+   * -27 repartidas en 14 y 13-, dos vueltas de la misma duración daban dos velocidades
+   * distintas: la cinta recorre su propio ancho, y ese ancho depende de cuántas casillas
+   * lleve. Con 64s y 78s la de abajo iba un 24% más lenta y el desajuste se veía.
+   *
+   * Midiendo por marca la cuenta sale sola. Cada casilla ocupa lo mismo en las dos filas
+   * -ancho fijo más un hueco, los dos en `clamp` compartido-, así que el ancho total es
+   * exactamente proporcional al número de marcas: dar los mismos segundos por marca deja
+   * las dos filas a los mismos píxeles por segundo, tengan las que tengan.
+   */
+  ritmo?: number;
+}
+
+const { items, sentido = 'izquierda', ritmo = 5 } = Astro.props;
+
+/* La vuelta completa es una marca detrás de otra. El `max(1, …)` evita una animación de
+   cero segundos si alguna vez llega una lista vacía. */
+const duracion = Math.max(1, items.length) * ritmo;
+---
+
+<div
+  class="marquesina-logos"
+  data-sentido={sentido}
+  style={`--duracion: ${duracion}s`}
+>
+  {
+    [false, true].map((duplicado) => (
+      <ul class="marquesina-logos__pista" aria-hidden={duplicado ? 'true' : undefined}>
+        {items.map((m) => (
+          <li class="marquesina-logos__casilla" data-tratamiento={m.tratamiento ?? 'tinta'}>
+            {m.logo ? (
+              <img
+                class="marquesina-logos__logo"
+                src={m.logo}
+                alt={duplicado ? '' : m.nombre}
+                loading={duplicado ? 'lazy' : 'eager'}
+                decoding="async"
+              />
+            ) : (
+              <span class="marquesina-logos__nombre">{m.nombre}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    ))
+  }
+</div>
+
+<style>
+  .marquesina-logos {
+    /* Un solo valor gobierna los dos huecos. El de dentro de la pista es `gap`; el de la
+       costura entre pista y pista es el relleno de una más el de la otra, o sea dos
+       mitades. Cuando eran dos clamp distintos, la costura medía 7 px donde el resto
+       medía 14 y el salto del bucle se notaba. */
+    --hueco: clamp(0.5rem, 0.4rem + 0.5vw, 0.875rem);
+    display: flex;
+    width: max-content;
+    /* La animación vive en el contenedor, así las dos pistas van pegadas. */
+    animation: correr-logos var(--duracion) linear infinite;
+  }
+
+  .marquesina-logos__pista {
+    display: flex;
+    align-items: center;
+    gap: var(--hueco);
+    list-style: none;
+    margin: 0;
+    padding: 0 calc(var(--hueco) / 2);
+  }
+
+  .marquesina-logos__casilla {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: clamp(8rem, 6rem + 8vw, 12rem);
+    height: clamp(4.5rem, 3.5rem + 3.5vw, 6.5rem);
+    padding: clamp(0.875rem, 0.7rem + 0.8vw, 1.5rem);
+    border-radius: var(--radio, 0px);
+  }
+
+  /* Los logos vienen entregados en tinta blanca limpia sobre fondo transparente.
+     Opacidad 0.75 en reposo para sobriedad y 1 al pasar el puntero. */
+  .marquesina-logos__casilla[data-tratamiento='tinta'] .marquesina-logos__logo {
+    opacity: 0.75;
+  }
+
+  /* Las marcas en color conservan su opacidad para no competir con el fondo. */
+  .marquesina-logos__casilla[data-tratamiento='color'] .marquesina-logos__logo {
+    opacity: 0.85;
+  }
+
+  .marquesina-logos__casilla:hover .marquesina-logos__logo {
+    opacity: 1;
+  }
+
+  /* El tope de altura va en unidades absolutas y no en 100%. Un max-height porcentual
+     dentro de una casilla cuya caja de contenido se dimensiona sola es cíclico, y el
+     navegador lo descarta: los logos cuadrados salían a 143px de alto dentro de una
+     casilla de 104 y se cortaban por abajo. Este valor es la altura de la casilla menos
+     su relleno, calculada a mano con los mismos clamp. */
+  .marquesina-logos__logo {
+    max-width: 100%;
+    max-height: clamp(2.75rem, 2.1rem + 1.9vw, 3.5rem);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    transition: opacity 0.35s var(--curva, ease);
+  }
+
+  .marquesina-logos__nombre {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(0.75rem, 0.7rem + 0.3vw, 0.9375rem);
+    line-height: 1.1;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--papel);
+  }
+
+  /* Detenerse bajo el puntero no es un adorno: es lo que permite leer la marca que
+     interesa y llegar a ella con el cursor sin perseguirla. Se para solo la fila tocada. */
+  .marquesina-logos:hover { animation-play-state: paused; }
+
+  /* El fotograma va siempre de 0 a -50%: el contenedor arranca cubriendo el hueco y se
+     retira hacia la izquierda hasta que la pista duplicada ocupa el sitio de la primera.
+     Ir hacia la derecha se pide invirtiendo la reproducción, no cambiándole el signo al
+     destino. Con el signo cambiado el contenedor se iba a +50% desde el cero, y como su
+     borde izquierdo empieza pegado al del recorte, dejaba detrás una banda negra que
+     crecía hasta media pista: eso era el corte que se veía en la fila de vuelta. */
+  @keyframes correr-logos {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-50%, 0, 0); }
+  }
+
+  .marquesina-logos[data-sentido='derecha'] { animation-direction: reverse; }
+
+  /* Sin movimiento continuo cuando el sistema lo pide: queda una rejilla quieta. */
+  @media (prefers-reduced-motion: reduce) {
+    .marquesina-logos { animation: none; flex-wrap: wrap; width: 100%; }
+    .marquesina-logos__pista[aria-hidden='true'] { display: none; }
+    .marquesina-logos__pista { flex-wrap: wrap; justify-content: center; }
+  }
+</style>

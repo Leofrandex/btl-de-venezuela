@@ -1,0 +1,39 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/index.php", "destination": "/", "permanent": true },
+    { "source": "/xmlrpc.php", "destination": "/", "permanent": true },
+    { "source": "/wp-login.php", "destination": "/", "permanent": true },
+    { "source": "/wp-admin/:resto*", "destination": "/", "permanent": true },
+    { "source": "/wp-content/:resto*", "destination": "/", "permanent": true },
+    { "source": "/wp-includes/:resto*", "destination": "/", "permanent": true },
+    { "source": "/wp-json/:resto*", "destination": "/", "permanent": true },
+    { "source": "/feed/:resto*", "destination": "/", "permanent": true },
+    { "source": "/category/:resto*", "destination": "/", "permanent": true },
+    { "source": "/tag/:resto*", "destination": "/", "permanent": true },
+    { "source": "/author/:resto*", "destination": "/", "permanent": true },
+    { "source": "/:anio(\\d{4})/:resto*", "destination": "/", "permanent": true }
+  ],
+  "headers": [
+    {
+      "source": "/_astro/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/(.*).(jpg|jpeg|png|webp|svg|ico|mp4|webm|woff2)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=15552000" }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}

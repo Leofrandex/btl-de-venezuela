@@ -1,0 +1,1441 @@
+---
+/**
+ * La página de BTL de Venezuela. Es la única que se publica.
+ *
+ * Nació como una de seis líneas de diseño, con el nombre Directriz. El 2026-09-01
+ * Sebastián eligió esta y las otras cinco, más el índice que las listaba, pasaron a
+ * src/_archivo/. Ahí siguen enteras, fuera del enrutado de Astro, por si alguna vez hay
+ * que volver a mirarlas.
+ *
+ * Ejecuta el brief que BTL envió el 2026-08-26, sección por sección y en su orden. Por
+ * eso su contenido vive en data/brief.ts y no en data/contenido.ts, que es el material
+ * scrapeado del que se alimentan las páginas archivadas.
+ *
+ * La idea visual está explicada arriba de styles/pagina.css: el ancho variable de
+ * Anybody es la jerarquía, y la flecha ascendente del logo es el único motivo decorativo.
+ *
+ * Lo que el cliente todavía no entregó (showreel, cinco fotos de áreas, archivos de
+ * logo, URLs de redes) va como ranura declarada. Ver CLAUDE.md de la raíz.
+ */
+import Base from '../layouts/Base.astro';
+import Entradas from '../components/Entradas.astro';
+import MarquesinaLogos from '../components/MarquesinaLogos.astro';
+import CifraDirectriz from '../components/islas/CifraDirectriz.tsx';
+import CintaVelocidad from '../components/islas/CintaVelocidad.tsx';
+import MenuEscalonado from '../components/islas/MenuEscalonado.tsx';
+import Pieza from '../components/Pieza.astro';
+import IconoRed from '../components/IconoRed.astro';
+import BarraRedes from '../components/BarraRedes.astro';
+import EterLiquido from '../components/islas/EterLiquido.tsx';
+import Formulario from '../components/Formulario.astro';
+import TarjetasAreas from '../components/TarjetasAreas.astro';
+import { soloPresentes, hayMedia, conBase } from '../utils/media';
+import { trazosRedes } from '../data/iconosRedes';
+import '../styles/pagina.css';
+
+import {
+  marca,
+  navegacion,
+  navegacionPie,
+  cifras,
+  manifiesto,
+  hito,
+  impulsa,
+  camposPatrocinio,
+  areasEnOrden,
+  marcasAliadas,
+  logosAliados,
+  tratamientoLogos,
+  marcasSinArchivoUtil,
+  bases,
+  cierre,
+  redes,
+  correoContacto,
+  claveFormulario,
+  whatsapp,
+} from '../data/brief';
+
+/** Arma un mailto con el asunto que el brief definió para cada área. */
+const correo = (asunto: string) =>
+  `mailto:${correoContacto}?subject=${encodeURIComponent(asunto)}`;
+
+/**
+ * El video de fondo del hero. Sebastián subió el corte definitivo el 2026-09-09: llegó como
+ * `VIDEO FINAL CON TEXTO.m4v` y se renombró a `showreel.mp4`, que es el nombre que espera
+ * esta constante. El `.m4v` no se convirtió: el contenedor ya era MP4 -marcas isom/mp41/
+ * avc1-, así que solo cambia la extensión, y `.mp4` es la que todos los navegadores sirven
+ * con el tipo correcto. El corte anterior está en `referencias/`, fuera de `public/`.
+ *
+ * 1920x1080, H.264 High 4.0, sin pista de audio -correcto, el <video> va `muted`- y con el
+ * `moov` delante del `mdat` (faststart), que es lo que permite empezar a pintar sin
+ * haberlo descargado entero.
+ *
+ * RECORTADO EL 2026-09-09: DE 31,50 A 27,17 SEGUNDOS. Se le quitaron los ultimos 4,3 s,
+ * que eran dos problemas encadenados:
+ *
+ *   1. 2,5 s en negro al final, que era lo que hacia que el bucle pareciera colgarse.
+ *   2. Antes de ese negro, el trazo de la marca dibujandose SOLO, como cierre. El montaje
+ *      ya abre con ese mismo trazo -encadenado con los anos 2006, 2013, 2021 y 2026-, asi
+ *      que en un bucle la flecha salia dos veces seguidas: la del cierre y, acto seguido,
+ *      la de la entrada. Lo vio Sebastian. Se corto el cierre y no la entrada porque la
+ *      entrada lleva pegada la linea de tiempo: quitarla se llevaria contenido.
+ *
+ * El corte va en el segundo 27,125, donde el ultimo bloque -"+500 producciones reales"- ya
+ * termino de fundir a negro. Es el punto natural: el video cierra en negro y el bucle
+ * arranca con el trazo dibujandose desde negro, asi que la costura no se ve.
+ *
+ * TODO POR COPIA DE FLUJO, SIN RECOMPRIMIR: ni un fotograma perdio calidad, y se corto
+ * desde el archivo original y no desde una version ya recortada, para que el contenedor se
+ * reescriba una sola vez. El peso apenas se movio -23,9 a 23,7 MB- y es esperable: negro
+ * fijo y un trazo sobre negro no ocupan casi nada. Se probo recomprimir para adelgazarlo y
+ * no compensa: a CRF 21 salia MAS grande que el original, que es la senal de que el
+ * archivo del cliente ya viene bien codificado.
+ *
+ * El original sin recortar quedo en `referencias/showreel-2026-09-09-sin-recortar.mp4`.
+ *
+ * Le quedan 0,54 s en negro AL PRINCIPIO que no se pueden cortar del archivo sin
+ * recomprimir -el keyframe siguiente esta en el 3,08- y por eso se saltan en reproduccion.
+ * Ver el bloque del `ended` en el guion.
+ *
+ * PESA 23,9 MB, TRES VECES EL ANTERIOR. Son unos 6,4 Mbps para un video que arranca solo
+ * en la primera pantalla. No se recomprimió porque esta máquina no tiene ffmpeg; si el
+ * hero tarda en arrancar en conexiones flojas, ese es el motivo y ahí está el arreglo.
+ *
+ * Sigue siendo 16:9 con el texto quemado, así que la regla de `contain` del hero de móvil
+ * -y lo que se decida para el de escritorio- vale igual que antes.
+ *
+ * `hayMedia` mira el disco durante el build: si el archivo desaparece, el hero vuelve solo
+ * a la foto fija sin tocar código.
+ */
+const rutaShowreel = '/obra/showreel.mp4';
+const showreel: string | null = hayMedia(rutaShowreel) ? conBase(rutaShowreel) : null;
+/* La foto que BTL entregó el 2026-08-30: una audiencia en contraluz con un halo naranja.
+   Va sin pie ni atribución a propósito. Es una imagen de la carpeta de marca del cliente,
+   no un evento suyo documentado, y ponerle un caption sería inventar. */
+const heroFoto = conBase('/obra/hero-audiencia.jpg');
+/**
+ * La foto que cierra el hero EN MOVIL.
+ *
+ * En movil el showreel se ve entero -es 16:9 y lleva texto quemado, ver la regla de
+ * `.heroe__video` en la media query-, y debajo del titular quedaba medio pantallazo de
+ * negro vacio. Esta foto ocupa ese hueco y hace de puente hacia el resto de la pagina, que
+ * es el gesto de la referencia que BTL mando el 2026-09-08.
+ *
+ * `hero-portada.jpg` es material que el cliente entrego y hasta el 2026-09-08 no estaba
+ * colocado en ninguna parte.
+ *
+ * DESDE EL 2026-09-09 LA MISMA FOTO HACE DOS PAPELES. En movil sigue siendo la pieza de
+ * abajo, con el titular por delante. En escritorio es el FONDO de `.heroe__banda`: el
+ * titular va encima, alineado a la izquierda, y un degradado la oscurece hacia ese lado
+ * para sostener el contraste. La ruta viaja a la banda como variable en linea porque solo
+ * `conBase()` sabe si el sitio se publica bajo un prefijo.
+ *
+ * Un solo archivo y una sola descarga: la etiqueta de movil esta `display: none` en
+ * escritorio y el fondo la reaprovecha desde la cache.
+ */
+const rutaCierreHeroe = '/obra/hero-portada.jpg';
+const cierreHeroe: string | null = hayMedia(rutaCierreHeroe)
+  ? conBase(rutaCierreHeroe)
+  : null;
+
+/**
+ * La frase de marca como arte, no como texto.
+ *
+ * Es `btl frase-03.png` de la carpeta ELEMENTOS del Drive del cliente, recortada a su
+ * contenido. La 03 y no la 02: la 02 lleva "HACIENDO QUE LAS COSAS" en negro, para fondo
+ * claro, y este hero es negro. Las dos quedan en `referencias/marca/`.
+ *
+ * `hayMedia` mira el disco durante el build. Si el archivo desaparece, el hero vuelve solo
+ * a la frase compuesta con las tipografías, que sigue escrita en el HTML de abajo.
+ */
+const rutaFrase = '/marca/btl-frase.png';
+const hayFrase = hayMedia(rutaFrase);
+const fraseArte = conBase(rutaFrase);
+
+/** Las opciones de participación salen del propio texto del hito, no de una invención. */
+const formasParticipacion = [
+  'Activaciones BTL',
+  'Zonas VIP',
+  'Branding en escenario',
+  'Amplificación digital',
+  'Otro',
+];
+
+/** Iconos de las ocho áreas, en el mismo orden que data/brief.ts. */
+/**
+ * Filas de la cinta reactiva al scroll, el gesto que Corriente tomó de NVE: cada fila
+ * corre a su propia velocidad y en su propio sentido, así que al bajar se separan.
+ *
+ * Dice lo que BTL produce, y cada palabra sale de las viñetas de la sección 7 del brief.
+ * Nada de esto es nuestro.
+ *
+ * Aquí no se copia el estilo de Corriente, se traduce. Corriente pone las tres filas al
+ * mismo ancho de Anybody; esta página usa el eje de ancho como jerarquía de principio a
+ * fin, así que cada fila lleva el suyo y es eso lo que las separa antes que el color.
+ */
+const filasCinta = [
+  {
+    texto:
+      'MARKETING 360° · ESTRATEGIA · CONCEPTUALIZACIÓN · CAMPAÑAS · BRAND EXPERIENCE · STORYTELLING · DIRECCIÓN CREATIVA · BRANDING · IA CREATIVA · ',
+    velocidad: 58,
+  },
+  {
+    texto:
+      'EXPERIENCIAS · ACTIVACIONES · EVENTOS · PRODUCCIÓN · CONCIERTOS · TRADE MARKETING · POP-UPS · STANDS · ESCENOGRAFÍA · PREVISUALIZACIÓN · ',
+    velocidad: -42,
+    clase: 'cinta__pista--hueca',
+  },
+  {
+    texto:
+      'BOOKING · TALENT · DESARROLLO WEB · LANDING PAGES · EXPERIENCIAS IA · INTERACTIVIDAD · CONTENIDO DIGITAL · INFLUENCERS · TECNOLOGÍA · ',
+    velocidad: 34,
+    clase: 'cinta__pista--fuego',
+  },
+];
+
+const iconos: Record<string, string> = {
+  estrategia: 'M12 2v3m0 14v3m10-10h-3M5 12H2m15.5-5.5-2 2m-7 7-2 2m0-11 2 2m7 7 2 2M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',
+  experiencias: 'M12 2 14.5 9 22 12l-7.5 3L12 22l-2.5-7L2 12l7.5-3L12 2Z',
+  'espacios-visualizacion': 'M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 0v20M3 7l9 5 9-5',
+  comunicacion: 'M3 11v3a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1Zm14-3a5 5 0 0 1 0 8m3-11a9 9 0 0 1 0 14',
+  'ia-interactiva': 'M9 3v2m6-2v2M9 19v2m6-2v2M3 9h2m-2 6h2m14-6h2m-2 6h2M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm3 4h4v6h-4V9Z',
+  'booking-talent': 'M12 2a4 4 0 0 0-4 4v5a4 4 0 0 0 8 0V6a4 4 0 0 0-4-4Zm7 9a7 7 0 0 1-14 0m7 7v4m-4 0h8',
+  'desarrollo-web': 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 5h18M8 7h.01M12 7h.01M16 7h.01M9 13l-2 2 2 2m6-4 2 2-2 2',
+  'trade-marketing': 'M3 9l1.5-6h15L21 9v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Zm0 0a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 22V12h6v10',
+};
+
+/**
+ * Las ocho áreas: la tarjeta de la rejilla y la ficha que se abre al pulsarla.
+ *
+ * HASTA EL 2026-09-01 esto eran ocho capítulos de un recorrido en la portada. Pasaron a ser
+ * una rejilla de ocho tarjetas que llevaban a ocho páginas internas, y el 2026-09-08 esas
+ * páginas se retiraron: BTL dejó cada área en una foto, la lista de servicios y el botón,
+ * y para eso no hace falta salir de la portada. La ficha se abre encima, girando.
+ *
+ * TODO SALE DE `areasEnOrden`. Ni un punto, ni una pregunta, ni un asunto de correo se
+ * escribe aquí: es la transcripción de la sección 7 del documento del cliente y esta página
+ * solo la coloca. El orden también es el suyo, no el de `areas` en brief.ts.
+ *
+ * `hayMedia` y `soloPresentes` miran el disco durante el build, así que un área sin foto
+ * entrega una tarjeta sin fondo, y la ficha lo declara, en vez de salir rota.
+ */
+const tarjetasAreas = areasEnOrden.map((a, i) => {
+  const foto = (() => {
+    /* La foto que el cliente entregó para el área manda sobre la galería: llegaron el
+       2026-09-07, una por carpeta, y son las que él eligió para representar cada área.
+       La galería queda de respaldo para las que todavía no tienen la suya. */
+    if ('hero' in a && a.hero && hayMedia(a.hero.src)) return a.hero;
+    const presentes = soloPresentes(a.galeria);
+    return presentes.length ? presentes[0] : null;
+  })();
+
+  return {
+    id: a.id,
+    titulo: a.titulo,
+    indice: String(i + 1).padStart(2, '0'),
+    icono: iconos[a.id],
+    fondo: foto ? conBase(foto.src) : null,
+    fondoAlt: foto ? foto.alt : '',
+    puntos: a.puntos,
+    pregunta: a.pregunta,
+    boton: a.boton,
+    /* Los ocho botones son `mailto:` con el asunto que fija el brief, que es la decisión
+       vigente en CLAUDE.md. Los formularios por área que tenían las páginas internas se
+       fueron con ellas; los dos que siguen en el sitio son el de patrocinio de la gira y
+       el de "Impulsa tu marca". */
+    correo: correo(a.asunto),
+  };
+});
+
+/**
+ * Las marcas aliadas listas para la cinta.
+ *
+ * `hayMedia` mira el disco durante el build. La marca cuyo archivo esté se muestra con su
+ * logo; la que no, cae a su nombre en texto en la misma casilla. Así, agregar una
+ * marca nueva es dejar el archivo en public/marca/aliados/ y nombrarla en brief.ts, sin
+ * tocar esta página, y una marca sin archivo se declara en vez de desaparecer.
+ */
+const aliados = marcasAliadas
+  .filter((nombre) => !marcasSinArchivoUtil.includes(nombre))
+  .map((nombre) => {
+    const ruta = logosAliados[nombre];
+    /* Un solo tratamiento para las 27, que es lo que pidió el equipo el 2026-09-01. Cuál
+       de los dos puede ser lo decide `tratamientoLogos` en brief.ts, y ahí está explicado
+       por qué hoy solo el color se sostiene con los archivos entregados. */
+    return {
+      nombre,
+      logo: ruta && hayMedia(ruta) ? conBase(ruta) : null,
+      tratamiento: tratamientoLogos,
+    };
+  });
+
+/* Dos filas en sentidos opuestos y a la misma velocidad. Se reparten en mitades para que
+   no se vea la misma marca dos veces en pantalla al mismo tiempo; el reparto deja 14 arriba
+   y 13 abajo, que es justo lo que obliga a medir el ritmo por marca y no por vuelta. */
+const aliadosFilaA = aliados.filter((_, i) => i % 2 === 0);
+const aliadosFilaB = aliados.filter((_, i) => i % 2 === 1).reverse();
+
+/** Enlaces del menú lateral. Los mismos del brief, más el ancla de inicio. */
+const enlacesMenu = navegacion.map((n) => ({
+  label: n.nombre,
+  ariaLabel: `Ir a ${n.nombre}`,
+  link: n.ancla,
+}));
+
+/* Solo las que tienen dirección. Pasan al menú lateral con su trazado SVG. */
+const socialesMenu = redes
+  .filter((r): r is (typeof redes)[number] & { url: string } => Boolean(r.url))
+  .map((r) => ({ label: r.nombre, link: r.url, icono: trazosRedes[r.icono] }));
+---
+
+<Base
+  titulo={`${marca.nombre} | ${marca.titular}`}
+  descripcion={marca.bajada}
+  tema="tema-btl"
+  colorBarra="#000000"
+>
+  <!-- Definiciones de flecha. La marca de BTL sube, y toda la página usa ese gesto.
+       El subconjunto latin de Anybody no trae U+2192, así que las flechas son SVG. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="alza" viewBox="0 0 24 24">
+        <path
+          d="M4 19 20 5m0 0h-9m9 0v9"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="square"
+        />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Fondo. Dos capas fijas detrás de todo: el fluido de LiquidEther y una capa de
+       grano por encima que le quita el brillo de simulación y lo integra con la página.
+
+       ES UN SEGUNDO CONTEXTO WEBGL: el carrusel del portafolio ya monta el suyo. Por eso
+       va a resolución 0.28 (el hero de Inmersión usa 0.45) y con `client:idle`, para que
+       no compita con la primera pintura. La isla además NO monta con
+       `prefers-reduced-motion` ni sin puntero fino, así que en móvil no existe. -->
+  <div class="fondo" aria-hidden="true">
+    <EterLiquido
+      client:idle
+      clase="fondo__eter"
+      colores={['#B85A16', '#6E2A08', '#1B2450']}
+      resolucion={0.16}
+      intensidad={2.2}
+      barato
+    />
+    <div class="fondo__grano"></div>
+  </div>
+
+  <!-- 1. Cabecera y navegación global.
+
+       AL CARGAR LA BARRA NO SE VE. Entra deslizándose desde el borde superior en el
+       primer scroll, en el mismo gesto que revela el texto del hero, y se monta sobre la
+       franja de arriba del video. Lo esconde `.js .tema-btl .cab[data-baja]`, colgado de
+       la clase que pone el guion en línea del <head>: sin JavaScript la barra se ve
+       entera, igual que el hero. -->
+  <header class="cab cab--sobre">
+    <div class="contenedor cab__fila">
+      <a class="cab__marca" href="#principal">
+        <img
+          class="cab__isotipo"
+          src={conBase('/marca/btl-trazo.png')}
+          alt=""
+          width="29"
+          height="32"
+          loading="eager"
+        />
+        <span class="cab__nombre">{marca.nombre}</span>
+      </a>
+
+      <!-- EL CTA VUELVE A LA CABECERA, PERO SOLO EN ESCRITORIO.
+
+           El 2026-09-08 bajó al costado del titular porque suelto arriba a la derecha
+           competía con el botón del menú. En escritorio ya no: `.cab__fila` reserva el
+           hueco de ese botón con su `padding-right`, así que la píldora cae a su
+           izquierda y las dos piezas conviven. En anchos de móvil el hueco no alcanza y
+           ahí manda el gemelo del hero: cada uno se esconde donde estorba, con las reglas
+           de `.cab__cta` y `.heroe__cta` en pagina.css.
+
+           SON DOS BOTONES EN EL HTML, NO UNO QUE SE MUEVE. `montarModal` acepta varios
+           abridores para el mismo formulario -y recuerda cuál lo abrió para devolverle el
+           foco-, así que duplicar el enlace no cuesta nada y evita mover nodos con JS. -->
+      <a class="control cab__cta" href="#impulsa" data-abre-impulsa>{impulsa.titulo}</a>
+    </div>
+  </header>
+
+  <!-- Menú lateral. Monta solo en el cliente: sin JavaScript la página cae en la
+       navegación del pie, que lleva los mismos destinos. -->
+  <MenuEscalonado
+    client:load
+    enlaces={enlacesMenu}
+    sociales={socialesMenu}
+    colores={['#161618', '#ED7620']}
+    acento="#0A0A0A"
+    logo={conBase('/marca/btl-trazo.png')}
+  />
+
+  <BarraRedes redes={redes} de={marca.nombre} />
+
+  <main id="principal">
+    <!-- 2. Hero -->
+    <section class="heroe" aria-labelledby="t-heroe">
+      <!-- EL VIDEO VA SIN `poster`, Y ES DELIBERADO.
+
+           El `poster` era la foto vieja del hero, y el navegador la pinta mientras el
+           video no tiene datos: se veía la foto y de golpe saltaba al video. Esa fricción
+           es lo único que el poster aportaba, porque debajo no hay nada que tapar. Sin él,
+           el hero arranca en el negro de la marca -que ahora es el fondo de `.heroe`- y el
+           video entra encima cuando puede pintar.
+
+           La foto no se pierde: viaja en `data-respaldo` y el guion la pone de fondo si el
+           video falla, que es el único caso en el que sigue haciendo falta.
+
+           `preload="auto"` porque este video ES el hero: pedirle al navegador que se lo
+           guarde para luego solo alarga el negro del principio. -->
+      {showreel ? (
+        <video
+          class="heroe__video"
+          src={showreel}
+          data-respaldo={heroFoto}
+          preload="auto"
+          autoplay
+          muted
+          loop
+          playsinline
+        />
+      ) : (
+        <div class="heroe__media" style={`background-image:url('${heroFoto}')`} data-flota></div>
+      )}
+      <!-- El velo ya no pinta nada y por eso no lleva `data-velo`.
+
+           Existía para oscurecer el video mientras el titular iba montado encima. Desde el
+           2026-09-09 el hero de escritorio se apila igual que el de móvil: el video es una
+           banda con su propio sitio y el titular baja a la suya, así que no hay nada que
+           apoyar sobre el video. Lo apaga `.heroe__velo` en pagina.css. El elemento se
+           queda porque este directorio no tiene control de versiones. -->
+      <div class="heroe__velo"></div>
+
+      <!-- LA BANDA DEL TITULAR.
+
+           Es la mitad de abajo del hero: la foto de la portada a sangre, el degradado que
+           la oscurece hacia la izquierda y, encima, el cuerpo del hero alineado a ese lado.
+           El envoltorio existe porque `.contenedor` limita el ancho y la foto tiene que
+           llegar a los dos bordes de la ventana.
+
+           En móvil no se ve: allí la misma foto va debajo, como `.heroe__cierre`. -->
+      <div
+        class="heroe__banda"
+        style={cierreHeroe ? `--foto-banda:url('${cierreHeroe}')` : undefined}
+      >
+        <div class="contenedor heroe__cuerpo">
+          <p class="heroe__micro">{marca.desde} | {marca.micro}</p>
+
+          <!-- LA FRASE VA COMO IMAGEN, NO COMO TEXTO.
+               Hasta el 2026-09-01 se reconstruía con las tipografías del proyecto. Se
+               cambió porque las que tenemos son las versiones de evaluación y no dibujan
+               igual que la marca: mientras llegan las de pago, el archivo del cliente es la
+               única forma de que la frase se vea como es.
+
+               SIGUE SIENDO EL <h1>. El texto no se pierde: va en el `alt`, que es lo que
+               lee un buscador y lo que anuncia un lector de pantalla. Cambia cómo se pinta,
+               no lo que dice la página.
+
+               Si el archivo no está, cae sola a la versión en texto. Es la misma regla que
+               el resto de la página: la ranura se declara, no se rompe. -->
+          <div class="heroe__fila">
+            <h1 id="t-heroe" class="heroe__titular" data-titular>
+            {hayFrase ? (
+              <img
+                class="heroe__frase"
+                src={fraseArte}
+                alt={marca.titular}
+                width="1638"
+                height="1552"
+                fetchpriority="high"
+                loading="eager"
+                decoding="async"
+              />
+            ) : (
+              <Fragment>
+                <span class="d-linea"><span>Haciendo</span></span>
+                <span class="d-linea d-linea--menor"><span>que las cosas</span></span>
+                <span class="d-linea d-linea--pincel"><span>pasen</span></span>
+              </Fragment>
+            )}
+            </h1>
+
+            <!-- Abre el formulario de "Impulsa tu marca" como modal. Sin JavaScript sigue
+                 siendo un enlace de ancla a la sección del formulario, que existe en el HTML.
+
+                 Vivía en la cabecera hasta el 2026-09-08. Bajó aquí, al costado del titular,
+                 porque la cabecera dejó de ser una barra: suelto arriba a la derecha competía
+                 con el botón del menú, que ocupa esa misma esquina.
+
+                 DESDE EL 2026-09-09 ESTE ES EL DE MÓVIL. En escritorio manda el gemelo de la
+                 cabecera y este se esconde; por debajo de 64rem es al revés. Ver la nota del
+                 `.cab__cta` en la cabecera. -->
+            <a class="control heroe__cta" href="#impulsa" data-abre-impulsa>{impulsa.titulo}</a>
+          </div>
+
+          <p class="heroe__bajada">{marca.bajada}</p>
+
+          <p class="heroe__firma">
+            <span class="d-linea d-linea--fuego">
+              <span>
+                <img
+                  class="heroe__isotipo"
+                  src={conBase('/marca/btl-trazo.png')}
+                  alt=""
+                  width="18"
+                  height="20"
+                  loading="eager"
+                />
+                {marca.direccion}
+              </span>
+            </span>
+          </p>
+
+          <!-- Un solo botón desde el 2026-09-01: BTL quitó "Iniciar brief B2B" y renombró
+               el otro, que ahora lleva a la rejilla de áreas y no al portafolio. -->
+          <div class="heroe__acciones">
+            <a class="control boton-solido" href="#areas">Lo que hacemos</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Decorativa y por tanto con `alt` vacío: no documenta ningún evento del cliente,
+           y ponerle un pie sería inventarle un caption que BTL no dio.
+
+           SOLO SE VE EN MÓVIL, y lo decide el CSS. Desde el 2026-09-09 escritorio usa esta
+           misma foto, pero de fondo de `.heroe__banda` y no como pieza aparte: allí el
+           titular va encima de ella, aquí va debajo. Un solo archivo, dos papeles. -->
+      {cierreHeroe && (
+        <img class="heroe__cierre" src={cierreHeroe} alt="" loading="lazy" decoding="async" />
+      )}
+    </section>
+
+    <!-- Cinta reactiva al scroll. Va aria-hidden dentro del propio componente: repite
+         texto que ya está en el hero y en el pie, y leerla en voz alta sería ruido. -->
+    <div class="d-cinta">
+      <CintaVelocidad client:visible filas={filasCinta} />
+    </div>
+
+    <!-- 3. Trayectoria y barra de datos -->
+    <section class="seccion trayectoria" id="trayectoria" aria-labelledby="t-tray">
+      <div class="contenedor">
+        <p class="etiqueta"><span>Nuestra trayectoria</span></p>
+        <h2 id="t-tray" data-lineas>Cifras que respaldan nuestra historia</h2>
+
+        <div class="cifras-rejilla">
+          {cifras.map((c, i) => (
+            <div class="cifra">
+              <CifraDirectriz
+                client:visible
+                valor={c.valor}
+                prefijo={c.prefijo}
+                sufijo={c.sufijo}
+                retraso={0}
+              />
+              <p class="cifra__que">{c.que}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Manifiesto de marca -->
+    <section class="seccion manifiesto" id="manifiesto" aria-labelledby="t-mani">
+      <div class="contenedor">
+        <p class="etiqueta"><span>{manifiesto.kicker}</span></p>
+
+        <div class="manifiesto__cuerpo">
+          <div class="sube">
+            <h2 id="t-mani" data-lineas>{manifiesto.titular}</h2>
+
+            <div class="manifiesto__texto parrafo" style="margin-top:1.75rem">
+              {manifiesto.parrafos.map((p, i) => (
+                <p data-crece={i === manifiesto.parrafos.length - 1 ? '' : undefined}>{p}</p>
+              ))}
+            </div>
+          </div>
+
+          <div class="manifiesto__fotos">
+            <Pieza
+              src={conBase('/obra/historia-collage.jpg')}
+              alt="Collage conmemorativo de los 20 años de trayectoria de BTL de Venezuela."
+              formato="Retrato"
+              desde="abajo"
+              flota
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Próximos hitos. El formulario NO vive aquí: está en la sección
+         `#patrocinio`, justo antes del pie, y el guion la convierte en modal. Así la
+         sección ocupa una pantalla y sin JavaScript el formulario sigue existiendo. -->
+    <section class="seccion hito" id="hitos" aria-labelledby="t-hito">
+      <div class="contenedor">
+        <p class="etiqueta"><span>{hito.kicker}</span></p>
+        <h2 id="t-hito" data-lineas>{hito.titularSeccion}</h2>
+
+        <div class="hito__ficha sube">
+          <Pieza
+            src={conBase('/obra/karina-hito.jpg')}
+            alt="Afiche de la gira Karina, La Voz de Nuestras Vidas."
+            formato="Libre"
+            desde="abajo"
+            clase="hito__arte"
+          />
+
+          <div class="hito__texto">
+            <p class="hito__categoria">{hito.categoria}</p>
+            <h3>{hito.titular}</h3>
+            {hito.parrafos.map((p) => <p>{p}</p>)}
+
+            <a class="control boton-solido hito__cta" href="#patrocinio" data-abre-patrocinio>
+              {hito.cta}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Áreas de trabajo.
+         La sección "Nuestro trabajo" que iba aquí, con el carrusel circular del
+         portafolio, la eliminó BTL el 2026-09-01.
+
+         Desde el 2026-09-08 la rejilla no lleva a ninguna parte: la ficha del área se abre
+         sobre esta misma sección, girando. El componente escribe las ocho fichas debajo de
+         la rejilla y su guion se las lleva a un <dialog>, así que sin JavaScript siguen
+         estando y los enlaces de la rejilla son anclas que funcionan. -->
+    <section class="seccion areas" id="areas" aria-labelledby="t-areas">
+      <div class="contenedor">
+        <p class="etiqueta"><span>Áreas de trabajo</span></p>
+        <h2 id="t-areas" data-lineas>Explora nuestras capacidades</h2>
+
+        <TarjetasAreas tarjetas={tarjetasAreas} />
+      </div>
+    </section>
+
+    <!-- 8. Marcas aliadas -->
+    <section class="seccion marcas" id="marcas" aria-labelledby="t-marcas">
+      <div class="contenedor">
+        <p class="etiqueta"><span>Marcas y aliados</span></p>
+        <h2 id="t-marcas" data-lineas>Marcas líderes que han confiado en nuestro criterio.</h2>
+      </div>
+
+      <div class="marcas__cinta">
+        <!-- MISMO RITMO EN LAS DOS FILAS, y por eso se pide por marca y no por vuelta: las
+             filas tienen 14 y 13 marcas, así que una vuelta de la misma duración las movía
+             a velocidades distintas. Ver la nota de `ritmo` en el componente. -->
+        <MarquesinaLogos items={aliadosFilaA} sentido="izquierda" ritmo={5} />
+        <MarquesinaLogos items={aliadosFilaB} sentido="derecha" ritmo={5} />
+      </div>
+
+    </section>
+
+    <!-- 9. Contacto, operaciones y presencia -->
+    <section class="seccion bases" id="contacto" aria-labelledby="t-bases">
+      <div class="contenedor">
+        <p class="etiqueta"><span>Contacto | Operaciones y presencia</span></p>
+        <h2 id="t-bases" data-lineas>Hablemos de ejecución. La logística empieza aquí.</h2>
+
+        <div class="bases__rejilla">
+          {bases.map((b) => (
+            <div class="base sube">
+              <!-- El país va encima del hub y en blanco: es el escalón de arriba de la
+                   jerarquía, y el naranja se reserva para el nombre. -->
+              {b.pais && <p class="base__pais">{b.pais}</p>}
+              <p class="base__nombre">{b.nombre}</p>
+              <div class="base__datos">
+                <!-- `tel:`, no `wa.me`. Esto era un enlace de WhatsApp y mandaba al
+                     +58 desde la tarjeta de Caracas, que es justo lo que no se queria.
+                     Cambiarle el numero no servia: la tarjeta ENSEÑA el telefono de su
+                     hub, asi que apuntar a un +1 mientras se lee un +58 seria mentir al
+                     que pulsa. Como llamada sigue siendo cierto en las dos tarjetas, y
+                     todo el WhatsApp del sitio queda en el +1. -->
+                <a
+                  class="cifras"
+                  href={`tel:${b.telefono.replace(/\s/g, '')}`}
+                  aria-label={`Llamar al ${b.telefono}`}
+                >{b.telefono}</a>
+                <a href={`mailto:${b.correo}`}>{b.correo}</a>
+                <p class="base__lugar">{b.lugar}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Contacto directo -->
+    <section class="seccion cierre" aria-labelledby="t-cierre">
+      <div class="contenedor">
+        <p class="etiqueta"><span>{cierre.kicker}</span></p>
+        <h2 id="t-cierre" data-lineas>{cierre.titular}</h2>
+
+        <div class="cierre__acciones">
+          <a class="control" href={whatsapp.enlace} target="_blank" rel="noopener">Agendar reunión directa</a>
+          <!-- Abre el mismo formulario que el boton de la cabecera: `montarModal` acepta
+               varios abridores y este es uno mas. Era un `mailto:`, y en un equipo sin
+               cliente de correo configurado el boton no hacia nada visible. El ancla queda
+               como respaldo para cuando no hay JavaScript. -->
+          <a class="control boton-solido" href="#impulsa" data-abre-impulsa>
+            Enviar brief por correo
+          </a>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Formulario de "Impulsa tu marca", el que abre el botón de la cabecera. Misma
+       mecánica que el de patrocinio: sección normal en el HTML, y el guion la mueve
+       dentro de un <dialog>. Los campos los pidió BTL el 2026-09-01. -->
+  <section class="seccion--corta patrocinio" id="impulsa" aria-labelledby="t-impulsa">
+    <div class="contenedor patrocinio__caja">
+      <p class="etiqueta"><span>Contacto comercial</span></p>
+      <h2 id="t-impulsa" class="patrocinio__titulo">{impulsa.titulo}</h2>
+
+      <Formulario
+        idTitulo="t-impulsa"
+        titulo={impulsa.titulo}
+        entrada={impulsa.entrada}
+        asunto={impulsa.asunto}
+        boton={impulsa.boton}
+        campos={impulsa.campos}
+        prefijo="im"
+      />
+    </div>
+  </section>
+
+  <!-- Formulario de patrocinio. Sin JavaScript es una sección normal a la que se llega
+       por el ancla `#patrocinio`. Con JavaScript, el guion la mueve dentro de un <dialog>
+       y el botón de la sección de Karina la abre como modal. -->
+  <section class="seccion--corta patrocinio" id="patrocinio" aria-labelledby="t-patro">
+    <div class="contenedor patrocinio__caja">
+      <p class="etiqueta"><span>{hito.categoria}</span></p>
+      <h2 id="t-patro" class="patrocinio__titulo">{hito.cta}</h2>
+
+      <form
+        class="forma"
+        action="https://api.web3forms.com/submit"
+        method="POST"
+        aria-label="Formulario de patrocinio"
+      >
+        <input type="hidden" name="access_key" value={claveFormulario} />
+        <input type="hidden" name="subject" value="Patrocinio: Karina, La Voz de Nuestras Vidas" />
+        <input type="hidden" name="from_name" value="Patrocinio Karina" />
+        <input type="checkbox" name="botcheck" class="oculto-visual" tabindex="-1" autocomplete="off" />
+
+        <div class="forma__rejilla">
+          {camposPatrocinio.map((c) => (
+            <p class="campo">
+              <label for={`p-${c.id}`}>{c.etiqueta}</label>
+              <input
+                id={`p-${c.id}`}
+                name={c.etiqueta}
+                type={c.tipo}
+                autocomplete={c.autocomplete}
+                required
+              />
+            </p>
+          ))}
+
+          <p class="campo campo--ancho">
+            <label for="p-forma">¿Cómo quieres participar?</label>
+            <select id="p-forma" name="Como quiere participar" required>
+              <option value="">Elige una opción</option>
+              {formasParticipacion.map((f) => <option value={f}>{f}</option>)}
+            </select>
+          </p>
+
+          <p class="campo campo--ancho">
+            <label for="p-marca">Cuéntanos sobre tu marca</label>
+            <textarea id="p-marca" name="Sobre la marca" required></textarea>
+          </p>
+        </div>
+
+        <div class="forma__pie">
+          <button class="control boton-solido" type="submit" disabled={!claveFormulario}>
+            {hito.cta}
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 11. Pie de página de la marca. -->
+  <footer class="pie-cliente" aria-label="Pie de página">
+    <div class="contenedor">
+      <div class="pie-cliente__alto">
+        <div>
+          <div class="pie-cliente__marca">
+            <img
+              class="pie-cliente__isotipo"
+              src={conBase('/marca/btl-trazo.png')}
+              alt=""
+              width="41"
+              height="45"
+              loading="lazy"
+            />
+            <span class="pie-cliente__nombre">{marca.nombre}</span>
+          </div>
+          <p class="pie-cliente__lema">{marca.pie}</p>
+        </div>
+
+        <!-- Todas llevan a algún sitio desde el 2026-09-01: BTL pidió que el menú del pie
+             fuera el de las secciones finales, y con eso salieron "Proyectos" y
+             "Novedades", que nunca tuvieron destino. -->
+        <nav class="pie-cliente__nav" aria-label="Navegación del pie">
+          {navegacionPie.map((n) => <a href={n.ancla}>{n.nombre}</a>)}
+        </nav>
+      </div>
+
+      <!-- Solo iconos, sin la palabra "Síguenos" y sin el nombre al lado, que es lo que
+           pidió BTL el 2026-09-01. El orden lo fija data/brief.ts.
+
+           El nombre no desaparece del documento, se va de la pantalla: va en el
+           `aria-label` del enlace y en el `title`. Un enlace cuyo único contenido es un
+           dibujo se anuncia vacío sin eso.
+
+           La red sin dirección (hoy TikTok) sale apagada y sin enlace, no se esconde: es
+           una ranura declarada, igual que las fotos que faltan. -->
+      <nav class="pie-cliente__redes" aria-label="Redes sociales de BTL de Venezuela">
+        <ul class="pie-cliente__lista">
+          {redes.map((r) =>
+            r.url ? (
+              <li>
+                <a class="red-icono" href={r.url} aria-label={r.nombre} title={r.nombre}>
+                  <IconoRed nombre={r.icono} tamano={20} />
+                </a>
+              </li>
+            ) : (
+              <li>
+                <span class="red-icono red-icono--inerte" title={`${r.nombre}: falta la dirección`}>
+                  <IconoRed nombre={r.icono} tamano={20} />
+                  <span class="oculto-visual">{r.nombre}, dirección pendiente</span>
+                </span>
+              </li>
+            ),
+          )}
+        </ul>
+      </nav>
+
+      <div class="pie-cliente__legal">
+        <p>&copy; 2026 {marca.nombre}. Todos los derechos reservados.</p>
+        <p>Política de Privacidad &middot; Términos y Condiciones</p>
+      </div>
+    </div>
+  </footer>
+
+  <Entradas />
+</Base>
+
+<script>
+  /**
+   * Guion de scroll del recorrido de capitulos.
+   *
+   * Dos piezas, y ninguna anima nada que no sea `clip-path` o `transform`:
+   *   1. Cada foto de capitulo se descubre por recorte al llegar. Una sola vez: es una
+   *      entrada, no un efecto de ida y vuelta.
+   *   2. Los numeros de capitulo se mueven a media velocidad del scroll. Es lo que hace
+   *      que el limite entre un capitulo y el siguiente deje de leerse como un corte:
+   *      hay algo que ya se esta moviendo cuando el siguiente entra.
+   *
+   * Con `prefers-reduced-motion` no se registra nada y las fotos se muestran completas:
+   * montar ScrollTrigger solo para no usarlo seria trabajo tirado.
+   */
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /**
+   * Entrada por lineas enmascaradas.
+   *
+   * Cada `.d-linea` recorta y su <span> interior sube desde debajo del borde. El estado
+   * inicial lo pone este guion y no el CSS, para que sin JavaScript el texto se vea
+   * entero, que es lo unico correcto en un titular.
+   *
+   * Ademas del desplazamiento se anima `font-stretch`, de 80% a su ancho final. El eje de
+   * ancho variable de Anybody es la firma de esta pagina: la entrada no es un desliz
+   * generico, es el mismo gesto de ancho que ordena toda la jerarquia.
+   */
+  function entradaPorLineas(raiz: ParentNode, base = 140) {
+    const lineas = raiz.querySelectorAll<HTMLElement>('.d-linea > span');
+    if (!lineas.length) return;
+
+    if (quieto) return;
+
+    lineas.forEach((linea, i) => {
+      const anchoFinal = getComputedStyle(linea).fontStretch;
+      linea.dataset.ancho = anchoFinal;
+      linea.style.transform = 'translate3d(0, 115%, 0)';
+      linea.style.fontStretch = '80%';
+      linea.style.transition =
+        'transform 1s cubic-bezier(0.23, 1, 0.32, 1), font-stretch 1.1s cubic-bezier(0.23, 1, 0.32, 1)';
+      /* 70ms de escalon: lo justo para que se lea como cascada y no como retraso. */
+      linea.style.transitionDelay = `${base + i * 70}ms`;
+    });
+
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        lineas.forEach((linea) => {
+          linea.style.transform = 'translate3d(0, 0, 0)';
+          linea.style.fontStretch = linea.dataset.ancho ?? '';
+        });
+      }),
+    );
+  }
+
+  /**
+   * El hero entra AL PRIMER SCROLL, no al cargar.
+   *
+   * Cambiado el 2026-09-03, cuando llego el video de fondo: la pagina abre con el video
+   * solo y el texto se revela cuando el visitante baja. El CSS pone el estado escondido;
+   * aqui solo se decide cuando soltarlo.
+   *
+   * `scrollY > 0` cubre la recarga a mitad de pagina, donde el evento no llega a dispararse
+   * porque el navegador restaura la posicion antes de que corra esto. Con movimiento
+   * reducido se muestra de una: quien pidio menos movimiento no tiene por que hacer scroll
+   * para leer el titular de la pagina.
+   */
+  /**
+   * Respaldo del video del hero.
+   *
+   * El <video> va sin `poster` para que el hero no ensene la foto vieja antes de arrancar
+   * (ver el comentario del marcado). El precio es que si el video no carga, el hero se
+   * queda en negro. Aqui se paga: ante un error se esconde el video y la foto vuelve como
+   * fondo de la seccion, que es exactamente lo que el `poster` hacia, pero solo cuando de
+   * verdad hace falta.
+   */
+  const videoHeroe = document.querySelector<HTMLVideoElement>('.heroe__video');
+
+  if (videoHeroe) {
+    videoHeroe.addEventListener('error', () => {
+      const respaldo = videoHeroe.dataset.respaldo;
+      const seccion = videoHeroe.closest<HTMLElement>('.heroe');
+      if (!respaldo || !seccion) return;
+      videoHeroe.hidden = true;
+      seccion.style.backgroundImage = `url('${respaldo}')`;
+      seccion.style.backgroundSize = 'cover';
+      seccion.style.backgroundPosition = 'center';
+    });
+
+    /**
+     * EL LOOP EMPIEZA EN EL PRIMER FOTOGRAMA CON IMAGEN, NO EN EL CERO.
+     *
+     * El montaje del cliente abre con 0,54s en negro. Al final tenia otros 2,5s y esos si
+     * se cortaron del archivo el 2026-09-09 -recorte sin recomprimir, ver la nota de
+     * `rutaShowreel`-, pero la cabecera negra no se puede cortar igual: el keyframe
+     * siguiente esta en el segundo 3,08 y quitarla a lo bruto se llevaria por delante dos
+     * segundos y medio de imagen. Recomprimir para poder cortar ahi cuesta calidad y no
+     * ahorra peso -se probo: a CRF 21 el archivo salia MAS grande que el original-, asi
+     * que la cabecera se salta en reproduccion en vez de en el archivo.
+     *
+     * POR QUE `ended` Y NO EL `loop` NATIVO: con `loop` puesto, `ended` no se dispara
+     * nunca y el unico gancho seria `timeupdate`, que llega cuatro veces por segundo. Con
+     * esa resolucion el salto se nota tanto como el negro que viene a quitar. Apagando
+     * `loop` desde aqui, `ended` cae justo al acabar y el salto es un `seek` a un punto ya
+     * descargado y a un pelo del keyframe cero: imperceptible.
+     *
+     * EL `loop` SIGUE ESCRITO EN EL HTML A PROPOSITO. Solo se apaga si este guion corre.
+     * Sin JavaScript el video sigue dando vueltas como siempre, con su medio segundo de
+     * negro: peor, pero nunca un video que se para en seco.
+     */
+    const INICIO_UTIL = 0.55;
+
+    /* Un `seek` antes de que haya datos puede rebotar. No pasa nada y por eso va envuelto:
+       el siguiente disparo llega con el video ya listo. */
+    const irAlPrimerFotograma = () => {
+      try {
+        videoHeroe.currentTime = INICIO_UTIL;
+      } catch {
+        /* Sin datos todavia. Se reintenta en el proximo evento. */
+      }
+    };
+
+    videoHeroe.loop = false;
+
+    /* AL CARGAR SOLO SE SALTA SI HACE FALTA. Una recarga a media pagina puede restaurar el
+       video por donde iba, y arrastrarlo al principio seria peor que el medio segundo de
+       negro que venimos a quitar. */
+    videoHeroe.addEventListener('loadeddata', () => {
+      if (videoHeroe.currentTime < INICIO_UTIL) irAlPrimerFotograma();
+    });
+
+    /* AL TERMINAR SE SALTA SIEMPRE, SIN COMPARAR NADA.
+
+       Y es la diferencia entre que esto funcione o se cuelgue: en `ended` el reloj vale ya
+       la duracion entera, asi que cualquier condicion del tipo "solo si va por delante del
+       primer fotograma util" sale falsa, el video se queda al final y el `play()` lo
+       devuelve a `ended` en el acto. Un bucle de eventos con la imagen congelada. */
+    videoHeroe.addEventListener('ended', () => {
+      irAlPrimerFotograma();
+      /* `ended` deja el video en pausa. La promesa se ignora a proposito: va `muted`, asi
+         que la politica de autoreproduccion no la rechaza, y si algun dia lo hiciera lo
+         correcto es quedarse quieto y no reventar la consola. */
+      void videoHeroe.play().catch(() => {});
+    });
+  }
+
+  /* ==================================================================================
+     TODO ESTE BLOQUE ESTA INERTE DESDE EL 2026-09-09. NO LO BORRES SIN LEER ESTO.
+
+     Montaba la entrada del hero de escritorio: la pagina abria con el video a pantalla
+     completa, el texto y la cabecera escondidos y el scroll BLOQUEADO, y al primer gesto
+     de bajar entraba todo en cascada. Se apago cuando el hero de escritorio paso a
+     apilarse como el de movil: si el video es una banda y el titular va debajo, el texto
+     ya queda fuera del pliegue por geometria, y esconderlo ademas solo dejaba la pagina
+     congelada al cargar sin ganar nada.
+
+     COMO ESTA APAGADO: no se toco una linea de aqui. Se quitaron del HTML los atributos
+     `data-revela`, `data-velo` y `data-baja`, que son lo unico que estas consultas
+     buscan. Sin ellos `cuerpoHeroe` es null, el `if` grande no entra y no se registra
+     ningun escuchador ni se bloquea el scroll. Las reglas de pagina.css que obedecian a
+     esos atributos quedan igual de inertes, y estan marcadas alli.
+
+     COMO SE REVIVE: se devuelven los tres atributos al marcado. Nada mas.
+
+     Se conserva entero, y no resumido, porque este directorio no tiene control de
+     versiones: borrarlo seria perderlo.
+     ================================================================================== */
+
+  /**
+   * La cabecera entra con el hero.
+   *
+   * El atributo `data-baja` ya viene en el HTML y la regla que lo obedece cuelga de `.js`:
+   * si el guion no llegara a correr, la barra se ve igual. Aqui solo se suelta, en la misma
+   * trampilla de un solo sentido que el cuerpo del hero -al quitar el atributo desaparece
+   * lo unico que escondia, y ninguna transicion viva puede volver a esconderlo-.
+   */
+  const cabecera = document.querySelector<HTMLElement>('.cab');
+
+  const cuerpoHeroe = document.querySelector<HTMLElement>('.heroe [data-revela]');
+  /* El velo viaja con el texto: entra con el y se suelta con el, en la misma trampilla. */
+  const veloHeroe = document.querySelector<HTMLElement>('.heroe [data-velo]');
+
+  if (!cuerpoHeroe) cabecera?.removeAttribute('data-baja');
+
+  if (cuerpoHeroe) {
+    const raiz = document.documentElement;
+
+    /**
+     * Bloqueo del scroll mientras el hero entra.
+     *
+     * `overflow: hidden` en <html> quita la barra de scroll, y sin la barra el contenido
+     * se ensancha de golpe: la pagina entera da un tiron lateral al bloquear y otro al
+     * soltar. El relleno compensa exactamente ese ancho. En un trackpad la barra mide 0 y
+     * no se toca nada.
+     */
+    const bloquearScroll = (si: boolean) => {
+      if (si) {
+        const barra = window.innerWidth - raiz.clientWidth;
+        if (barra > 0) raiz.style.paddingRight = `${barra}px`;
+        raiz.style.overflow = 'hidden';
+      } else {
+        raiz.style.overflow = '';
+        raiz.style.paddingRight = '';
+      }
+    };
+
+    /* Con el scroll bloqueado el evento `scroll` no llega a dispararse: hay que escuchar
+       la INTENCION de bajar, no el resultado. `focusin` y `pointerdown` estan por
+       obligacion, no por gusto: sin ellos, tabular hacia un enlace de mas abajo o pulsar
+       el boton del hero deja al visitante encerrado en una pagina que no se mueve. */
+    const disparos = ['wheel', 'touchmove', 'keydown', 'pointerdown', 'focusin', 'scroll'];
+
+    /**
+     * EL REVELADO ES UNA TRAMPILLA DE UN SOLO SENTIDO.
+     *
+     * Al terminar la entrada se quita `data-revela`, y con el atributo se va la unica
+     * regla que escondia algo. A partir de ahi el texto del hero es HTML corriente:
+     * ninguna transicion lo sostiene y nada puede volver a esconderlo.
+     *
+     * No es cosmetico. Antes la visibilidad dependia de una transicion viva, y una
+     * transicion que se congela -el reloj de animacion se para en las pestanas de fondo,
+     * y un repintado la reinicia- se pinta en su valor inicial, que era `opacity: 0`. El
+     * texto del hero desaparecia cada vez que el video reiniciaba su bucle. Es la misma
+     * trampa que ya esta documentada arriba de `.heroe__frase` en pagina.css.
+     *
+     * Por eso se suelta con un temporizador y no con `transitionend`: si el reloj esta
+     * parado el evento no llega nunca, que es justo el caso del que hay que salir.
+     */
+    const revelarHeroe = () => {
+      disparos.forEach((e) => window.removeEventListener(e, revelarHeroe));
+      cuerpoHeroe.classList.add('revelado');
+      veloHeroe?.classList.add('revelado');
+      cabecera?.classList.add('revelada');
+
+      /* AQUI YA NO SE LLAMA A `entradaPorLineas`. La firma hacia ademas su propia entrada
+         por lineas, encima de la del bloque, y esa deja estilos en linea que la sostienen:
+         el mismo `transform` congelado que escondia el hero, en pequeno y recortado por el
+         `overflow` de `.d-linea`. Sobra: el cuerpo entero ya sube. */
+
+      /* 1250ms: el ultimo hijo arranca a los 360 y tarda 700; el velo tarda 900. */
+      window.setTimeout(() => {
+        cuerpoHeroe.removeAttribute('data-revela');
+        veloHeroe?.removeAttribute('data-velo');
+        cabecera?.removeAttribute('data-baja');
+        bloquearScroll(false);
+      }, 1250);
+    };
+
+    /**
+     * EN MOVIL EL HERO SE VE ENTERO DESDE EL PRIMER FOTOGRAMA.
+     *
+     * El revelado al scroll se penso para el hero de escritorio, donde el video llena la
+     * ventana y el texto va encima: abrir con el video solo es el efecto. En movil el hero
+     * es otra cosa -franja de video, titular debajo, foto de cierre- y esconder el texto
+     * deja una pantalla que parece a medio cargar, sin nada que anuncie que hay que
+     * empujarla. Ademas bloquea el scroll de salida en la pantalla mas impaciente.
+     *
+     * El corte es el mismo 46rem de la media query que reordena el hero: si cambia uno,
+     * tiene que cambiar el otro.
+     */
+    const esMovil = window.matchMedia('(max-width: 46rem)').matches;
+
+    /* Sin animacion no hay nada que proteger: ni se esconde ni se bloquea. Cubre tambien
+       la recarga a media pagina, donde el navegador restaura la posicion antes de que
+       corra esto y esperar un scroll dejaria el hero vacio a la espalda del visitante. */
+    if (quieto || esMovil || window.scrollY > 0) {
+      cuerpoHeroe.removeAttribute('data-revela');
+      veloHeroe?.removeAttribute('data-velo');
+      cabecera?.removeAttribute('data-baja');
+    } else {
+      bloquearScroll(true);
+      disparos.forEach((e) =>
+        window.addEventListener(e, revelarHeroe, { once: true, passive: true }),
+      );
+    }
+  }
+
+  /**
+   * Formularios en modal.
+   *
+   * Cada formulario se escribe en el HTML como una seccion normal al final de la pagina.
+   * Aqui se mueve dentro de un <dialog> y el boton que le corresponde pasa a abrirlo. Sin
+   * JavaScript no pasa nada de esto: el boton es un enlace de ancla y la seccion sigue
+   * ahi, asi que ningun formulario desaparece.
+   *
+   * <dialog> nativo a proposito: trae la trampa de foco, el cierre con Escape y el
+   * ::backdrop sin escribir una linea. No hace falta ninguna libreria.
+   *
+   * Son dos desde el 2026-09-01: el de patrocinio de la gira, que abre el boton de Karina,
+   * y el de "Impulsa tu marca", que abre el boton de la cabecera. La mecanica es la misma
+   * y por eso esta escrita una sola vez.
+   */
+  function montarModal(idSeccion: string, selectorAbridor: string, idTitulo: string) {
+    const seccion = document.querySelector<HTMLElement>(idSeccion);
+    const abridores = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>(selectorAbridor),
+    );
+
+    if (!seccion || !abridores.length || typeof HTMLDialogElement !== 'function') return;
+
+    const dialogo = document.createElement('dialog');
+    dialogo.className = 'modal';
+    dialogo.setAttribute('aria-labelledby', idTitulo);
+
+    const cerrar = document.createElement('button');
+    cerrar.type = 'button';
+    cerrar.className = 'modal__cerrar';
+    cerrar.setAttribute('aria-label', 'Cerrar el formulario');
+    cerrar.textContent = 'Cerrar';
+
+    seccion.replaceWith(dialogo);
+    dialogo.append(cerrar, seccion);
+    document.body.append(dialogo);
+
+    /* Quien lo abrio, para devolverle el foco al cerrar. Con varios botones apuntando al
+       mismo formulario, recordar solo uno mandaria el foco a la otra punta de la pagina. */
+    let ultimo: HTMLElement | null = null;
+
+    abridores.forEach((abridor) => {
+      abridor.addEventListener('click', (e) => {
+        e.preventDefault();
+        ultimo = abridor;
+        dialogo.showModal();
+        /* El dialogo desplaza, y si algo lo dejo corrido de una apertura anterior el
+           formulario aparece fuera de la vista: se ve el boton de cerrar, que es pegajoso,
+           y debajo nada. Vuelve arriba siempre. */
+        dialogo.scrollTop = 0;
+        /* Al primer campo, no al boton de cerrar. */
+        dialogo
+          .querySelector<HTMLInputElement>('input:not([type=hidden]):not(.oculto-visual)')
+          ?.focus();
+      });
+    });
+
+    cerrar.addEventListener('click', () => dialogo.close());
+
+    /* Clic en el fondo. El <dialog> ocupa toda la ventana, asi que el fondo es el propio
+       elemento: si el clic cae fuera de la caja del formulario, se cierra. */
+    dialogo.addEventListener('click', (e) => {
+      if (e.target === dialogo) dialogo.close();
+    });
+
+    dialogo.addEventListener('close', () => ultimo?.focus());
+
+    /* Envio asincrono por AJAX/fetch: evita la redireccion de Web3Forms, cierra el modal
+       y muestra el aviso de confirmacion en la propia pagina. */
+    const forma = seccion.querySelector<HTMLFormElement>('form');
+    if (forma) {
+      forma.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const boton = forma.querySelector<HTMLButtonElement>('button[type="submit"]');
+        const textoOriginal = boton ? boton.textContent : '';
+        if (boton) {
+          boton.disabled = true;
+          boton.textContent = 'Enviando...';
+        }
+
+        forma.querySelector('.forma__error')?.remove();
+
+        try {
+          /* JSON, no FormData. En multipart el nombre del campo viaja en una cabecera
+             que Web3Forms decodifica como latin-1, y la etiqueta "Telefono" llegaba al
+             correo con la tilde rota. Con JSON el cuerpo es UTF-8 declarado y los acentos llegan
+             bien. Si algun dia un formulario lleva archivo, ese vuelve a FormData. */
+          const respuesta = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            body: JSON.stringify(Object.fromEntries(new FormData(forma))),
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+          });
+
+          const resultado = await respuesta.json();
+
+          if (respuesta.status === 200 && resultado.success) {
+            forma.reset();
+            dialogo.close();
+            mostrarToast('Tu correo ha sido enviado con éxito.');
+          } else {
+            throw new Error(resultado.message || 'Error al procesar el formulario');
+          }
+        } catch {
+          const aviso = document.createElement('p');
+          aviso.className = 'forma__aviso forma__error';
+          aviso.innerHTML = '<strong>No se pudo enviar el mensaje.</strong> Por favor intenta de nuevo o escribe a <a href="mailto:contacto@btldevenezuela.com">contacto@btldevenezuela.com</a>.';
+          forma.append(aviso);
+        } finally {
+          if (boton) {
+            boton.disabled = false;
+            boton.textContent = textoOriginal;
+          }
+        }
+      });
+    }
+  }
+
+  let toastTimer: number | undefined;
+
+  function mostrarToast(mensaje: string) {
+    let toast = document.querySelector<HTMLElement>('.toast-exito');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'toast-exito';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      toast.innerHTML = `
+        <svg class="toast-exito__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <div class="toast-exito__texto">
+          <strong>Mensaje enviado</strong>
+          <span>${mensaje}</span>
+        </div>
+        <button type="button" class="toast-exito__cerrar" aria-label="Cerrar aviso">&times;</button>
+      `;
+      document.body.appendChild(toast);
+
+      toast.querySelector('.toast-exito__cerrar')?.addEventListener('click', () => {
+        toast?.classList.remove('visible');
+      });
+    } else {
+      const span = toast.querySelector('.toast-exito__texto span');
+      if (span) span.textContent = mensaje;
+    }
+
+    void toast.offsetWidth;
+    toast.classList.add('visible');
+
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toast?.classList.remove('visible');
+    }, 6000);
+  }
+
+  montarModal('#patrocinio', '[data-abre-patrocinio]', 't-patro');
+  montarModal('#impulsa', '[data-abre-impulsa]', 't-impulsa');
+
+
+
+  /**
+   * Titulares que entran por lineas al llegar.
+   *
+   * El guion parte el texto en lineas y no el markup: escribir los <span> a mano en cada
+   * <h2> obligaria a decidir donde corta cada titular, y eso cambia con el ancho. Aqui se
+   * mide donde cae cada salto de linea REAL y se envuelve.
+   */
+  function partirEnLineas(h: HTMLElement) {
+    const texto = h.textContent ?? '';
+    if (!texto.trim()) return;
+
+    /* Una palabra por <span> para poder medir en que linea cae cada una. */
+    h.textContent = '';
+    const palabras = texto.trim().split(/\s+/).map((palabra) => {
+      const span = document.createElement('span');
+      span.textContent = palabra;
+      span.style.display = 'inline-block';
+      h.append(span, document.createTextNode(' '));
+      return span;
+    });
+
+    /* Agrupa por posicion vertical: las palabras con el mismo `offsetTop` son una linea. */
+    const lineas: HTMLElement[][] = [];
+    let alturaPrevia: number | null = null;
+    palabras.forEach((span) => {
+      const arriba = span.offsetTop;
+      if (alturaPrevia === null || Math.abs(arriba - alturaPrevia) > 4) lineas.push([]);
+      alturaPrevia = arriba;
+      lineas[lineas.length - 1].push(span);
+    });
+
+    h.textContent = '';
+    lineas.forEach((linea) => {
+      const caja = document.createElement('span');
+      caja.className = 'd-linea';
+      const interior = document.createElement('span');
+      interior.textContent = linea.map((s) => s.textContent).join(' ');
+      caja.append(interior);
+      h.append(caja);
+    });
+  }
+
+  const titulares = document.querySelectorAll<HTMLElement>('[data-lineas]');
+  titulares.forEach(partirEnLineas);
+
+  if (quieto) {
+    /* Movimiento reducido: se conserva la opacidad, que ayuda a entender que algo llego,
+       y se quitan los recortes y los desplazamientos, que son los que marean. */
+    document
+      .querySelectorAll<HTMLElement>('[data-marco]')
+      .forEach((el) => el.classList.add('revelado'));
+    document
+      .querySelectorAll<HTMLElement>('.cifra')
+      .forEach((el) => el.classList.add('dentro'));
+  } else {
+    /* 0. LAS CIFRAS, ANCLADAS.
+     *
+     * La seccion se queda quieta y el scroll va sacando las seis cifras una a una. Cuando
+     * han salido todas, se suelta y la pagina sigue. Es el unico anclaje de la pagina:
+     * dos serian un truco, uno es un momento.
+     *
+     * Sin `scrub`: el `scrub` ata la animacion a la posicion del scroll y convierte el pop
+     * en un desvanecido lento gobernado por la rueda. Aqui el scroll solo decide CUANTAS
+     * han salido; el pop de cada una lo sigue haciendo el CSS a su propia velocidad.
+     *
+     * `toggle` y no `add`: al subir se deshacen, que es lo que espera cualquiera que
+     * retrocede dentro de una seccion anclada.
+     *
+     * En movil no se ancla. Un `pin` con la barra del navegador entrando y saliendo da
+     * saltos, y ahi la seccion es alta de por si.
+     */
+    const seccionCifras = document.querySelector<HTMLElement>('.trayectoria');
+    const cifrasEls = gsap.utils.toArray<HTMLElement>('.cifra');
+    const anclable = window.matchMedia('(min-width: 64rem)').matches;
+
+    if (seccionCifras && cifrasEls.length && anclable) {
+      ScrollTrigger.create({
+        trigger: seccionCifras,
+        start: 'top top',
+        end: () => '+=' + Math.round(window.innerHeight * 1.15),
+        pin: true,
+        pinSpacing: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          /* El +0.6 hace que la ultima salga antes de soltar el anclaje, en vez de
+             justo en el ultimo pixel. */
+          const cuantas = Math.floor(self.progress * (cifrasEls.length + 0.6));
+          cifrasEls.forEach((c, i) => c.classList.toggle('dentro', i < cuantas));
+        },
+      });
+    } else {
+      cifrasEls.forEach((c) => c.classList.add('dentro'));
+    }
+
+    /* 1. Descubrimiento de las fotos. Una sola vez: es una entrada, no un efecto de ida y
+          vuelta. Escalon de 70ms entre piezas del mismo bloque. */
+    ScrollTrigger.batch('[data-marco]', {
+      start: 'top 88%',
+      once: true,
+      onEnter: (lote) =>
+        lote.forEach((el, i) =>
+          window.setTimeout(() => el.classList.add('revelado'), i * 70),
+        ),
+    });
+
+    /* 2. Titulares. El mismo escalon por lineas que el hero, pero al entrar en pantalla. */
+    ScrollTrigger.batch('[data-lineas]', {
+      start: 'top 90%',
+      once: true,
+      onEnter: (lote) => lote.forEach((h) => entradaPorLineas(h, 0)),
+    });
+
+    /* El paralaje de los numeros de capitulo se fue con los capitulos el 2026-09-01: las
+       areas ya no se recorren en la portada, se eligen en una rejilla. Ningun elemento
+       lleva ya `data-paralaje`. */
+
+    /* 3. Las fotos grandes flotan dentro de su caja. Un 10% de recorrido: lo justo para
+          que la pagina deje de sentirse estatica sin que se lea como un efecto. */
+    gsap.utils.toArray<HTMLElement>('[data-flota]').forEach((img) => {
+      gsap.fromTo(
+        img,
+        { yPercent: -5, scale: 1.12 },
+        {
+          yPercent: 5,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: img.closest('figure, section') ?? img,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.9,
+          },
+        },
+      );
+    });
+
+    /* 5. El unico momento de escala de la pagina, reservado a la frase de cierre del
+          manifiesto. Una vez, no seis: un efecto en cada seccion se cancela solo. */
+    const crece = document.querySelector<HTMLElement>('[data-crece]');
+    if (crece) {
+      gsap.fromTo(
+        crece,
+        { scale: 0.94, opacity: 0.4 },
+        {
+          scale: 1,
+          opacity: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: crece,
+            start: 'top bottom',
+            end: 'center center',
+            scrub: 0.6,
+          },
+        },
+      );
+    }
+  }
+</script>

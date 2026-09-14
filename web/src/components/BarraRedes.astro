@@ -1,0 +1,50 @@
+---
+/**
+ * Barra de redes fija en el lateral derecho.
+ *
+ * Pedida el 2026-09-08 a partir de la referencia de NVE: los iconos viven en la misma
+ * columna que el botón del menú, siempre a la vista, sin tener que abrir el panel ni bajar
+ * hasta el pie.
+ *
+ * Las redes ya viajaban al menú lateral y al pie. Esto es una tercera salida a los mismos
+ * enlaces, no un destino nuevo: por eso el `aria-label` dice de quién son y cada icono
+ * lleva su nombre accesible en el enlace, que es lo que `IconoRed` no pone por su cuenta.
+ *
+ * Solo entran las que tienen dirección. El brief trae alguna red sin URL y una ranura
+ * declarada no puede convertirse en un enlace a ninguna parte.
+ */
+import IconoRed from './IconoRed.astro';
+
+interface Red {
+  nombre: string;
+  icono: string;
+  url?: string;
+}
+
+interface Props {
+  redes: Red[];
+  /** Nombre del negocio, para que el `aria-label` diga de quién son las redes. */
+  de: string;
+}
+
+const { redes, de } = Astro.props;
+const conUrl = redes.filter((r): r is Red & { url: string } => Boolean(r.url));
+---
+
+{
+  conUrl.length > 0 && (
+    <nav class="redes-lado" aria-label={`Redes sociales de ${de}`}>
+      {conUrl.map((r) => (
+        <a
+          class="redes-lado__enlace"
+          href={r.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={r.nombre}
+        >
+          <IconoRed nombre={r.icono} tamano={18} />
+        </a>
+      ))}
+    </nav>
+  )
+}

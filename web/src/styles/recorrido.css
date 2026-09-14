@@ -1,0 +1,653 @@
+/* LINEA 4: RECORRIDO
+   ------------------------------------------------------------------------------------
+   Tesis: una agencia de experiencias se juzga por lo que se ve, no por lo que dice. Asi
+   que aqui manda la imagen y el texto solo rotula. La pagina es el viaje de un montaje,
+   de la idea al desmontaje, contado al bajar.
+
+   Negro puro, hueso y un verde acido que solo aparece en los rotulos y los indices.
+   Brutalismo: cero radios, cero sombras, hairlines duras, rejilla a la vista, titulares
+   enormes que se salen del contenedor y bloques que no comparten alineacion.
+
+   ADVERTENCIA HONESTA, y va en el CSS porque es una decision de diseno:
+   esta es la linea que mas depende de fotografia, y BTL todavia no entrego ninguna. Las
+   ranuras estan vacias y declaradas. Con material real esta linea sube mucho; sin el, se
+   juzga peor que las otras tres. Ver REFERENCIAS.md. */
+
+.tema-recorrido {
+  --tinta:   #000000;
+  --sup:     #0C0C0C;
+  --sup2:    #141414;
+  --linea:   rgba(237, 237, 232, 0.22);
+  --papel:   #EDEDE8;
+  --tenue:   #7C7C74;
+  --fuego:   #D8FF3C;
+  --brasa:   #A8C71E;
+
+  --fuego-tenue: rgba(216, 255, 60, 0.12);
+  --papel-tenue: rgba(237, 237, 232, 0.07);
+
+  --display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --texto:   'Chivo Mono', ui-monospace, monospace;
+  --mono:    'Chivo Mono', ui-monospace, monospace;
+
+  --display-peso: 800;
+  --display-ancho: normal;
+  --display-alto: 0.78;
+  --display-espaciado: -0.02em;
+  --display-caja: uppercase;
+
+  --ancho: min(94rem, 100% - 2rem);
+  --radio: 0px;
+
+  /* Curvas fuertes. Las de fabrica de CSS no tienen suficiente empuje: una salida floja
+     hace que toda la pagina se sienta lenta aunque dure lo mismo. */
+  --curva: cubic-bezier(0.23, 1, 0.32, 1);
+  --curva-entrada: cubic-bezier(0.23, 1, 0.32, 1);
+  --curva-doble: cubic-bezier(0.77, 0, 0.175, 1);
+
+  background: var(--tinta);
+  font-size: clamp(0.875rem, 0.82rem + 0.24vw, 1rem);
+  line-height: 1.5;
+}
+
+.tema-recorrido ::selection { background: var(--fuego); color: #000; }
+
+.tema-recorrido .etiqueta,
+.tema-recorrido .pie__titulo {
+  font-size: 0.625rem;
+  letter-spacing: 0.2em;
+}
+
+.tema-recorrido .aviso-vacio { font-size: 0.6875rem; letter-spacing: 0.02em; }
+
+/* Sobre negro puro, una ranura vacia en gris casi negro no se distingue del fondo y la
+   pagina parece rota en vez de pendiente de material. Se le sube el piso y la trama. */
+.tema-recorrido .marco__caja {
+  background-color: #101010;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(237, 237, 232, 0.055) 0 1px,
+    transparent 1px 13px
+  );
+}
+
+/* Controles: sin radio, con retroceso al pulsar. El boton tiene que sentirse pulsado. */
+.tema-recorrido .control {
+  border-radius: 0;
+  border-color: var(--papel);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  transition: transform 160ms var(--curva), background-color 200ms var(--curva),
+              color 200ms var(--curva), border-color 200ms var(--curva);
+}
+
+.tema-recorrido .control:active { transform: scale(0.97); }
+
+@media (hover: hover) and (pointer: fine) {
+  .tema-recorrido .control:hover {
+    background: var(--fuego);
+    border-color: var(--fuego);
+    color: #000;
+  }
+}
+
+.tema-recorrido .control--fuerte { background: var(--fuego); border-color: var(--fuego); color: #000; }
+
+@media (hover: hover) and (pointer: fine) {
+  .tema-recorrido .control--fuerte:hover { background: var(--papel); border-color: var(--papel); color: #000; }
+}
+
+/* ---------- Menu ---------- */
+
+.menu-recorrido .staggered-menu-header { padding: 1.25rem clamp(1rem, 3vw, 2rem); }
+.menu-recorrido .sm-logo-img { height: 34px; }
+
+.menu-recorrido .sm-toggle {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  min-height: 48px; /* literal: el verificador no resuelve var() */
+  min-width: 48px;
+  padding-inline: 0.5rem;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.menu-recorrido .sm-toggle:active { transform: scale(0.97); }
+
+.menu-recorrido .staggered-menu-panel {
+  background: #EDEDE8;
+  padding: 7rem clamp(1.5rem, 4vw, 3.5rem) 2.5rem;
+  width: clamp(280px, 46vw, 560px);
+}
+
+.menu-recorrido .sm-prelayers { width: clamp(280px, 46vw, 560px); }
+
+/* Por debajo de 1024px StaggeredMenu pone el panel a ancho completo con `left: 0`. El
+   ancho de arriba, al ser mas especifico, ganaba a esa regla pero no al `left`, asi que
+   quedaba un panel de 280px anclado a la izquierda: GSAP lo apartaba solo su propio ancho
+   y en un movil de 390px se veian 110px del menu cerrado encima del hero. Devolverle el
+   ancho completo arregla las dos cosas, y en un telefono un menu a pantalla entera es
+   ademas lo que corresponde. */
+@media (max-width: 64rem) {
+  .menu-recorrido .staggered-menu-panel,
+  .menu-recorrido .sm-prelayers { width: 100%; }
+}
+
+
+/* Siete entradas tienen que caber sin scroll interno: un menu que se desplaza deja de
+   leerse de un vistazo, que es lo unico que un menu tiene que hacer. */
+.menu-recorrido .sm-panel-item {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(1.75rem, 0.9rem + 2.6vw, 3.5rem);
+  letter-spacing: -0.02em;
+  line-height: 0.88;
+  color: #0A0A0A;
+  /* Bloque de ancho completo, no `inline-block`: asi los indices se alinean todos contra
+     el borde derecho del panel y forman una columna, en vez de colgar de cada palabra a
+     una altura distinta. */
+  display: block;
+  width: 100%;
+  padding-right: 0;
+  min-height: 48px; /* literal: el verificador no resuelve var() */
+}
+
+.menu-recorrido .sm-panel-list { gap: 0.15rem; }
+
+/* Las cuatro primeras entradas son secciones de esta pagina; de la quinta en adelante
+   son las otras lineas de diseno. Una hairline separa las dos cosas: sin ella parece que
+   Taller y Sistema son secciones de Recorrido. */
+.menu-recorrido .sm-panel-list > li:nth-child(5) {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(10, 10, 10, 0.22);
+}
+
+.menu-recorrido .sm-panel-list[data-numbering] .sm-panel-item::after {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #6B7A16;
+  top: 0.7em;
+  right: 0;
+}
+
+.menu-recorrido .sm-panel-title,
+.menu-recorrido .sm-socials-title {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #6B7A16;
+}
+
+.menu-recorrido .sm-socials-link {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0A0A0A;
+  min-height: 48px; /* literal: el verificador no resuelve var() */
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Navegacion de reserva: la que se ve si el menu no puede montarse. */
+.js .r-sin-js { display: none; }
+
+.r-sin-js {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--linea);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ---------- Apertura ---------- */
+
+.r-apertura {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding-top: clamp(5rem, 10vh, 7rem);
+  overflow: hidden;
+}
+
+.r-apertura__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* El marco de portada ocupa el hueco entero del hero: la media es la protagonista, no
+   una ilustracion al lado del texto. */
+.r-portada {
+  height: 100%;
+  gap: 0;
+}
+
+.r-portada .marco__caja {
+  aspect-ratio: auto;
+  height: 100%;
+  border: 0;
+  background-color: var(--sup);
+  background-size: 22px 22px;
+}
+
+/* El rotulo de la portada va arriba a la derecha, debajo del boton del menu: abajo se
+   cruzaria con la frase de entrada y con el indicador de scroll. */
+.r-portada .marco__pie {
+  position: absolute;
+  right: clamp(1rem, 3vw, 2rem);
+  top: clamp(4.5rem, 9vh, 6rem);
+  z-index: 3;
+  justify-content: flex-end;
+  max-width: 22rem;
+}
+
+.r-portada .marco__estado { margin-left: 0; }
+
+/* Velo para que el titular se lea encima de la media cuando llegue la foto real. */
+.r-apertura::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.28) 38%,
+    rgba(0, 0, 0, 0.85) 100%
+  );
+}
+
+.r-apertura__cuerpo {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  padding-block: clamp(2rem, 6vh, 5rem);
+}
+
+.r-rotulo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+
+.r-rotulo b { color: var(--fuego); font-weight: 700; }
+
+/* Titular brutalista: tres bloques que no comparten alineacion ni tamano y que se salen
+   del contenedor por la izquierda. */
+.r-titular {
+  margin-top: clamp(1rem, 3vh, 2rem);
+  font-size: clamp(3.5rem, min(17vw, 22svh), 15rem);
+  line-height: 0.76;
+  letter-spacing: -0.03em;
+}
+
+.r-titular span { display: block; }
+
+/* Cada linea es su propia mascara: el texto sube desde debajo del borde inferior de su
+   caja, no desde la nada. El estado inicial lo pone el guion de la pagina, no el CSS,
+   para que sin JavaScript el titular se vea entero. */
+.r-titular .r-linea { overflow: hidden; }
+
+.r-titular .desplaza { margin-left: clamp(1rem, 12vw, 14rem); }
+.r-titular .encoge { font-size: 0.44em; letter-spacing: 0.01em; }
+.r-titular .acido { color: var(--fuego); }
+
+.r-titular .contorno {
+  color: transparent;
+  -webkit-text-stroke: clamp(1px, 0.14vw, 2px) var(--papel);
+}
+
+.r-apertura__pie {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-bottom: clamp(1rem, 3vh, 2rem);
+}
+
+.r-frase { max-width: 34ch; color: var(--papel); font-size: 0.875rem; line-height: 1.55; }
+
+.r-desliza {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fuego);
+}
+
+.r-desliza::after {
+  content: '';
+  width: 1px;
+  height: 2.5rem;
+  background: var(--fuego);
+  transform-origin: top;
+  animation: bajar 2.2s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+}
+
+@keyframes bajar {
+  0%   { transform: scaleY(0); }
+  45%  { transform: scaleY(1); }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* ---------- Cinta ---------- */
+
+.r-cinta {
+  border-block: 1px solid var(--linea);
+  padding-block: clamp(0.5rem, 1.5vw, 1rem);
+  overflow: hidden;
+  background: var(--tinta);
+}
+
+.tema-recorrido .cinta { display: grid; gap: 0; }
+.tema-recorrido .cinta__fila { position: relative; overflow: hidden; }
+
+.tema-recorrido .cinta__pista {
+  display: flex;
+  white-space: nowrap;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(3rem, 1rem + 8vw, 9rem);
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--papel);
+  filter: none;
+}
+
+.tema-recorrido .cinta__pista span { flex-shrink: 0; padding-right: 0.3em; }
+
+.tema-recorrido .cinta__pista--hueca span {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--papel);
+}
+
+.tema-recorrido .cinta__pista--acido span { color: var(--fuego); }
+
+/* ---------- Capitulos ---------- */
+
+.r-capitulos { counter-reset: capitulo; }
+
+.r-capitulo {
+  position: relative;
+  border-top: 1px solid var(--linea);
+  padding-block: clamp(3rem, 2rem + 6vw, 8rem);
+  /* `clip` y no `hidden`: el numero de capitulo se sale a proposito y hay que recortarlo,
+     pero `hidden` convertiria el capitulo en contenedor de scroll y la ficha lateral
+     dejaria de pegarse. `clip` recorta sin crear scroll. */
+  overflow: clip;
+}
+
+/* Numero de capitulo enorme, pegado al borde y sangrando fuera de la pagina. */
+.r-capitulo__numero {
+  position: absolute;
+  top: clamp(1rem, 3vw, 3rem);
+  right: -0.06em;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(7rem, 22vw, 20rem);
+  line-height: 0.7;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(237, 237, 232, 0.16);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.r-capitulo:nth-child(even) .r-capitulo__numero { right: auto; left: -0.06em; }
+
+.r-capitulo__cuerpo { position: relative; z-index: 1; }
+
+/* Rejilla de doce columnas a la vista. Cada capitulo la usa distinto: es lo que rompe la
+   sensacion de plantilla sin romper el orden de lectura. */
+.r-rejilla {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: clamp(1rem, 2vw, 2rem);
+  align-items: start;
+}
+
+.r-capitulo__titulo {
+  grid-column: 1 / span 9;
+  font-size: clamp(3rem, 12vw, 12rem);
+  line-height: 0.74;
+  letter-spacing: -0.035em;
+  margin-bottom: clamp(1.5rem, 3vw, 3rem);
+}
+
+.r-capitulo:nth-child(even) .r-capitulo__titulo {
+  grid-column: 4 / span 9;
+  text-align: right;
+}
+
+.r-capitulo__ficha {
+  grid-column: 1 / span 3;
+  position: sticky;
+  top: clamp(6rem, 14vh, 9rem);
+  display: grid;
+  gap: 0.75rem;
+  border-top: 2px solid var(--fuego);
+  padding-top: 0.85rem;
+}
+
+.r-capitulo:nth-child(even) .r-capitulo__ficha { grid-column: 10 / span 3; order: 2; }
+
+.r-capitulo__clave {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fuego);
+}
+
+.r-capitulo__epigrafe { color: var(--papel); font-size: 0.8125rem; line-height: 1.55; }
+.r-capitulo__linea { color: var(--tenue); font-size: 0.75rem; line-height: 1.6; }
+
+.r-capitulo__media {
+  grid-column: 5 / span 8;
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
+
+.r-capitulo:nth-child(even) .r-capitulo__media { grid-column: 1 / span 8; order: 1; }
+
+/* Cuando un capitulo trae tres piezas, la tercera se desfasa: la columna deja de ser
+   una columna y pasa a ser una composicion. */
+.r-capitulo__media > :nth-child(2) { justify-self: end; width: min(100%, 78%); }
+.r-capitulo__media > :nth-child(3) { width: min(100%, 62%); margin-left: clamp(0rem, 8vw, 8rem); }
+
+/* Estado inicial del descubrimiento. Detras de `.js`: sin JavaScript la media se ve
+   entera, que es lo unico correcto en una pagina cuyo contenido son imagenes. */
+.js .tema-recorrido [data-marco] .marco__caja {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 900ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.js .tema-recorrido [data-marco][data-desde='arriba'] .marco__caja { clip-path: inset(100% 0 0 0); }
+.js .tema-recorrido [data-marco][data-desde='izquierda'] .marco__caja { clip-path: inset(0 100% 0 0); }
+
+.js .tema-recorrido [data-marco].revelado .marco__caja { clip-path: inset(0 0 0 0); }
+
+/* El pie de cada marco entra despues que la imagen, no a la vez. */
+.js .tema-recorrido [data-marco] .marco__pie {
+  opacity: 0;
+  transform: translate3d(0, 0.6rem, 0);
+  transition: opacity 320ms cubic-bezier(0.23, 1, 0.32, 1) 260ms,
+              transform 320ms cubic-bezier(0.23, 1, 0.32, 1) 260ms;
+}
+
+.js .tema-recorrido [data-marco].revelado .marco__pie { opacity: 1; transform: none; }
+
+/* ---------- Intermedio a sangre ---------- */
+
+.r-intermedio {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding-block: clamp(2rem, 8vh, 6rem);
+  border-top: 1px solid var(--linea);
+  text-align: center;
+}
+
+/* Es un <p>, asi que hereda la mono del cuerpo. Aqui hace falta la voz de display: el
+   intermedio es el unico grito de la pagina y tiene que sonar como los titulares. */
+.r-intermedio__texto {
+  position: relative;
+  z-index: 2;
+  font-family: var(--display);
+  font-weight: 800;
+  /* Se mide contra el alto tambien: son cuatro lineas y en un portatil apaisado un
+     cuerpo medido solo en vw se sale de la pantalla. */
+  font-size: clamp(2.5rem, min(9.5vw, 17svh), 10rem);
+  line-height: 0.78;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  max-width: 14ch;
+  padding-inline: 1rem;
+}
+
+.r-intermedio__texto em { font-style: normal; color: var(--fuego); }
+
+/* ---------- Archivo horizontal ---------- */
+
+.r-archivo { border-top: 1px solid var(--linea); }
+
+.tema-recorrido .carrusel__pista { gap: clamp(1rem, 2vw, 2rem); align-items: start; }
+
+/* Tira de contactos: todas las piezas comparten ALTO y el ancho lo decide el formato.
+   Al reves (ancho fijo) los pies de foto caen a alturas distintas segun la proporcion y
+   la fila se lee rota en vez de compuesta. */
+.tema-recorrido .carrusel__pista > *:not(astro-slot),
+.tema-recorrido .carrusel__pista > astro-slot > * { flex: 0 0 auto; }
+
+.r-archivo .marco { justify-items: start; }
+.r-archivo .marco__caja { height: clamp(12rem, 26vh, 20rem); }
+.r-archivo .marco__pie { max-width: 26rem; }
+.r-archivo .marco__estado { margin-left: 0; }
+
+/* ---------- Ficha tecnica ---------- */
+
+.r-ficha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  border-top: 1px solid var(--linea);
+}
+
+.r-ficha__dato {
+  border-right: 1px solid var(--linea);
+  padding: clamp(1.25rem, 2vw, 2rem) 1.25rem clamp(1.25rem, 2vw, 2rem) 0;
+}
+
+.r-ficha__dato:last-child { border-right: 0; }
+
+.r-ficha__valor {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+  color: var(--fuego);
+}
+
+.r-ficha__rotulo {
+  margin-top: 0.75rem;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.r-ficha__nota { margin-top: 0.35rem; color: var(--tenue); font-size: 0.6875rem; line-height: 1.6; }
+
+/* ---------- Cierre ---------- */
+
+.r-cierre {
+  border-top: 1px solid var(--linea);
+  padding-block: clamp(3.5rem, 2rem + 8vw, 9rem);
+}
+
+.r-cierre h2 {
+  font-size: clamp(3rem, 13vw, 13rem);
+  line-height: 0.74;
+  letter-spacing: -0.035em;
+}
+
+.r-cierre .acido { color: var(--fuego); }
+
+.r-cierre__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: clamp(2rem, 1rem + 3vw, 3rem);
+}
+
+.tema-recorrido .pie { border-top-color: var(--linea); }
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 62rem) {
+  .r-capitulo__titulo,
+  .r-capitulo:nth-child(even) .r-capitulo__titulo { grid-column: 1 / span 12; text-align: left; }
+
+  .r-capitulo__ficha,
+  .r-capitulo:nth-child(even) .r-capitulo__ficha {
+    grid-column: 1 / span 12;
+    position: static;
+    order: 1;
+  }
+
+  .r-capitulo__media,
+  .r-capitulo:nth-child(even) .r-capitulo__media { grid-column: 1 / span 12; order: 2; }
+
+  .r-capitulo__media > :nth-child(2),
+  .r-capitulo__media > :nth-child(3) { width: 100%; margin-left: 0; justify-self: stretch; }
+
+  .r-titular .desplaza { margin-left: 0; }
+}
+
+@media (max-width: 46rem) {
+  .r-capitulo__numero { font-size: 32vw; }
+  .r-ficha__dato { border-right: 0; border-bottom: 1px solid var(--linea); }
+}
+
+/* Movimiento reducido: se conserva la opacidad, que ayuda a entender que algo llego, y
+   se quitan los recortes y los desplazamientos, que son los que marean. */
+@media (prefers-reduced-motion: reduce) {
+  .js .tema-recorrido [data-marco] .marco__caja { clip-path: none; }
+  .js .tema-recorrido [data-marco] .marco__pie { opacity: 1; transform: none; }
+  .r-desliza::after { animation: none; transform: scaleY(1); }
+}

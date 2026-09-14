@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 48" width="240" height="48" role="img" aria-label="BTL de Venezuela">
+  <!-- Logotipo PROVISIONAL. BTL no ha entregado su marca, asi que esto es solo su nombre
+       compuesto en tipografia. No pretende ser el logo de la empresa: ver el descargo al
+       pie de la pagina. -->
+  <text x="0" y="34" font-family="'Big Shoulders Display', 'Arial Narrow', sans-serif" font-size="38" font-weight="800" fill="#EDEDE8" letter-spacing="-1">BTL</text>
+  <rect x="74" y="10" width="2" height="26" fill="#D8FF3C"/>
+  <text x="88" y="22" font-family="ui-monospace, 'Courier New', monospace" font-size="10" font-weight="700" fill="#EDEDE8" letter-spacing="2.4">DE VENEZUELA</text>
+  <text x="88" y="36" font-family="ui-monospace, 'Courier New', monospace" font-size="9" fill="#77776F" letter-spacing="2">CARACAS / MIAMI</text>
+</svg>

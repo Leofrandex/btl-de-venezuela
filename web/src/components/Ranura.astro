@@ -1,0 +1,84 @@
+﻿---
+/**
+ * Ranura de portafolio vacia.
+ *
+ * Deliberadamente NO simula una foto ni insinua una marca. Declara que esta vacia y que
+ * es lo que va ahi. Ver la regla de placeholder neutro en ../../../CLAUDE.md.
+ *
+ * La textura es una reticula de medicion, no decoracion: sale del mundo del oficio
+ * (planos de montaje, marcaje de piso en una activacion).
+ */
+interface Props {
+  tipo: string;
+  formato: 'Retrato' | 'Panoramico' | 'Cuadrado';
+}
+
+const { tipo, formato } = Astro.props;
+
+const proporcion = {
+  Retrato: '3 / 4',
+  Panoramico: '16 / 9',
+  Cuadrado: '1 / 1',
+}[formato];
+---
+
+<figure class="ranura" style={`--proporcion: ${proporcion}`}>
+  <div class="ranura__marco">
+    <svg class="ranura__cruz" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 4v16M4 12h16" />
+    </svg>
+  </div>
+  <figcaption class="ranura__pie">
+    <span class="ranura__tipo">{tipo}</span>
+    <span class="ranura__estado">Pendiente de material</span>
+  </figcaption>
+</figure>
+
+<style>
+  .ranura { margin: 0; display: grid; gap: 0.75rem; }
+
+  .ranura__marco {
+    aspect-ratio: var(--proporcion);
+    border: 1px solid var(--linea);
+    background-color: var(--sup);
+    /* Reticula de medicion: 2 ejes de 1px cada 2.5rem. */
+    background-image:
+      linear-gradient(to right, var(--papel-tenue) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--papel-tenue) 1px, transparent 1px);
+    background-size: 2.5rem 2.5rem;
+    background-position: center;
+    display: grid;
+    place-items: center;
+  }
+
+  .ranura__cruz {
+    width: 1.5rem;
+    height: 1.5rem;
+    stroke: var(--linea);
+    stroke-width: 1;
+    fill: none;
+  }
+
+  .ranura__pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .ranura__tipo {
+    font-family: var(--display);
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .ranura__estado {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tenue);
+  }
+</style>
+

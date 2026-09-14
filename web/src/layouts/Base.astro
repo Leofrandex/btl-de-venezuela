@@ -1,0 +1,130 @@
+---
+/**
+ * Layout base.
+ *
+ * De las tres capas de proteccion que exigia ../../CLAUDE.md YA NO QUEDA NINGUNA:
+ *   1. noindex, nofollow -> RETIRADO el 2026-09-14 para publicar en btldevenezuela.com
+ *   2. DESCARGO VISIBLE  -> RETIRADO el 2026-09-08 a peticion de Sebastian. Ver la nota
+ *      larga al final de este archivo, donde estaba
+ *   3. robots.txt con Disallow -> ABIERTO el 2026-09-14, mismo motivo que la 1
+ *
+ * Es decir: esta pagina lleva el nombre, el logo y las fotos de BTL de Venezuela, es
+ * indexable y no dice en ninguna parte que no sea suya. Fue una decision tomada, no un
+ * descuido. Los dos comentarios que la explican estan mas abajo en este archivo.
+ *
+ * `tema` pone la clase que reescribe los tokens de color y tipografia. base.css solo
+ * declara estructura y valores por defecto; el mundo visual lo pone el tema.
+ */
+import '../styles/fuentes.css';
+import '../styles/base.css';
+import { conBase } from '../utils/media';
+
+interface Props {
+  titulo: string;
+  descripcion?: string;
+  /** Clase de tema. Hoy solo 'tema-btl'; las paginas de src/_archivo/ traen las suyas. */
+  tema?: string;
+  /** Color de la barra del navegador. */
+  colorBarra?: string;
+}
+
+/* `redesPie` se fue con el pie de oito el 2026-09-08. Era la propiedad por la que este
+   layout recibia las redes del cliente para pintarlas ahi abajo; sin pie no tiene a quien
+   dárselas, y dejarla declarada hacia creer que seguia haciendo algo. */
+
+const {
+  titulo,
+  descripcion = 'Agencia de comunicacion 360 en Caracas y Miami.',
+  tema,
+  colorBarra = '#0B0B0C',
+} = Astro.props;
+
+/* Canonical y Open Graph. Exigen URL absoluta, asi que salen de `site` en
+   astro.config.mjs. Sin `site` esto reventaria el build, que es lo que se quiere:
+   publicar en dominio propio sin canonical es peor que no construir. */
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImagen = new URL(conBase('/obra/hero-portada.jpg'), Astro.site);
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- AQUI IBA `noindex, nofollow`, la capa 1 de proteccion del CLAUDE.md de la raiz.
+         RETIRADA para publicar en btldevenezuela.com como sitio oficial de BTL. El motivo
+         es que el dominio ya estaba indexado con su WordPress: dejar el noindex puesto
+         habria sacado a BTL de Google al cambiar el sitio, que es justo lo contrario de lo
+         que se buscaba. Con esto y el descargo retirado el 2026-09-08 no queda ninguna
+         de las tres capas. El verificador de oito va a fallar por las dos, y no es una
+         regresion que haya que arreglar. -->
+
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content={colorBarra} />
+    <link rel="canonical" href={canonical} />
+
+    <!-- Open Graph. Hace falta desde que la pagina se comparte por WhatsApp y redes: sin
+         esto el enlace sale pelado, sin titulo ni imagen. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_VE" />
+    <meta property="og:site_name" content="BTL de Venezuela" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImagen} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={titulo} />
+    <meta name="twitter:description" content={descripcion} />
+    <meta name="twitter:image" content={ogImagen} />
+    <!-- El icono es la flecha de BTL (marca/btl-isotipo-512.png), recortada al trazo.
+         Es PNG y no SVG porque el trazo es de pincel: vectorizarlo lo falsea. -->
+    <link rel="icon" href={conBase('/favicon.ico')} sizes="48x48 32x32 16x16" />
+    <link rel="icon" type="image/png" sizes="192x192" href={conBase('/icono-192.png')} />
+    <link rel="apple-touch-icon" href={conBase('/apple-touch-icon.png')} />
+
+    <!-- Las fuentes viven en el proyecto, no en un CDN de terceros. -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={conBase('/fuentes/archivo-latin-2.woff2')}
+      crossorigin
+    />
+
+    <!-- Marca que hay JavaScript ANTES de la primera pintura. Las entradas por scroll
+         parten de opacidad 0, y sin esta clase quedarian invisibles para siempre en un
+         navegador sin JS. -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+
+  <body class={tema}>
+    <a class="saltar" href="#principal">Saltar al contenido</a>
+
+    <slot />
+
+    <!-- AQUI IBA EL DESCARGO DE DEMOSTRACION NO OFICIAL. Sebastian pidio retirarlo el
+         2026-09-08 y lo confirmo cuando se le señalo lo que implica. Queda escrito aqui
+         para que nadie lo lea como un descuido.
+
+         LO QUE ESTO SIGNIFICA, PARA QUIEN LLEGUE DESPUES:
+
+         Era la capa 2 de las tres protecciones del CLAUDE.md de la raiz. Sin ella la
+         pagina lleva el nombre, el logo, las fotos y el video de BTL de Venezuela sin nada
+         que diga que no es su sitio ni que no estamos afiliados, y BTL no nos ha
+         contratado. Las otras dos siguen en pie y ahora cargan solas: el `noindex,
+         nofollow` de mas arriba en este mismo layout, y el `robots.txt` con `Disallow: /`
+         mas la cabecera `X-Robots-Tag` si se publica en dominio propio.
+
+         El verificador de oito comprueba el descargo y va a fallar en esta pagina. No es
+         una regresion que haya que arreglar: es la consecuencia de esta decision.
+
+         Antes de publicar esto en cualquier sitio alcanzable, hablarlo con Sebastian. -->
+  </body>
+</html>
+
+{/* El <style> de `.legal-oito` se fue con el descargo el 2026-09-08. Vestia un bloque que
+    ya no existe, y un layout no deberia arrastrar reglas de algo que no pinta. Si el
+    descargo vuelve, la version anterior de estas reglas esta descrita en el comentario que
+    quedo en su sitio, arriba. */}

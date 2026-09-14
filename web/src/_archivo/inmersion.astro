@@ -1,0 +1,243 @@
+---
+/**
+ * LINEA 3: INMERSION
+ *
+ * El argumento es sensorial. Nadie contrata una activacion por su organigrama: la
+ * contrata porque recuerda como se sintio estar dentro de una. La pagina intenta lo
+ * mismo, y por eso el orden esta invertido: primero pasa algo, despues se explica.
+ *
+ * Momentos firma, dos:
+ *   1. El hero de fluido en WebGL con el titular que se deforma bajo el puntero.
+ *   2. La galeria curva del portafolio, que se arrastra.
+ *
+ * Entre uno y otro la pagina se calla: negro, hairlines y tipografia grande.
+ */
+import Base from '../layouts/Base.astro';
+import Entradas from '../components/Entradas.astro';
+import Marquesina from '../components/Marquesina.astro';
+import Relojes from '../components/Relojes.tsx';
+import CarruselArrastre from '../components/CarruselArrastre.tsx';
+import EterLiquido from '../components/islas/EterLiquido.tsx';
+import TitularPresion from '../components/islas/TitularPresion.tsx';
+import GaleriaCircular from '../components/islas/GaleriaCircular.tsx';
+import {
+  agencia,
+  areas,
+  contacto,
+  momentos,
+  ranurasPortafolio,
+  unidades,
+} from '../data/contenido';
+import '../styles/inmersion.css';
+import '../styles/islas.css';
+---
+
+<Base
+  titulo="BTL de Venezuela | Inmersion"
+  descripcion="Linea de diseno Inmersion: estar dentro de una activacion antes de entenderla."
+  activa="/inmersion/"
+  tema="tema-inmersion"
+  colorBarra="#08080A"
+>
+  <header class="i-barra">
+    <div class="contenedor i-barra__fila">
+      <a class="i-barra__marca" href="/inmersion/">BTL de Venezuela</a>
+      <p class="i-barra__codigo">Linea 03 / Inmersion</p>
+    </div>
+  </header>
+
+  <main id="principal">
+    <!-- 01 HERO: momento firma ------------------------------------------------- -->
+    <section class="i-hero">
+      <EterLiquido client:idle />
+
+      <div class="contenedor i-hero__cuerpo">
+        <TitularPresion client:idle texto="Alto impacto" color="#F2F0EC" />
+
+        <div class="i-hero__pie">
+          <p class="i-hero__frase">
+            {agencia.tesis} Montamos experiencias que ocurren una vez, en un sitio real, y
+            que la gente sigue contando cuando ya desmontamos todo.
+          </p>
+          <div class="i-hero__acciones">
+            <a class="control control--fuerte" href="#trabajo">Ver el trabajo</a>
+            <a class="control" href={contacto.whatsapp}>Escribir</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="i-hud">
+        <div class="contenedor i-hud__fila">
+          <span class="i-vivo">En vivo</span>
+          <span>Caracas <b class="cifras" data-reloj-hud>--:--:--</b></span>
+          <span>{agencia.nombre}</span>
+          <span data-estado-eter>Fluido en pausa</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 MARQUESINA ---------------------------------------------------------- -->
+    <div class="i-cinta">
+      <Marquesina items={areas} duracion={54} />
+    </div>
+
+    <!-- 03 MOMENTOS DE UN MONTAJE ---------------------------------------------- -->
+    <section class="seccion">
+      <div class="contenedor">
+        <p class="etiqueta"><span>01</span> Un dia de montaje</p>
+
+        <h2 style="max-width: 18ch; margin-bottom: 2.5rem;">
+          Una activacion dura una noche. El trabajo dura el dia entero.
+        </h2>
+
+        <CarruselArrastre client:visible etiqueta="Momentos de un montaje">
+          {momentos.map((m) => (
+            <article class="i-momento">
+              <p class="i-momento__hora cifras">{m.hora}</p>
+              <p class="i-momento__que">{m.que}</p>
+            </article>
+          ))}
+        </CarruselArrastre>
+      </div>
+    </section>
+
+    <!-- 04 GALERIA: momento firma ---------------------------------------------- -->
+    <section class="seccion seccion--corta" id="trabajo">
+      <div class="contenedor">
+        <p class="etiqueta"><span>02</span> Portafolio</p>
+      </div>
+
+      <div class="i-galeria-marco">
+        <GaleriaCircular client:visible ranuras={ranurasPortafolio} />
+      </div>
+
+      <div class="contenedor" style="margin-top: 2rem;">
+        <p class="aviso-vacio sube">
+          <strong>Las seis piezas de la galeria estan vacias.</strong> No son fotos de
+          banco ni marcas de relleno: son ranuras dibujadas para que se vea el hueco. Cada
+          una espera una foto de activacion real, con cliente y una linea de que se hizo.
+        </p>
+      </div>
+    </section>
+
+    <!-- 05 TRES UNIDADES ------------------------------------------------------- -->
+    <section class="seccion">
+      <div class="contenedor">
+        <p class="etiqueta"><span>03</span> Tres frentes</p>
+      </div>
+
+      {unidades.map((u, i) => (
+        <div class="i-unidad">
+          <div class="contenedor i-unidad__rejilla sube" data-retraso={i * 90}>
+            <p class="i-unidad__clave">{String(i + 1).padStart(2, '0')}</p>
+            <h3 class="i-unidad__nombre">{u.nombre}</h3>
+            <div>
+              <p class="i-unidad__linea">{u.linea}</p>
+              <ul class="i-unidad__areas">
+                {u.areas.map((a) => <li>{a}</li>)}
+              </ul>
+            </div>
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <!-- 06 AREAS --------------------------------------------------------------- -->
+    <section class="seccion">
+      <div class="contenedor">
+        <p class="etiqueta"><span>04</span> Diez areas de trabajo</p>
+
+        <ul class="i-areas">
+          {areas.map((area, i) => (
+            <li class="i-area sube" data-retraso={i * 45}>
+              <span class="i-area__num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="i-area__nombre">{area}</span>
+              <span class="i-area__medidor" aria-hidden="true">
+                {Array.from({ length: 10 }, (_, b) => (
+                  <span class:list={[{ on: b <= i }]}></span>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 07 RELOJES ------------------------------------------------------------- -->
+    <section class="seccion">
+      <div class="contenedor">
+        <p class="etiqueta"><span>05</span> Dos oficinas, un mismo equipo</p>
+        <div class="i-relojes">
+          <Relojes client:visible />
+        </div>
+        <p class="parrafo" style="margin-top: 2rem; color: var(--tenue);">
+          Caracas y Miami comparten huso casi todo el ano, asi que el desfase va escrito
+          bajo cada reloj: la hora repetida es el dato, no un error.
+        </p>
+      </div>
+    </section>
+
+    <!-- 08 CIERRE -------------------------------------------------------------- -->
+    <section class="i-cierre">
+      <div class="contenedor i-cierre__cuerpo">
+        <h2>
+          Tienes una idea<span class="fuego">?</span><br />Hagamos que ocurra.
+        </h2>
+
+        <div class="i-cierre__acciones">
+          <a class="control control--fuerte" href={contacto.whatsapp}>WhatsApp</a>
+          <a class="control" href={`tel:${contacto.telefono.replace(/\s/g, '')}`}>
+            {contacto.telefono}
+          </a>
+        </div>
+
+        <p class="aviso-vacio" style="margin-top: 2.5rem;">
+          <strong>Falta el muro de marcas.</strong> El showcase de clientes que pidio BTL
+          necesita la lista y su autorizacion. La ranura esta reservada aqui abajo y entra
+          sin mover nada de lo demas.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <Entradas />
+</Base>
+
+<script>
+  /**
+   * HUD del hero.
+   *
+   * El reloj corre para lo mismo que corre el de Antfood: convierte un dato muerto en la
+   * senal de que hay alguien del otro lado. Y el estado del fluido dice la verdad, que es
+   * que en tactil o con movimiento reducido no se monta WebGL. Mentirlo seria peor que
+   * no mostrarlo.
+   */
+
+  const reloj = document.querySelector<HTMLElement>('[data-reloj-hud]');
+
+  if (reloj) {
+    const formato = new Intl.DateTimeFormat('es', {
+      timeZone: 'America/Caracas',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
+    const tic = () => {
+      reloj.textContent = formato.format(new Date());
+    };
+    tic();
+    window.setInterval(tic, 1000);
+  }
+
+  const estado = document.querySelector<HTMLElement>('[data-estado-eter]');
+
+  if (estado) {
+    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fino = window.matchMedia('(pointer: fine)').matches;
+
+    if (quieto) estado.textContent = 'Fluido desactivado / movimiento reducido';
+    else if (!fino) estado.textContent = 'Fluido desactivado / sin puntero';
+    else estado.textContent = 'Fluido activo / mueve el cursor';
+  }
+</script>
