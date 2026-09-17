@@ -3224,7 +3224,16 @@
 
    NUNCA vuelvas a poner `margin-top` negativo entre secciones para esto.               */
 
-.tema-btl .seccion { padding-block: 0; }
+.tema-btl .seccion {
+  padding-block: 0;
+  scroll-margin-top: 4.5rem;
+}
+
+@media (max-width: 46rem) {
+  .tema-btl .seccion {
+    scroll-margin-top: 4rem;
+  }
+}
 
 /* Respiro por sección. Varía, pero sin recortar: lo que separaba no era el espacio.
 

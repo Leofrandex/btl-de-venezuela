@@ -20,6 +20,19 @@ DESIGN.md CONTENT.md  Dirección visual y inventario de contenido.
 SIGUIENTE-SESION.md   Traspaso entre sesiones. Se reescribe al cerrar.
 ```
 
+## Control de versiones y repositorio
+
+- **Repositorio oficial:** `https://github.com/Leofrandex/btl-de-venezuela.git` (`origin`).
+- **Rama principal:** `main` (rastrea `origin/main`).
+- **Regla de push:** Todo push se hace exclusivamente a este repo (`git push origin main`). No se vuelve a empujar al repositorio general de demos de oito; el sitio ya está en producción.
+
+## Despliegue en producción (Vercel)
+
+- **Alojamiento:** Vercel conectado al repositorio en GitHub.
+- **Flujo de despliegue:** Automático por CI/CD. Todo cambio empujado a `main` (`git push origin main`) se compila y publica en producción de inmediato.
+- **Configuración del servidor:** Centralizada en `web/vercel.json` (redirecciones 301 de rutas heredadas de WordPress, cabeceras de caché inmutable para `_astro/` y multimedia, y políticas de seguridad).
+- **Bluehost / `.htaccess` / `despliegue/`:** **Obsoletos y descartados.** Pertenecen a un intento previo (2026-09-14) abandonado por problemas en Apache. No usar cPanel, ni FTPS, ni subida manual de ZIPs.
+
 ## Cómo correr el proyecto
 
 ```bash
@@ -93,8 +106,7 @@ El equipo de BTL mandó quince ajustes. Los que cambian estructura:
 - **Se fue el recorrido de capítulos.** Las ocho áreas se contaban en la portada, con el
   número sangrando fuera de la página y la ficha pegada al scroll. Ahora la portada lleva
   una rejilla de ocho tarjetas. Los estilos `d-capitulo` **sí son código muerto desde el
-  2026-09-08**: se conservan con un aviso encima porque este directorio no tiene control de
-  versiones.
+  2026-09-08**: se conservan con un aviso encima (proveniente de cuando el proyecto no tenía repositorio git propio).
 - **Se fue la sección "Nuestro trabajo"** y con ella el carrusel circular del portafolio.
 - **El orden de las ocho áreas es el del documento del cliente**, no el de `areas` en
   `brief.ts`. Lo fija `areasEnOrden`, en ese mismo archivo.

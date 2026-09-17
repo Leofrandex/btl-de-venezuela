@@ -29,6 +29,7 @@ interface Props {
   botonTexto?: [string, string];
   compacto?: boolean;
   retorno?: { label: string; link: string };
+  onItemClick?: (item: Enlace) => void;
 }
 
 export default function MenuEscalonado({
@@ -40,6 +41,7 @@ export default function MenuEscalonado({
   botonTexto,
   compacto = false,
   retorno,
+  onItemClick,
 }: Props) {
   const [montado, setMontado] = useState(false);
 
@@ -66,6 +68,7 @@ export default function MenuEscalonado({
         menuButtonText={botonTexto}
         compact={compacto}
         retorno={retorno}
+        onItemClick={onItemClick}
       />
     </div>
   );

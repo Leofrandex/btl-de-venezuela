@@ -36,6 +36,7 @@ export interface StaggeredMenuProps {
   closeOnClickAway?: boolean;
   onMenuOpen?: () => void;
   onMenuClose?: () => void;
+  onItemClick?: (item: StaggeredMenuItem) => void;
   isFixed?: boolean;
   menuButtonText?: [string, string];
   compact?: boolean;
@@ -59,6 +60,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   closeOnClickAway = true,
   onMenuOpen,
   onMenuClose,
+  onItemClick,
   menuButtonText = ['Menu', 'Cerrar'],
   compact = false,
   retorno,
@@ -404,6 +406,40 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     }
   }, [onMenuClose, playClose, animateIcon, animateColor, animateText]);
 
+  const handleLinkClick = useCallback(
+    (
+      e: React.MouseEvent<HTMLAnchorElement>,
+      link: string,
+      item?: StaggeredMenuItem
+    ) => {
+      if (item) {
+        onItemClick?.(item);
+      }
+      closeMenu();
+
+      if (link && link.startsWith('#')) {
+        const id = link.slice(1);
+        if (!id || id === 'top') {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          if (window.location.hash !== '') {
+            history.pushState(null, '', window.location.pathname + window.location.search);
+          }
+          return;
+        }
+        const target = document.getElementById(id);
+        if (target) {
+          e.preventDefault();
+          if (window.location.hash !== link) {
+            history.pushState(null, '', link);
+          }
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    },
+    [closeMenu, onItemClick]
+  );
+
   React.useEffect(() => {
     if (!closeOnClickAway || !open) return;
 
@@ -495,7 +531,11 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
         <div className="sm-panel-inner">
           {retorno && (
             <div className="sm-panel-retorno">
-              <a href={retorno.link} className="sm-panel-retorno-link">
+              <a
+                href={retorno.link}
+                className="sm-panel-retorno-link"
+                onClick={(e) => handleLinkClick(e, retorno.link)}
+              >
                 <span aria-hidden="true">←</span>
                 <span>{retorno.label}</span>
               </a>
@@ -512,6 +552,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
                     aria-label={it.ariaLabel}
                     aria-current={it.activo ? 'page' : undefined}
                     data-index={idx + 1}
+                    onClick={(e) => handleLinkClick(e, it.link, it)}
                   >
                     <span className="sm-panel-itemLabel">{it.label}</span>
                   </a>
