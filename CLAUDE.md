@@ -167,15 +167,17 @@ El cliente edita su Google Doc cuando quiere, así que la cadena es:
 ## Reglas que no son cosméticas
 
 Esta página lleva el nombre y el contenido de un negocio real que **no nos ha contratado**.
-Antes de tocarla o republicarla, revisar que sigan las tres capas de protección:
+> **Corrección 2026-10-21 (verificada contra el código):** hoy **no queda ninguna de las tres capas**. El descargo se retiró el 2026-09-08 y el `noindex` y el `robots.txt` con `Disallow: /` se retiraron el 2026-09-14 para publicar en `btldevenezuela.com` (decisión del CEO; `robots.txt` hoy es `Allow: /`, solo bloquea `/wp-viejo/`). El sitio está público con el nombre, logo y fotos del cliente **sin contrato ni cotización**. Lo que sigue es el historial de las capas; los textos de abajo que dicen "quedan dos" o "siguen en pie" están vencidos.
 
-1. `<meta name="robots" content="noindex, nofollow">` en cada página.
+Antes de tocarla o republicarla, estas eran las tres capas de protección:
+
+1. ~~`<meta name="robots" content="noindex, nofollow">` en cada página.~~ **RETIRADO EL 2026-09-14.**
 2. ~~El descargo al final: *"Demostración no oficial preparada por oito"* / *"no es el sitio
    oficial"*.~~ **RETIRADO EL 2026-09-08.** Sebastián pidió quitarlo, se le señaló lo que
    implica y lo confirmó; el 2026-09-08 confirmó además publicar sin él. La nota larga de
    `Base.astro`, donde estaba el bloque, explica qué se pierde. **Quedan dos capas, no
    tres, y el verificador bloquea por esto: no es una regresión que haya que arreglar.**
-3. Si se publica en dominio propio: `robots.txt` con `Disallow: /` y cabecera
+3. ~~(**ABIERTO EL 2026-09-14**, hoy `Allow: /`)~~ Si se publica en dominio propio: `robots.txt` con `Disallow: /` y cabecera
    `X-Robots-Tag: noindex`. En `demos.oitove.com` las dos las pone el repo de demos, en su
    `robots.txt` de la raíz y en `vercel.json`.
 
