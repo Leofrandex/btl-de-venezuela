@@ -6,6 +6,8 @@ marketing experiencial, contacto Elías Asapchi). Salió de la campaña
 reunión ocurrió el 2026-08-21 y **la demo les gustó**. El 2026-08-26 el cliente envió su
 propio brief. Sigue **sin cotización ni alcance formal cerrado**.
 
+> **Memoria del proyecto:** entrada del vault en `btl-vault/00-inicio.md` (estado, pendientes, mapa).
+
 ## Estructura
 
 ```
