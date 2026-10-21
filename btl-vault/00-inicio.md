@@ -29,7 +29,7 @@ Rediseño de la landing de **BTL de Venezuela** (`btldevenezuela.com`, agencia B
 - `demo/` — demo original del Motor de Demos, congelada.
 - `BRIEF-CLIENTE.md` (volcado del Google Doc, no se edita), `BRIEF.md`, `REFERENCIAS.md`, `DESIGN.md`, `CONTENT.md`.
 - `SIGUIENTE-SESION.md` — traspaso entre sesiones (última escritura 2026-08-27, vencido en parte; manda `CLAUDE.md`).
-- `despliegue/` y `.htaccess` — obsoletos (intento Bluehost abandonado).
+- `despliegue/` y `web/public/.htaccess` — obsoletos según CLAUDE.md (intento Bluehost abandonado); el `.htaccess` es un archivo sin versionar de otra sesión: por confirmar con el CEO.
 
 ## Historial / equivalentes viejos
 - Estado comercial y bitácora históricos viven en la Bóveda: `btl-tracker.md` y `btl-bitacora.md`.

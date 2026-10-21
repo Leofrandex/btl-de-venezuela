@@ -31,3 +31,6 @@ desktop.ini
 # Logs
 *.log
 npm-debug.log*
+
+# vault: la carpeta referencias del vault si se versiona
+!btl-vault/referencias/
