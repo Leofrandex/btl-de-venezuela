@@ -233,3 +233,10 @@ la Bóveda de oito (`V.O.L.T/volt_brain/oito/proyectos/btl/`):
 
 Al cerrar sesión sube a la Bóveda lo que sea dinero, alcance, fechas, compromisos con el
 cliente, cambios de fase o bloqueos. **No sube detalle técnico.**
+
+## Cierre de sesión (V.O.L.T.)
+
+Al terminar una sesión que cambió el **estado** del proyecto (dinero, alcance, fechas, compromisos con el cliente, fase o bloqueos), corre la skill `cierre-sesion` (`C:/Users/sebastian.castro/.claude/skills/cierre-sesion/SKILL.md`; otros agentes: lean ese archivo y sigan sus pasos). La skill encuentra el tracker de este proyecto en la Bóveda por su `vault_local` y actualiza bitácora, tracker e índice del área.
+
+- **Sube solo estado.** El detalle técnico (código, bugs, nodos, specs) **nunca** sube: se queda en este vault.
+- El hook Stop de `.claude/settings.json` (`V.O.L.T/hooks/cierre-aviso.mjs`) solo **avisa** si el vault cambió hoy y la bitácora central no; no bloquea. Sesiones de solo lectura o de solo código sin cambio de estado terminan sin cierre.
