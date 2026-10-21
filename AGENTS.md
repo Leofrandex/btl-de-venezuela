@@ -226,7 +226,7 @@ sintaxis de rango y el chequeo busca `max-width` literal.
 ## Dónde vive el estado
 
 Este directorio guarda el código y los documentos de trabajo. El estado comercial vive en
-la Bóveda de oito (`V.O.L.T/vault/proyectos/btl/`):
+la Bóveda de oito (`V.O.L.T/volt_brain/oito/proyectos/btl/`):
 
 - `btl-tracker.md` — fase, pendientes, bloqueos.
 - `btl-bitacora.md` — historial de sesiones.
