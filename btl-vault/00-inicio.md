@@ -13,7 +13,7 @@ updated: 2026-10-21
 Rediseño de la landing de **BTL de Venezuela** (`btldevenezuela.com`, agencia BTL y marketing experiencial, contacto Elías Asapchi). Nació de la campaña Demos Web Caracas (corrida 6); hoy es una portada única en Astro 7 + React 19, desplegada en Vercel desde `origin/main` (repo `Leofrandex/btl-de-venezuela`).
 
 ## Estado actual (2026-10-21)
-- **Fase:** sitio construido y publicado (portada única, ocho áreas en fichas giratorias). Sin cotización, propuesta ni contrato.
+- **Fase:** sitio construido y publicado (portada única, ocho áreas en fichas giratorias). Contratado y pagado (CEO, 2026-10-21).
 - **Bloqueo más serio:** la tipografía del cliente (HeadingNow + Black Cluster) llegó en versión trial y no se puede publicar.
 - **Abierto:** formularios (patrocinio de la gira de Karina e "Impulsa tu marca") sin clave de Web3Forms; 12 fotos de las áreas entregadas pero sin colocar.
 - Último movimiento de código: 2026-09-17. Detalle y pendientes: [[pendientes]].

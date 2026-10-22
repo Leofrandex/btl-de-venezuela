@@ -4,7 +4,7 @@ Rediseño de la landing de **BTL de Venezuela** (`btldevenezuela.com`, agencia B
 marketing experiencial, contacto Elías Asapchi). Salió de la campaña
 [[2026-08_demos-web-caracas]] del Motor de Demos: Elías respondió que sí el 2026-08-19, la
 reunión ocurrió el 2026-08-21 y **la demo les gustó**. El 2026-08-26 el cliente envió su
-propio brief. Sigue **sin cotización ni alcance formal cerrado**.
+propio brief. **Contratado y pagado** (confirmado por el CEO el 2026-10-21).
 
 > **Memoria del proyecto:** entrada del vault en `btl-vault/00-inicio.md` (estado, pendientes, mapa).
 
