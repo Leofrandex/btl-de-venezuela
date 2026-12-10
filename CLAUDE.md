@@ -156,10 +156,11 @@ El cliente edita su Google Doc cuando quiere, así que la cadena es:
   con el nombre: la carpeta LOGO del cliente solo trae ese archivo.
 - **Sin cambiar de framework para los formularios.** Los 8 botones de área son `mailto:`
   con el asunto que define el brief; los formularios por área que tenían las páginas
-  internas se fueron con ellas el 2026-09-08. **Hay dos formularios y los dos esperan la
-  misma clave de Web3Forms en `claveFormulario` de `brief.ts`, que sigue vacía**: el de patrocinio de
-  la gira de Karina y el de "Impulsa tu marca", que abre el botón de la cabecera. Mientras
-  esté vacía se ven enteros, avisan que no envían y el botón queda inhabilitado.
+  internas se fueron con ellas el 2026-09-08. **Hay dos formularios y los dos usan la misma clave de Web3Forms en `claveFormulario`
+  de `brief.ts`, que ya está puesta y envía**: el de próximos hitos (abre el botón de la
+  sección 5; hasta el 2026-12-09 era el de patrocinio de Karina) y el de "Impulsa tu
+  marca", que abre el botón de la cabecera. Si la clave se vacía, los dos se ven enteros,
+  avisan que no envían y el botón queda inhabilitado.
 - **`src/utils/media.ts` decide en el build si una foto existe.** Si está, la muestra; si
   no, dibuja la ranura declarada. Subir el archivo a `public/` basta: el siguiente build lo
   recoge solo.

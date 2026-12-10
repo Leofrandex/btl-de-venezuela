@@ -777,8 +777,7 @@ export const whatsapp = {
 };
 
 /**
- * Clave de Web3Forms para el formulario de patrocinio. Vacía a propósito: cuando
- * Sebastián la pegue, el formulario empieza a enviar sin tocar nada más. Mientras esté
- * vacía, el formulario se muestra pero avisa que todavía no envía.
+ * Clave de Web3Forms de los dos formularios (próximos hitos e "Impulsa tu marca").
+ * Si se vacía, los formularios se muestran pero avisan que todavía no envían.
  */
 export const claveFormulario = '9aedaaad-dbfd-4dca-9d01-75c85cebab85';
