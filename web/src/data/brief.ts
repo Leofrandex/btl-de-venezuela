@@ -117,19 +117,49 @@ export const manifiesto = {
 };
 
 /**
- * Próximos hitos, sección 5. Es la única sección con intención comercial directa:
- * vende patrocinio, no servicios.
+ * Próximos hitos, sección 5.
+ *
+ * Hasta el 2026-12-09 vendía el patrocinio de la gira de Karina. El evento pasó y BTL la
+ * cambió por una sección genérica con un formulario que sirve para cualquier evento.
+ * Título, copy, botón y campos los mandó BTL ese día. El kicker no vino en el envío:
+ * se dejó "PRÓXIMOS HITOS", la parte que no hablaba de Karina.
  */
 export const hito = {
-  kicker: 'PRÓXIMOS HITOS | PLATAFORMA DE PATROCINIO',
-  titularSeccion: 'Lo próximo también puede llevar tu marca.',
-  categoria: 'GIRA NACIONAL · VENEZUELA 2026',
-  titular: 'Karina: La Voz de Nuestras Vidas',
+  kicker: 'PRÓXIMOS HITOS',
+  titularSeccion: 'Lo próximo lo creamos juntos.',
+  titular: 'Las grandes experiencias comienzan con una conversación.',
   parrafos: [
-    'Un espectáculo que recorrerá 8 ciudades principales de Venezuela, conectando la emoción y la nostalgia de miles de asistentes en un formato masivo de alta fidelidad.',
-    'Una vitrina comercial exclusiva para que marcas líderes se integren a través de activaciones BTL, zonas VIP, branding en escenario y amplificación digital.',
+    'Creamos oportunidades para que las marcas conecten con sus audiencias a través del entretenimiento, la cultura, el deporte, la innovación y las experiencias en vivo.',
+    'Conceptualizamos proyectos, desarrollamos plataformas de patrocinio y diseñamos experiencias a la medida de los objetivos de cada marca.',
+    '20 años haciendo que las cosas pasen. Ahora, hagamos que pase lo próximo.',
   ],
-  cta: 'QUIERO PATROCINAR',
+  cta: 'HAGAMOS QUE PASE →',
+  formulario: {
+    titulo: 'Construyamos algo juntos.',
+    entrada:
+      'Toda gran experiencia comienza con una idea. Cuéntanos qué tienes en mente y nosotros nos encargamos de hacer que las cosas pasen.',
+    asunto: 'Próximos hitos: nueva idea',
+    boton: 'Enviar',
+    campos: [
+      { id: 'nombre', etiqueta: 'Nombre y apellido', tipo: 'text', autocomplete: 'name' },
+      { id: 'empresa', etiqueta: 'Empresa o marca', tipo: 'text', autocomplete: 'organization' },
+      { id: 'telefono', etiqueta: 'Teléfono / WhatsApp', tipo: 'tel', autocomplete: 'tel' },
+      {
+        id: 'correo',
+        etiqueta: 'Correo electrónico (opcional)',
+        tipo: 'email',
+        autocomplete: 'email',
+        requerido: false,
+      },
+      {
+        id: 'idea',
+        etiqueta: '¿Qué tienes en mente? (opcional)',
+        tipo: 'text',
+        area: true,
+        requerido: false,
+      },
+    ],
+  },
 };
 
 /**

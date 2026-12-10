@@ -41,7 +41,6 @@ import {
   manifiesto,
   hito,
   impulsa,
-  camposPatrocinio,
   areasEnOrden,
   marcasAliadas,
   logosAliados,
@@ -51,7 +50,6 @@ import {
   cierre,
   redes,
   correoContacto,
-  claveFormulario,
   whatsapp,
 } from '../data/brief';
 
@@ -151,15 +149,6 @@ const cierreHeroe: string | null = hayMedia(rutaCierreHeroe)
 const rutaFrase = '/marca/btl-frase.png';
 const hayFrase = hayMedia(rutaFrase);
 const fraseArte = conBase(rutaFrase);
-
-/** Las opciones de participación salen del propio texto del hito, no de una invención. */
-const formasParticipacion = [
-  'Activaciones BTL',
-  'Zonas VIP',
-  'Branding en escenario',
-  'Amplificación digital',
-  'Otro',
-];
 
 /** Iconos de las ocho áreas, en el mismo orden que data/brief.ts. */
 /**
@@ -585,15 +574,14 @@ const socialesMenu = redes
 
         <div class="hito__ficha sube">
           <Pieza
-            src={conBase('/obra/karina-hito.jpg')}
-            alt="Afiche de la gira Karina, La Voz de Nuestras Vidas."
+            src={conBase('/obra/proximo-hito.jpg')}
+            alt="Sala de reuniones con fotos de eventos y planos de escenario sobre la mesa."
             formato="Libre"
             desde="abajo"
             clase="hito__arte"
           />
 
           <div class="hito__texto">
-            <p class="hito__categoria">{hito.categoria}</p>
             <h3>{hito.titular}</h3>
             {hito.parrafos.map((p) => <p>{p}</p>)}
 
@@ -714,59 +702,24 @@ const socialesMenu = redes
     </div>
   </section>
 
-  <!-- Formulario de patrocinio. Sin JavaScript es una sección normal a la que se llega
-       por el ancla `#patrocinio`. Con JavaScript, el guion la mueve dentro de un <dialog>
-       y el botón de la sección de Karina la abre como modal. -->
+  <!-- Formulario de próximos hitos. Sin JavaScript es una sección normal a la que se
+       llega por el ancla `#patrocinio`. Con JavaScript, el guion la mueve dentro de un
+       <dialog> y el botón de la sección 5 la abre como modal. Hasta el 2026-12-09 era el
+       de patrocinio de la gira de Karina; el id se quedó para no tocar el guion. -->
   <section class="seccion--corta patrocinio" id="patrocinio" aria-labelledby="t-patro">
     <div class="contenedor patrocinio__caja">
-      <p class="etiqueta"><span>{hito.categoria}</span></p>
-      <h2 id="t-patro" class="patrocinio__titulo">{hito.cta}</h2>
+      <p class="etiqueta"><span>{hito.kicker}</span></p>
+      <h2 id="t-patro" class="patrocinio__titulo">{hito.formulario.titulo}</h2>
 
-      <form
-        class="forma"
-        action="https://api.web3forms.com/submit"
-        method="POST"
-        aria-label="Formulario de patrocinio"
-      >
-        <input type="hidden" name="access_key" value={claveFormulario} />
-        <input type="hidden" name="subject" value="Patrocinio: Karina, La Voz de Nuestras Vidas" />
-        <input type="hidden" name="from_name" value="Patrocinio Karina" />
-        <input type="checkbox" name="botcheck" class="oculto-visual" tabindex="-1" autocomplete="off" />
-
-        <div class="forma__rejilla">
-          {camposPatrocinio.map((c) => (
-            <p class="campo">
-              <label for={`p-${c.id}`}>{c.etiqueta}</label>
-              <input
-                id={`p-${c.id}`}
-                name={c.etiqueta}
-                type={c.tipo}
-                autocomplete={c.autocomplete}
-                required
-              />
-            </p>
-          ))}
-
-          <p class="campo campo--ancho">
-            <label for="p-forma">¿Cómo quieres participar?</label>
-            <select id="p-forma" name="Como quiere participar" required>
-              <option value="">Elige una opción</option>
-              {formasParticipacion.map((f) => <option value={f}>{f}</option>)}
-            </select>
-          </p>
-
-          <p class="campo campo--ancho">
-            <label for="p-marca">Cuéntanos sobre tu marca</label>
-            <textarea id="p-marca" name="Sobre la marca" required></textarea>
-          </p>
-        </div>
-
-        <div class="forma__pie">
-          <button class="control boton-solido" type="submit" disabled={!claveFormulario}>
-            {hito.cta}
-          </button>
-        </div>
-      </form>
+      <Formulario
+        idTitulo="t-patro"
+        titulo={hito.formulario.titulo}
+        entrada={hito.formulario.entrada}
+        asunto={hito.formulario.asunto}
+        boton={hito.formulario.boton}
+        campos={hito.formulario.campos}
+        prefijo="p"
+      />
     </div>
   </section>
 
@@ -1129,7 +1082,7 @@ const socialesMenu = redes
    * <dialog> nativo a proposito: trae la trampa de foco, el cierre con Escape y el
    * ::backdrop sin escribir una linea. No hace falta ninguna libreria.
    *
-   * Son dos desde el 2026-09-01: el de patrocinio de la gira, que abre el boton de Karina,
+   * Son dos desde el 2026-09-01: el de proximos hitos (antes el patrocinio de Karina), que abre el boton de la seccion 5,
    * y el de "Impulsa tu marca", que abre el boton de la cabecera. La mecanica es la misma
    * y por eso esta escrita una sola vez.
    */
