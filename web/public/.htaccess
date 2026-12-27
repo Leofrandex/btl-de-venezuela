@@ -1,0 +1,107 @@
+# .htaccess de btldevenezuela.com  ---  Bluehost / Apache
+#
+# Sustituye al .htaccess de WordPress. Reemplazarlo es lo que desconecta el WP: sin sus
+# reglas de reescritura, /category/... y compania dejan de resolver a index.php.
+#
+# Vive en web/public/ y Astro lo copia a dist/ en cada build, asi que sube junto con el
+# resto. No editarlo directamente en el servidor: el siguiente despliegue lo pisa.
+
+# ---------------------------------------------------------------- 1. HTTPS y dominio
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # A https. El canonical y el sitemap declaran https, y servir las dos versiones parte
+  # la autoridad del dominio en dos.
+  # Mismo motivo que abajo: acotado al dominio principal, o un http:// a webmail.
+  # acabaria en el sitio en vez de en el webmail.
+  RewriteCond %{HTTP_HOST} ^(www\.)?btldevenezuela\.com$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^(.*)$ https://btldevenezuela.com/$1 [R=301,L]
+
+  # De www a raiz pelada. Si BTL prefiere www, invertir ESTA regla y cambiar `site` en
+  # astro.config.mjs, robots.txt y sitemap.xml. Las cuatro tienen que coincidir.
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+
+  # ------------------------------------------------------------- 2. Herencia del WordPress
+  # El sitio nuevo es UNA sola pagina. Todo lo que el WordPress publicaba -- entradas,
+  # categorias, /index.php, enlaces con ?p=123 -- manda a la raiz con 301 permanente, que
+  # es lo que traslada el posicionamiento viejo en vez de tirarlo a la basura.
+  #
+  # Las dos condiciones son lo que impide que esto se coma el sitio: un archivo o carpeta
+  # que existe de verdad (el CSS, las fotos, las fuentes) se sirve tal cual.
+  # El host TIENE que comprobarse. Sin esta condicion el catch-all atrapaba tambien
+  # webmail./cpanel./mail., que apuntan a esta misma IP: `RewriteRule ^ /` es relativo,
+  # conserva el host, y en un subdominio de servicio -cuyo docroot no tiene index.html-
+  # la peticion vuelve a entrar aqui y se redirige a si misma para siempre. El sintoma es
+  # "demasiadas redirecciones" o una pagina que no carga, en webmail, no en el sitio.
+  RewriteCond %{HTTP_HOST} ^(www\.)?btldevenezuela\.com$ [NC]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ / [R=301,L]
+</IfModule>
+
+# ---------------------------------------------------------------- 3. El WordPress apagado
+# wp-viejo/ guarda el WordPress entero por si hay que volver. Se queda en el disco pero
+# no se sirve: sin esto, alguien con la URL podria abrirlo y ver dos sitios de BTL vivos.
+#
+# AQUI HABIA UN BLOQUE <Directory>. Tumbaba el sitio entero con un 500: <Directory> solo
+# es valido en la configuracion del servidor (httpd.conf, vhost), NO dentro de un
+# .htaccess. Apache no puede interpretar el archivo y falla la peticion completa, incluida
+# la pagina de error. Si alguna vez este .htaccess devuelve 500, sospecha primero de una
+# directiva que no este permitida aqui.
+#
+# RedirectMatch si es valido en .htaccess y hace el trabajo: mod_alias corre antes de que
+# se sirva nada de esa carpeta. El catch-all de arriba no la toca porque `!-d` la excluye
+# (existe como directorio), asi que esta linea es la que la tapa.
+RedirectMatch 404 ^/wp-viejo/
+
+# ---------------------------------------------------------------- 4. Tipos y compresion
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
+  AddType image/svg+xml .svg
+  AddType image/webp .webp
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml
+  AddOutputFilterByType DEFLATE application/javascript application/json image/svg+xml
+  # woff2 y jpg ya vienen comprimidos: volver a comprimirlos solo gasta CPU.
+</IfModule>
+
+# ---------------------------------------------------------------- 5. Cache
+<IfModule mod_expires.c>
+  ExpiresActive On
+
+  # Lo de /_astro/ lleva un hash en el nombre: si el contenido cambia, cambia la URL.
+  # Por eso puede cachearse un ano sin riesgo de servir algo viejo.
+  ExpiresByType text/css                "access plus 1 year"
+  ExpiresByType application/javascript  "access plus 1 year"
+  ExpiresByType font/woff2              "access plus 1 year"
+
+  ExpiresByType image/jpeg              "access plus 6 months"
+  ExpiresByType image/png               "access plus 6 months"
+  ExpiresByType image/webp              "access plus 6 months"
+  ExpiresByType image/svg+xml           "access plus 6 months"
+  ExpiresByType video/mp4               "access plus 6 months"
+
+  # El HTML no: es el unico archivo cuyo nombre no cambia nunca, y si se cachea, un
+  # cambio de contenido no le llega a quien ya visito la pagina.
+  ExpiresByType text/html               "access plus 0 seconds"
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ---------------------------------------------------------------- 6. Listados de carpeta
+# Sin esto, /obra/ y /fuentes/ enseñan el indice completo de archivos.
+Options -Indexes
